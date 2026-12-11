@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="MNOK – písnička na přání jako dárek. Originální text podle vašeho příběhu, hotovo do 48 hodin. I v cizích jazycích." />
+    <meta name="description" content="MNOK – písnička na přání jako dárek. Originální text podle vašeho příběhu, hotovo do 2 hodin od zaplacení. I v cizích jazycích." />
     <link rel="icon" href="data:," />
     <title>Písnička na přání – MNOK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -427,7 +427,7 @@
             </div>
             <div class="hero-facts">
               <ul>
-                <li><span class="dot"></span><span data-i18n="fact1">Hotovo do 48 hodin</span></li>
+                <li><span class="dot"></span><span data-i18n="fact1">Hotovo do 2 hodin od zaplacení</span></li>
                 <li><span class="dot"></span><span data-i18n="fact2">Ceny od 199 Kč</span></li>
                 <li><span class="dot"></span><span data-i18n="fact3">Dvě verze písničky na výběr</span></li>
                 <li><span class="dot"></span><span data-i18n="fact4">I v cizích jazycích</span></li>
@@ -497,7 +497,7 @@
             </div>
             <div class="step">
               <div class="num">3</div>
-              <h3 data-i18n="step3h">Do 48 hodin máte dvě verze na výběr</h3>
+              <h3 data-i18n="step3h">Do 2 hodin máte dvě verze na výběr</h3>
               <p data-i18n="step3p">Připravím dvě verze písničky a obě vám pošlu e-mailem jako audio soubory. Vy si vyberete tu, která se vám líbí víc — připravenou k předání, přehrání na oslavě nebo poslání dál. Pokud jste si vybrali dárkovou kartičku, pošlu ji v PDF spolu s písničkou a QR kód na ní povede právě na vaši vybranou verzi.</p>
             </div>
           </div>
@@ -749,7 +749,7 @@
               <div class="sum-row"><span>Věnování</span><span id="sum-card-text">—</span></div>
               <div class="sum-row"><span>Barva písma</span><span id="sum-card-color">—</span></div>
               <div class="sum-row"><span>Styl písma</span><span id="sum-card-font">—</span></div>
-              <div class="sum-row"><span>Dodání</span><span>do 48 hodin</span></div>
+              <div class="sum-row"><span>Dodání</span><span>do 2 hodin od zaplacení</span></div>
               <div class="sum-total"><span data-i18n="sumTotal">Celkem</span><span class="total" id="sum-total">0 Kč</span></div>
               <p class="fineprint">Platba předem QR platbou — QR kód s přesnou částkou a variabilním symbolem se vám ukáže hned po odeslání objednávky.</p>
             </aside>
@@ -839,6 +839,101 @@
         var playSvg = '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
         var pauseSvg = '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 
+        /* ---------- přehrávač ukázek: správný typ audio/mpeg ----------
+           Část ukázek nešla přehrát, protože se MP3 prohlížeči doručila se
+           špatným typem (application/octet-stream místo audio/mpeg) a některé
+           prohlížeče takový soubor odmítnou. Proto si každou ukázku stáhneme
+           a přehrávači ji podáme jako Blob s vynuceným typem audio/mpeg.
+           Přímá adresa souboru zůstává jako záloha a první pokus o přehrání
+           běží rovnou v rámci kliknutí uživatele. */
+        var mpegCache = {};
+        var mpegWaiters = {};
+        function loadAsMpeg(src, cb) {
+          if (mpegCache[src]) { cb(mpegCache[src]); return; }
+          if (mpegWaiters[src]) { mpegWaiters[src].push(cb); return; }
+          mpegWaiters[src] = [cb];
+          function done(url) {
+            mpegCache[src] = url;
+            var ws = mpegWaiters[src] || [];
+            delete mpegWaiters[src];
+            for (var i = 0; i < ws.length; i++) ws[i](url);
+          }
+          if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) { done(src); return; }
+          fetch(src).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            var typed = b.type === "audio/mpeg" ? b : new Blob([b], { type: "audio/mpeg" });
+            done(URL.createObjectURL(typed));
+          }).catch(function () { done(src); });
+        }
+
+        function createPlayer(audio, root, src, render) {
+          var blobUrl = null;
+          var fetching = false;
+          var srcSet = false;
+          var usingBlob = false;
+          var wantPlay = false;
+          var swapPending = false;
+
+          function fetchBlob() {
+            if (blobUrl || fetching) return;
+            fetching = true;
+            loadAsMpeg(src, function (url) {
+              fetching = false;
+              if (url && url !== src) {
+                blobUrl = url;
+                if (swapPending && wantPlay) { swapPending = false; swapToBlob(); }
+              } else if (swapPending) {
+                swapPending = false;
+                if (wantPlay) stop(false);
+              }
+            });
+          }
+          function swapToBlob() {
+            if (!blobUrl) { swapPending = true; fetchBlob(); return; }
+            usingBlob = true;
+            audio.src = blobUrl;
+            srcSet = true;
+            try { audio.load(); } catch (e) {}
+            playNow();
+          }
+          function playNow() {
+            var p = null;
+            try { p = audio.play(); } catch (e) {}
+            if (p && p.catch) p.catch(function () {
+              if (wantPlay && !usingBlob) swapToBlob();
+              else stop(false);
+            });
+          }
+          function start() {
+            stopAllShorts(root);
+            root.classList.add("playing");
+            wantPlay = true;
+            fetchBlob();
+            if (blobUrl && !usingBlob) { audio.src = blobUrl; srcSet = true; usingBlob = true; }
+            else if (!srcSet) { audio.src = src; srcSet = true; }
+            playNow();
+          }
+          function stop(reset) {
+            wantPlay = false;
+            swapPending = false;
+            if (!audio.paused) audio.pause();
+            root.classList.remove("playing");
+            if (reset && audio.readyState > 0) { try { audio.currentTime = 0; } catch (e) {} render(); }
+          }
+          function toggle() {
+            if (wantPlay || !audio.paused) { stop(false); return; }
+            start();
+          }
+          audio.addEventListener("error", function () {
+            if (!wantPlay) return;
+            if (!usingBlob) swapToBlob();
+            else stop(false);
+          });
+          return { toggle: toggle, stop: stop };
+        }
+
         function buildShort(song, featured) {
           var card = document.createElement("article");
           card.className = "short";
@@ -858,7 +953,6 @@
           var time = card.querySelector(".short-time");
           var audio = document.createElement("audio");
           audio.preload = "none";
-          audio.src = song.audio;
           card.appendChild(audio);
 
           function render() {
@@ -867,22 +961,12 @@
             fill.style.width = Math.min(100, cur / dur * 100) + "%";
             time.textContent = fmtTime(Math.floor(cur)) + " / " + fmtTime(Math.round(dur));
           }
-          function stop(reset) {
-            if (!audio.paused) audio.pause();
-            card.classList.remove("playing");
-            if (reset) { try { audio.currentTime = 0; } catch (e) {} render(); }
-          }
+          var player = createPlayer(audio, card, song.audio, render);
           audio.addEventListener("timeupdate", render);
           audio.addEventListener("loadedmetadata", render);
-          audio.addEventListener("ended", function () { stop(true); });
-          btn.addEventListener("click", function () {
-            if (!audio.paused) { stop(false); return; }
-            stopAllShorts(card);
-            card.classList.add("playing");
-            var p = audio.play();
-            if (p && p.catch) p.catch(function () { card.classList.remove("playing"); });
-          });
-          card._stopShort = stop;
+          audio.addEventListener("ended", function () { player.stop(true); });
+          btn.addEventListener("click", function () { player.toggle(); });
+          card._stopShort = player.stop;
           return card;
         }
 
@@ -914,7 +998,6 @@
           var time = wrap.querySelector(".scard-time");
           var audio = document.createElement("audio");
           audio.preload = "none";
-          audio.src = song.audio;
           wrap.appendChild(audio);
 
           function render() {
@@ -923,22 +1006,12 @@
             ring.style.strokeDashoffset = (RING_C * (1 - Math.min(1, cur / dur))).toFixed(1);
             time.textContent = fmtTime(Math.floor(cur)) + " / " + fmtTime(Math.round(dur));
           }
-          function stop(reset) {
-            if (!audio.paused) audio.pause();
-            wrap.classList.remove("playing");
-            if (reset) { try { audio.currentTime = 0; } catch (e) {} render(); }
-          }
+          var player = createPlayer(audio, wrap, song.audio, render);
           audio.addEventListener("timeupdate", render);
           audio.addEventListener("loadedmetadata", render);
-          audio.addEventListener("ended", function () { stop(true); });
-          btn.addEventListener("click", function () {
-            if (!audio.paused) { stop(false); return; }
-            stopAllShorts(wrap);
-            wrap.classList.add("playing");
-            var p = audio.play();
-            if (p && p.catch) p.catch(function () { wrap.classList.remove("playing"); });
-          });
-          wrap._stopShort = stop;
+          audio.addEventListener("ended", function () { player.stop(true); });
+          btn.addEventListener("click", function () { player.toggle(); });
+          wrap._stopShort = player.stop;
           return wrap;
         }
 
@@ -1524,7 +1597,7 @@
           heroH1: "A custom song <em>as a gift</em>",
           heroLead: "No generic lyrics from a drawer. You tell me <strong>your story</strong> — who the song is for, what you have been through together, what the lyrics should say — and I will write an <strong>original song</strong> that exists in exactly one copy. For that one person.",
           heroCta1: "I want a custom song", heroCta2: "Listen to samples",
-          fact1: "Ready within 48 hours", fact2: "Prices from €8", fact3: "Two versions of the song to choose from", fact4: "In any language",
+          fact1: "Ready within 2 hours of payment", fact2: "Prices from €8", fact3: "Two versions of the song to choose from", fact4: "In any language",
           samplesH2: "Listen to the samples",
           samplesP: "From each song I picked the best 30 seconds — the chorus that stays in your head. Press play and listen right here on the page. And yours can sound just like this. <strong style=\"color:var(--ink)\">This is what your gift card will look like too — with your photo and your song.</strong>",
           samplesNote: "You can find the full songs on the MNOK YouTube channel.",
@@ -1538,7 +1611,7 @@
           step1p: "Tell me who the song is for, what the occasion is, and above all your story — what the lyrics should say. The more details, the more personal the song will be.",
           step2h: "Pay securely by card",
           step2p: "After you submit your order, we will e-mail you a secure payment link (Stripe) — you pay by card in a minute. Every order has its own number, so we can match your payment. As soon as the payment arrives, I get to work.",
-          step3h: "Within 48 hours you get two versions to choose from",
+          step3h: "Within 2 hours you get two versions to choose from",
           step3p: "I will prepare two versions of the song and e-mail both to you as audio files. You pick the one you like more — ready to give, play at a celebration, or send on. If you chose a gift card, I will send it as a PDF together with the song, and the QR code on it will play exactly the version you picked.",
           cardH2: "Gift card with your photo and a QR code",
           editorH2: "Try making the card yourself",
@@ -1624,7 +1697,7 @@
           var sumLabels = en ? ["Length","Language","Voice","Gift card","Card size","Card headline","Dedication","Text colour","Font style","Delivery"] : ["Délka","Jazyk","Zpěv","Kartička","Velikost kartičky","Nadpis kartičky","Věnování","Barva písma","Styl písma","Dodání"];
           document.querySelectorAll(".sum-row").forEach(function (row, i) { if (sumLabels[i]) row.querySelector("span:first-child").textContent = sumLabels[i]; });
           var delRow = document.querySelectorAll(".sum-row")[9];
-          if (delRow) delRow.querySelector("span:last-child").textContent = en ? "within 48 hours" : "do 48 hodin";
+          if (delRow) delRow.querySelector("span:last-child").textContent = en ? "within 2 hours of payment" : "do 2 hodin od zaplacení";
           document.querySelector(".summary .fineprint").textContent = en ? "Payment in advance by card — after submitting your order we will e-mail you a secure Stripe payment link." : "Platba předem QR platbou — QR kód s přesnou částkou a variabilním symbolem se vám ukáže hned po odeslání objednávky.";
           /* pricing cards + selects */
           priceCards.forEach(function (b, i) { var l = LENGTHS[i]; b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPrice(l)) + '</div><div class="pick">' + (en ? "Choose this length" : "Vybrat tuto délku") + '</div>'; });
