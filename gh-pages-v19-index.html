@@ -1,0 +1,2684 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="MNOK – písnička na přání jako dárek. Originální text podle vašeho příběhu, hotovo do 2 hodin od zaplacení. I v cizích jazycích." />
+    <link rel="icon" href="data:," />
+    <title>Písnička na přání – MNOK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #0d0b10;
+        --bg-soft: #131017;
+        --panel: #181420;
+        --panel-2: #1f1a2b;
+        --line: #2c2539;
+        --ink: #f6f1e7;
+        --muted: #b3a898;
+        --faint: #857c6e;
+        --accent: #ffb03a;
+        --accent-ink: #1c1206;
+        --coral: #ff6a4d;
+        --radius: 18px;
+        --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+        --font-body: "Archivo", system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 17px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      img { max-width: 100%; display: block; }
+      a { color: var(--accent); }
+      h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
+      p { margin: 0; }
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(13, 11, 16, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-in { display: flex; align-items: center; gap: 18px; min-height: 60px; }
+      .brand { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: 0.02em; }
+      .brand span { color: var(--accent); }
+      .brand small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 11.5px; color: var(--faint); letter-spacing: 0.04em; }
+      .topnav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      .topnav a.navlink { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 12px; border-radius: 10px; }
+      .topnav a.navlink:hover { color: var(--ink); background: var(--panel); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: var(--font-body); font-weight: 700; font-size: 16px;
+        border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+        padding: 12px 22px; min-height: 48px;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-accent { background: var(--accent); color: var(--accent-ink); }
+      .btn-accent:hover { background: #ffc05e; }
+      .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--muted); }
+      .btn-small { padding: 9px 18px; min-height: 42px; font-size: 15px; }
+      .lang-switch { display:flex; gap:4px; margin-left:8px; flex:none; }
+      .lang-switch button { font-family:var(--font-body); font-weight:700; font-size:14px; padding:8px 12px; min-height:40px; border-radius:999px; border:1.5px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; }
+      .lang-switch button.active { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+      .pay-stripe { display:none; margin-top:16px; background:rgba(255,176,58,.1); border:1.5px solid var(--accent); border-radius:12px; padding:16px; font-size:16.5px; }
+      .pay-stripe.show { display:block; }
+      @media (max-width: 640px) { .topnav a.navlink { display: none; } }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 56px 0 64px; background:
+        radial-gradient(640px 340px at 85% -60px, rgba(255, 176, 58, 0.13), transparent 70%),
+        var(--bg); }
+      .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+      @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } }
+      .hero h1 { font-size: clamp(40px, 6.2vw, 64px); font-weight: 800; }
+      .hero h1 em { font-style: normal; color: var(--accent); }
+      .hero .lead { margin-top: 20px; font-size: 19px; color: var(--muted); max-width: 34em; }
+      .hero .lead strong { color: var(--ink); }
+      .hero-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+      .hero-facts { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 15px; font-weight: 600; }
+      .hero-facts li { list-style: none; display: flex; align-items: center; gap: 8px; }
+      .hero-facts ul { display: contents; }
+      .hero-facts .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: none; }
+      .hero-short { justify-self: center; width: min(330px, 84vw); transform: rotate(2.5deg); }
+      @media (max-width: 860px) { .hero-short { transform: none; } }
+
+      /* ---------- sections ---------- */
+      section { padding: 64px 0; }
+      section.alt { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .sec-head { max-width: 44em; margin-bottom: 34px; }
+      .sec-head h2 { font-size: clamp(30px, 4.4vw, 42px); font-weight: 800; }
+      .sec-head p { margin-top: 12px; color: var(--muted); font-size: 17.5px; }
+
+      /* ---------- ukázky jako hrací kartičky ---------- */
+      .samples-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+      @media (max-width: 1020px) { .samples-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 640px) { .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+      .scard {
+        position: relative; aspect-ratio: 2 / 3; border-radius: 18px; overflow: hidden;
+        background: var(--panel); border: 1px solid var(--line); isolation: isolate;
+      }
+      .scard-tpl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .scard-photo { position: absolute; overflow: hidden; border-radius: 5% / 7.5%; background: #fff; box-shadow: 0 2px 10px rgba(10, 8, 14, 0.25); }
+      .scard-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: transform 8s ease; }
+      .sample.playing .scard-photo img { transform: scale(1.07); }
+      .scard-badge { position: absolute; top: 10px; left: 10px; z-index: 3; }
+      .scard-time { position: absolute; top: 10px; right: 10px; z-index: 3; font-variant-numeric: tabular-nums; }
+      .scard-play {
+        position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%); z-index: 3;
+        width: 78px; height: 78px; border-radius: 50%; border: 0; cursor: pointer;
+        background: rgba(10, 8, 14, 0.48); backdrop-filter: blur(3px);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .scard-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+      .scard-ring circle { fill: none; stroke-width: 3.5; }
+      .scard-ring .ring-track { stroke: rgba(255, 255, 255, 0.35); }
+      .scard-ring .ring-fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 219.9; stroke-dashoffset: 219.9; }
+      .scard-core {
+        width: 56px; height: 56px; border-radius: 50%; background: var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        transition: background 0.15s ease;
+      }
+      .scard-play:hover .scard-core { background: #ffc05e; }
+      .scard-core svg { width: 24px; height: 24px; fill: var(--accent-ink); }
+      .scard-core .ic-pause { display: none; }
+      .sample.playing .scard-core .ic-play { display: none; }
+      .sample.playing .scard-core .ic-pause { display: block; }
+      @media (max-width: 640px) {
+        .scard-play { width: 64px; height: 64px; }
+        .scard-core { width: 46px; height: 46px; }
+        .scard-core svg { width: 20px; height: 20px; }
+      }
+      .sample-meta { margin-top: 12px; text-align: center; }
+      .sample-meta .sm-title { font-family: var(--font-display); font-weight: 700; font-size: 18.5px; line-height: 1.25; }
+      .sample-meta .sm-style { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--muted); }
+      .sample-meta .sm-style span { color: var(--accent); }
+
+      /* ---------- shorts (hero karta) ---------- */
+      .short {
+        position: relative; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden;
+        background: var(--panel); border: 1px solid var(--line);
+        isolation: isolate;
+      }
+      .short img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 8s ease; }
+      .short.playing img.cover { transform: scale(1.09); }
+      .short::after { content: ""; position: absolute; inset: 0; z-index: -1;
+        background: linear-gradient(to top, rgba(8, 6, 12, 0.88) 0%, rgba(8, 6, 12, 0.25) 42%, rgba(8, 6, 12, 0.18) 70%, rgba(8, 6, 12, 0.45) 100%); }
+      .short-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .badge { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; padding: 4px 9px; border-radius: 999px; background: rgba(10, 8, 14, 0.66); color: #ffd9a0; backdrop-filter: blur(4px); }
+      .badge.fmt { color: #fff; background: rgba(255, 106, 77, 0.85); }
+      .short-bottom { position: absolute; left: 12px; right: 12px; bottom: 12px; }
+      .short-hook { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; line-height: 1.25; text-shadow: 0 1px 8px rgba(0,0,0,0.5); }
+      .short-title { margin-top: 5px; font-size: 13.5px; color: #e8ddcb; font-weight: 600; }
+      .short-title span { color: var(--accent); }
+      .eq { display: none; align-items: flex-end; gap: 2.5px; height: 14px; margin-bottom: 8px; }
+      .short.playing .eq { display: flex; }
+      .eq i { width: 3.5px; background: var(--accent); border-radius: 2px; animation: eqbounce 0.7s ease-in-out infinite alternate; }
+      .eq i:nth-child(1) { height: 60%; animation-delay: 0s; }
+      .eq i:nth-child(2) { height: 100%; animation-delay: 0.18s; }
+      .eq i:nth-child(3) { height: 45%; animation-delay: 0.36s; }
+      .eq i:nth-child(4) { height: 80%; animation-delay: 0.1s; }
+      @keyframes eqbounce { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+      .eq i { transform-origin: bottom; }
+      .progress { margin-top: 10px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+      .progress i { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 4px; }
+      .short-time { margin-top: 6px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.75); font-variant-numeric: tabular-nums; }
+      .playbtn {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -58%);
+        width: 62px; height: 62px; border-radius: 50%; border: 0; cursor: pointer;
+        background: rgba(13, 10, 16, 0.55); backdrop-filter: blur(3px);
+        display: flex; align-items: center; justify-content: center;
+        transition: background 0.15s ease, opacity 0.2s ease;
+      }
+      .playbtn:hover { background: rgba(13, 10, 16, 0.78); }
+      .playbtn svg { width: 26px; height: 26px; fill: #fff; }
+      .playbtn .ic-pause { display: none; }
+      .short.playing .playbtn { opacity: 0; }
+      .short.playing:hover .playbtn, .short.playing:focus-within .playbtn { opacity: 1; }
+      .short.playing .ic-play { display: none; }
+      .short.playing .ic-pause { display: block; }
+      .shorts-note { margin-top: 18px; color: var(--faint); font-size: 14.5px; }
+
+      /* ---------- kartičky ---------- */
+      /* ---------- hledání a kategorie v galerii ---------- */
+      .tpl-tools { margin-bottom: 16px; display: grid; gap: 12px; }
+      .tpl-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+      .tpl-tab {
+        font-family: var(--font-body); font-weight: 600; font-size: 14.5px;
+        padding: 9px 16px; min-height: 42px; border-radius: 999px; cursor: pointer;
+        background: var(--panel); border: 1.5px solid var(--line); color: var(--ink);
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .tpl-tab:hover { border-color: var(--muted); }
+      .tpl-tab.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .tpl-tab .tpl-tab-n { opacity: 0.65; font-weight: 700; font-size: 13px; }
+      .tpl-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+      #tpl-search {
+        flex: 1 1 260px; font-family: var(--font-body); font-size: 16px; color: var(--ink);
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 12px 20px; min-height: 48px;
+      }
+      #tpl-search:focus { outline: none; border-color: var(--accent); }
+      #tpl-search::placeholder { color: var(--faint); }
+      .tpl-count { font-size: 14px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+      .tpl-more-row { margin-top: 20px; text-align: center; }
+      .tpl-none { margin-top: 6px; text-align: center; color: var(--muted); font-size: 16px; padding: 26px 10px; }
+      .gallery-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+      @media (max-width: 1020px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
+      @media (max-width: 640px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
+      @media (max-width: 400px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+      .tpl-item {
+        position: relative; text-align: left; cursor: pointer; padding: 0;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 14px; overflow: hidden;
+        color: var(--ink); font-family: var(--font-body);
+        transition: border-color 0.15s ease;
+      }
+      .tpl-item:hover { border-color: var(--faint); }
+      .tpl-item.selected { border-color: var(--accent); }
+      .tpl-item img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background: var(--panel-2); }
+      .tpl-item .tpl-view { position: relative; display: block; }
+      .tpl-item img.tpl-photo {
+        position: absolute; left: 15.5%; top: 24.5%; width: 69%; height: 37.5%;
+        aspect-ratio: auto; object-fit: cover; object-position: 50% 35%;
+        background: #fff; border-radius: 5% / 7.5%;
+        box-shadow: 0 2px 10px rgba(10, 8, 14, 0.25);
+      }
+      .tpl-note { margin: 0 0 14px; font-size: 13.5px; line-height: 1.45; color: var(--faint); }
+      .tpl-item .tpl-num {
+        position: absolute; top: 8px; left: 8px;
+        font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+        padding: 3px 8px; border-radius: 999px;
+        background: rgba(10, 8, 14, 0.72); color: #ffd9a0; backdrop-filter: blur(4px);
+      }
+      .tpl-item .tpl-check {
+        position: absolute; top: 8px; right: 8px; display: none;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: 14px; font-weight: 800; line-height: 24px; text-align: center;
+      }
+      .tpl-item.selected .tpl-check { display: block; }
+      .tpl-item .tpl-3d {
+        position: absolute; top: 40px; left: 8px;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+        padding: 3px 8px; border-radius: 999px;
+        background: var(--accent); color: var(--accent-ink);
+        box-shadow: 0 2px 8px rgba(10, 8, 14, 0.35);
+      }
+      .tpl-item .tpl-name { display: block; padding: 10px 12px 12px; font-size: 14px; font-weight: 600; line-height: 1.35; }
+      .tpl-item .tpl-name small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--faint); }
+      .tpl-item.selected .tpl-name small { color: var(--accent); }
+      .cards-how { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 860px) { .cards-how { grid-template-columns: 1fr; } }
+      .cards-how .ch { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); font-size: 15.5px; }
+      .cards-how .ch b { color: var(--accent); font-family: var(--font-display); font-size: 20px; line-height: 1.2; flex: none; }
+      .cards-how .ch strong { color: var(--ink); }
+
+      /* ---------- editor kartičky ---------- */
+      .editor-grid { display: grid; grid-template-columns: minmax(0, 430px) 1fr; gap: 14px 34px; align-items: start; grid-template-areas: "preview top" "preview controls"; }
+      .editor-preview { grid-area: preview; max-width: 430px; width: 100%; margin: 0 auto; }
+      .editor-top { grid-area: top; display: grid; gap: 12px; align-content: start; }
+      .editor-controls { grid-area: controls; }
+      @media (max-width: 900px) {
+        .editor-grid { display: block; }
+        .editor-top { margin-bottom: 12px; }
+        .editor-preview {
+          position: sticky; top: 70px; z-index: 30;
+          background: var(--bg);
+          padding: 10px 0 12px;
+        }
+        #ed-canvas { width: auto; max-width: 100%; max-height: 45vh; margin: 0 auto; }
+        .editor-hint { margin-top: 8px; }
+      }
+      #ed-canvas {
+        width: 100%; height: auto; display: block;
+        border-radius: 18px; border: 1px solid var(--line); background: #fff;
+        touch-action: none; cursor: grab;
+      }
+      #ed-canvas.dragging { cursor: grabbing; }
+      .editor-hint { margin-top: 10px; font-size: 13.5px; color: var(--faint); text-align: center; }
+      .editor-controls { display: grid; gap: 12px; }
+      .editor-controls .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 640px) { .editor-controls .two { grid-template-columns: 1fr; } }
+      .ed-photo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; border-radius: 999px; padding: 12px 22px; min-height: 48px; background: var(--panel); border: 1.5px solid var(--line); color: var(--ink); cursor: pointer; text-align: center; }
+      .ed-photo-btn:hover { border-color: var(--muted); }
+      #ed-photo { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+      .ed-photo-name { font-size: 13.5px; color: var(--faint); }
+      input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+      input[type="range"]:disabled { opacity: 0.4; }
+      .editor-note { background: rgba(255, 176, 58, 0.08); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 15.5px; color: var(--muted); }
+      .editor-note strong { color: var(--ink); }
+      .ed-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      @media (max-width: 640px) { .ed-actions .btn { flex: 1 1 100%; } }
+      .ed-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ed-tool-btn {
+        font-family: var(--font-body); font-weight: 600; font-size: 14.5px;
+        padding: 9px 14px; min-height: 42px; border-radius: 999px;
+        background: var(--panel); border: 1.5px solid var(--line); color: var(--ink); cursor: pointer;
+      }
+      .ed-tool-btn:hover:not(:disabled) { border-color: var(--muted); }
+      .ed-tool-btn:disabled { opacity: 0.4; cursor: default; }
+      .ed-modal {
+        position: fixed; inset: 0; z-index: 100;
+        background: rgba(8, 6, 12, 0.95);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        padding: 18px;
+        padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+      }
+      .ed-modal[hidden] { display: none; }
+      .ed-modal img {
+        max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto;
+        border-radius: 12px; background: #fff;
+      }
+      .ed-modal-close {
+        position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px;
+        width: 46px; height: 46px; border-radius: 50%;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        font-size: 26px; line-height: 1; cursor: pointer;
+      }
+      .ed-modal-hint { color: var(--muted); font-size: 14.5px; text-align: center; max-width: 30em; }
+
+      /* ---------- pricing ---------- */
+      .price-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+      @media (max-width: 1020px) { .price-list { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 640px) { .price-list { grid-template-columns: repeat(2, 1fr); } }
+      .price-card {
+        text-align: left; background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+        padding: 20px 18px; cursor: pointer; color: var(--ink); font-family: var(--font-body);
+        transition: border-color 0.15s ease, background 0.15s ease;
+        min-height: 44px;
+      }
+      .price-card:hover { border-color: var(--faint); }
+      .price-card.selected { border-color: var(--accent); background: var(--panel-2); }
+      .price-card .len { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
+      .price-card .len small { font-size: 14px; font-weight: 600; color: var(--muted); }
+      .price-card .amt { margin-top: 8px; font-size: 21px; font-weight: 700; color: var(--accent); }
+      .price-card .pick { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--faint); }
+      .price-card.selected .pick { color: var(--accent); }
+      .lang-note { margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; }
+      .lang-note .amt { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--accent); white-space: nowrap; }
+      .lang-note p { color: var(--muted); max-width: 30em; }
+      .lang-note p.lang-any { margin-top: 12px; max-width: 36em; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.45; background: rgba(255, 176, 58, 0.1); border: 1px solid rgba(255, 176, 58, 0.4); border-radius: 12px; padding: 12px 14px; }
+      .lang-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+      .chip { font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); background: var(--bg-soft); }
+      .chip.free { border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- steps ---------- */
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+      .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px; }
+      .step .num { font-family: var(--font-display); font-weight: 800; font-size: 40px; color: var(--coral); line-height: 1; }
+      .step h3 { margin-top: 14px; font-size: 20px; font-weight: 700; }
+      .step p { margin-top: 8px; color: var(--muted); font-size: 15.5px; }
+
+      /* ---------- ukázka stránky ke stažení ---------- */
+      .dl-demo { margin-top: 22px; background: var(--panel); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 26px 24px; }
+      .dl-demo h3 { font-size: 22px; font-weight: 800; }
+      .dl-demo > p { margin-top: 8px; color: var(--muted); max-width: 46em; }
+      .dl-row { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+      .dl-info { display: flex; flex-direction: column; min-width: 170px; }
+      .dl-info strong { font-family: var(--font-display); font-size: 18px; }
+      .dl-info span { color: var(--muted); font-size: 14px; font-weight: 600; }
+      .dl-row audio { flex: 1 1 240px; min-width: 200px; height: 42px; }
+      .dl-note { margin-top: 14px; font-size: 14px; color: var(--faint); }
+
+      /* ---------- form ---------- */
+      .order-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+      @media (max-width: 900px) { .order-grid { grid-template-columns: 1fr; } }
+      form .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 640px) { form .fields { grid-template-columns: 1fr; } }
+      .field { display: flex; flex-direction: column; gap: 7px; }
+      .field.full { grid-column: 1 / -1; }
+      .field[hidden], .sum-row[hidden] { display: none !important; }
+      .field label { font-weight: 600; font-size: 15px; }
+      .field label .req { color: var(--coral); }
+      .field .hint { font-size: 13.5px; color: var(--faint); font-weight: 400; }
+      input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+        color: var(--ink); font-family: var(--font-body); font-size: 16px; padding: 12px 14px; width: 100%;
+      }
+      textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+      input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 38px; }
+      .consent { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; font-size: 15px; color: var(--muted); }
+      .consent input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--accent); }
+      .summary { background: var(--panel-2); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 24px; position: sticky; top: 84px; }
+      @media (max-width: 900px) { .summary { position: static; } }
+      .summary h3 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+      .sum-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 15.5px; }
+      .sum-row span:first-child { color: var(--muted); }
+      .sum-row span:last-child { font-weight: 600; text-align: right; }
+      .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px; }
+      .sum-total span:first-child { font-weight: 700; }
+      .sum-total .total { font-family: var(--font-display); font-weight: 800; font-size: 32px; color: var(--accent); }
+      .summary .fineprint { margin-top: 12px; font-size: 13.5px; color: var(--faint); }
+      .submit-row { grid-column: 1 / -1; margin-top: 4px; }
+      .submit-row .btn { width: 100%; font-size: 17.5px; padding: 15px 22px; }
+      .sent-note { display: none; grid-column: 1 / -1; background: rgba(255, 176, 58, 0.1); border: 1.5px solid var(--accent); color: var(--ink); border-radius: 12px; padding: 14px 16px; font-size: 15.5px; }
+      .sent-note.show { display: block; }
+
+      /* ---------- platba QR ---------- */
+      .pay-box { display: none; margin-top: 28px; background: var(--panel-2); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 26px; }
+      .pay-box.show { display: block; }
+      .pay-box h3 { font-size: 24px; font-weight: 800; }
+      .pay-box .pay-lead { margin-top: 8px; color: var(--muted); max-width: 44em; }
+      .pay-grid { margin-top: 20px; display: grid; grid-template-columns: 260px 1fr; gap: 26px; align-items: start; }
+      @media (max-width: 640px) { .pay-grid { grid-template-columns: 1fr; justify-items: center; } }
+      .pay-qr { background: #fff; border-radius: 14px; padding: 12px; width: 260px; max-width: 100%; }
+      .pay-qr img { width: 100%; height: auto; display: block; }
+      .pay-rows { width: 100%; }
+      .pay-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 16px; }
+      .pay-row span:first-child { color: var(--muted); }
+      .pay-row span:last-child { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+      .pay-row .big { color: var(--accent); font-size: 20px; }
+      .pay-note { margin-top: 16px; color: var(--muted); font-size: 15.5px; max-width: 44em; }
+      .pay-note strong { color: var(--ink); }
+
+      /* ---------- právní sekce ---------- */
+      .legal { max-width: 52em; }
+      .legal h3 { font-size: 20px; font-weight: 700; margin: 28px 0 6px; }
+      .legal h3:first-of-type { margin-top: 6px; }
+      .legal p { margin-top: 8px; color: var(--muted); font-size: 16px; }
+      .legal ul { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+      .legal li { color: var(--muted); font-size: 16px; }
+      .legal strong { color: var(--ink); }
+      .legal .legal-valid { margin-top: 26px; color: var(--faint); font-size: 14px; }
+      .form-legal-note { grid-column: 1 / -1; font-size: 14.5px; color: var(--faint); }
+      .consent a { color: var(--accent); }
+
+      /* ---------- footer ---------- */
+      footer { border-top: 1px solid var(--line); padding: 44px 0 54px; background: var(--bg-soft); }
+      .foot-grid { display: flex; flex-wrap: wrap; gap: 26px 60px; }
+      .foot-grid .brand { font-size: 26px; }
+      footer p, footer a { font-size: 15.5px; }
+      footer .muted { color: var(--muted); }
+      .foot-links { display: flex; flex-direction: column; gap: 9px; }
+      .foot-links a { color: var(--ink); text-decoration: none; font-weight: 600; padding: 4px 0; }
+      .foot-links a:hover { color: var(--accent); }
+      .foot-bottom { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .short img.cover { transition: none; }
+        .scard-photo img { transition: none; }
+        .eq i { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#top">MNOK<span>.</span><small>mnok-pisnicky.netlify.app</small></a>
+        <nav class="topnav" aria-label="Hlavní navigace">
+          <a class="navlink" href="#ukazky" data-i18n="navSamples">Ukázky</a>
+          <a class="navlink" href="#cenik" data-i18n="navPricing">Ceník</a>
+          <a class="navlink" href="#jak-to-funguje" data-i18n="navHow">Jak to funguje</a>
+          <a class="navlink" href="#karticka" data-i18n="navCard">Kartička s QR kódem</a>
+          <a class="btn btn-accent btn-small" href="#objednat" data-i18n="navOrder">Objednat písničku</a>
+          <div class="lang-switch" role="group" aria-label="Language / Jazyk"><button type="button" id="lang-cs">CZ</button><button type="button" id="lang-en">EN</button></div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <h1 data-i18n="heroH1">Písnička na přání <em>jako dárek</em></h1>
+            <p class="lead" data-i18n="heroLead">Žádný univerzální text z šuplíku. Napíšete mi <strong>váš příběh</strong> — pro koho písnička je, co jste spolu zažili, co má v textu zaznít — a já z něj složím <strong>originální písničku</strong>, která existuje jen v jednom jediném exempláři. Pro toho jednoho člověka.</p>
+            <div class="hero-cta">
+              <a class="btn btn-accent" href="#objednat" data-i18n="heroCta1">Chci písničku na přání</a>
+              <a class="btn btn-ghost" href="#ukazky" data-i18n="heroCta2">Poslechnout ukázky</a>
+            </div>
+            <div class="hero-facts">
+              <ul>
+                <li><span class="dot"></span><span data-i18n="fact1">Hotovo do 2 hodin od zaplacení</span></li>
+                <li><span class="dot"></span><span data-i18n="fact2">Ceny od 199 Kč</span></li>
+                <li><span class="dot"></span><span data-i18n="fact3">Dvě verze písničky na výběr</span></li>
+                <li><span class="dot"></span><span data-i18n="fact4">I v cizích jazycích</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="hero-short" id="hero-short"></div>
+        </div>
+      </div>
+
+      <!-- UKÁZKY -->
+      <section id="ukazky">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="samplesH2">Poslechněte si ukázky</h2>
+            <p data-i18n="samplesP">Z každé písničky jsem vybral nejlepších 30 sekund — refrén, který vám zůstane v hlavě. Zmáčkněte play a poslouchejte rovnou tady na stránce. A takhle může znít i ta vaše. <strong style="color:var(--ink)">Takto bude vypadat i vaše kartička — s vaší fotkou a vaší písničkou.</strong></p>
+          </div>
+          <div class="samples-grid" id="samples-grid"></div>
+          <p class="shorts-note" data-i18n="samplesNote">Celé písničky najdete na YouTube kanálu MNOK.</p>
+        </div>
+      </section>
+
+      <!-- CENÍK -->
+      <section class="alt" id="cenik">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="pricingH2">Ceník podle délky</h2>
+            <p data-i18n="pricingP">Cena se odvíjí od délky písničky. Vyberte si délku — výběr se rovnou přenese do objednávkového formuláře dole.</p>
+          </div>
+          <div class="price-list" id="price-list"></div>
+          <div class="lang-note">
+            <div class="amt" data-i18n="langFree">Bez příplatku</div>
+            <div>
+              <p data-i18n="langNoteP"><strong style="color:var(--ink)">Písnička v jakémkoli jazyce — za stejnou cenu.</strong> Text přeložím a upravím tak, aby v daném jazyce zněl přirozeně a dal se zpívat. Všechny nabízené jazyky jsou v ceně, bez příplatku.</p>
+              <p class="lang-any" data-i18n="langAny">Potřebujete jiný jazyk? Umíme prakticky jakýkoli — polsky, italsky, francouzsky, chorvatsky i další. Stačí napsat do poznámky v objednávce.</p>
+              <div class="lang-chips">
+                <span class="chip free">Čeština — v ceně</span>
+                <span class="chip free">Slovenčina — v ceně</span>
+                <span class="chip free">Angličtina — v ceně</span>
+                <span class="chip free">Němčina — v ceně</span>
+                <span class="chip free">Ukrajinština — v ceně</span>
+                <span class="chip free">Ruština — v ceně</span>
+                <span class="chip free">Maďarština — v ceně</span>
+                <span class="chip free">Španělština — v ceně</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JAK TO FUNGUJE -->
+      <section id="jak-to-funguje">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="howH2">Jak to funguje</h2>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="num">1</div>
+              <h3 data-i18n="step1h">Vyplníte formulář s příběhem</h3>
+              <p data-i18n="step1p">Napíšete, pro koho písnička je, k jaké příležitosti a hlavně váš příběh — co má v textu zaznít. Čím víc detailů, tím osobnější písnička bude.</p>
+            </div>
+            <div class="step">
+              <div class="num">2</div>
+              <h3 data-i18n="step2h">Zaplatíte předem QR platbou</h3>
+              <p data-i18n="step2p">Hned po odeslání objednávky se vám ukáže QR kód — naskenujete ho bankovní aplikací, částka i variabilní symbol se vyplní samy. Každá objednávka má své číslo, podle kterého platbu poznám. Jakmile peníze dorazí, pouštím se do práce.</p>
+            </div>
+            <div class="step">
+              <div class="num">3</div>
+              <h3 data-i18n="step3h">Do 2 hodin máte dvě verze na výběr</h3>
+              <p data-i18n="step3p">Připravím dvě verze písničky a e-mailem vám pošlu odkaz na vaši soukromou stránku ke stažení — žádné velké přílohy v e-mailu. Na stránce si obě verze pustíte, stáhnete jako MP3 a vyberete tu, která se vám líbí víc. Stejný odkaz je i v QR kódu na dárkové kartičce, kterou vám pošlu v PDF e-mailem — kdo kartičku naskenuje, dostane se na stejnou stránku s oběma verzemi.</p>
+            </div>
+          </div>
+          <div class="dl-demo">
+            <h3 id="dl-h">Tak vypadá vaše stránka ke stažení</h3>
+            <p id="dl-p">Po zaplacení dostanete e-mailem odkaz přesně na takovou stránku — a stejný odkaz nese i QR kód na vaší kartičce. Obě verze si tu můžete pustit i stáhnout a v klidu vybrat tu lepší:</p>
+            <div class="dl-row">
+              <div class="dl-info"><strong id="dl-v1">Verze 1</strong><span>Maxík — MNOK (ukázka)</span></div>
+              <audio controls preload="none" src="assets/ukazka-maxik.mp3"></audio>
+              <a class="btn btn-ghost btn-small dl-btn" href="assets/ukazka-maxik.mp3" download>Stáhnout MP3</a>
+            </div>
+            <div class="dl-row">
+              <div class="dl-info"><strong id="dl-v2">Verze 2</strong><span>No Stres — MNOK (ukázka)</span></div>
+              <audio controls preload="none" src="assets/ukazka-nostres.mp3"></audio>
+              <a class="btn btn-ghost btn-small dl-btn" href="assets/ukazka-nostres.mp3" download>Stáhnout MP3</a>
+            </div>
+            <p class="dl-note" id="dl-note">Tohle je jen ukázka stránky se vzorovými písničkami. U vaší objednávky tu budou vaše dvě verze — jen vaše, odkaz znáte jen vy a ten, komu kartičku darujete.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DÁRKOVÁ KARTIČKA -->
+      <section class="alt" id="karticka">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="cardH2">Dárková kartička s fotkou a QR kódem</h2>
+            <p>K písničce vám v ceně připravím i dárkovou kartičku. Pošlete mi fotku, já ji vložím do šablony, kterou si vyberete, a přidám QR kód s odkazem na vaši stránku ke stažení. Kartičku si vytisknete a dáte do rámečku — a kdokoli ji telefonem naskenuje, tomu se otevře stránka, kde si může obě verze vaší písničky pustit i stáhnout. Hotovou kartičku pošlu jako PDF e-mailem.</p>
+            <p>Vyberte si ze <strong style="color:var(--ink)">185 motivů</strong> — včetně fotorealistické 3D řady (záložka „3D kartičky") a nové řady živých fotografií přírody: pláže, moře, hory, vodopády (záložka „Živé fotky"). Stačí na náhled kliknout a motiv se vám rovnou nastaví do objednávkového formuláře dole. U takového množství pomůžou kategorie a hledání podle názvu.</p>
+            <p>Nechce se vám tisknout? Kartičku vám rádi <strong style="color:var(--ink)">vytiskneme a pošleme poštou</strong> — jako tištěnou fotku za příplatek <strong style="color:var(--ink)">+199 Kč</strong>, nebo rovnou <strong style="color:var(--ink)">v rámečku jako hotový dárek</strong>: rámeček A6 (10×15) +399 Kč, A5 (15×21) +499 Kč, A4 (21×30) +649 Kč. Poštovné je v ceně příplatku — stačí zvolit v objednávkovém formuláři.</p>
+            <p>Anebo úplně bez fotky: <strong style="color:var(--ink)">kartička bez fotky — jen QR kód a vaše věnování</strong>. Motiv kartičky zůstává, jen v jeho okénku bude místo fotky QR kód a pod ním váš nadpis a věnování. Samotný QR kód si navíc můžete vytisknout i zvlášť a dát ho třeba do přáníčka nebo na dárek — po naskenování se obdarovanému otevře stránka s vaší písničkou. Variantu si vyberete v objednávkovém formuláři.</p>
+          </div>
+          <div class="tpl-tools">
+            <div class="tpl-tabs" id="tpl-tabs" role="group" aria-label="Kategorie motivů"></div>
+            <div class="tpl-search-row">
+              <input type="search" id="tpl-search" placeholder="Hledat motiv… např. žralok, pivo, traktor" aria-label="Hledat motiv podle názvu" autocomplete="off" />
+              <span class="tpl-count" id="tpl-count" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="tpl-note" id="tpl-note">V okénku každého motivu je ukázková fotka podle jeho ladění, ať je vidět, jak bude hotová kartička vypadat — na té vaší tam bude vaše vlastní fotka.</p>
+          <div class="gallery-grid" id="tpl-gallery"></div>
+          <p class="tpl-none" id="tpl-none" hidden>Žádný motiv neodpovídá hledání. Zkuste jiné slovo, nebo si v kategoriích nahoře vyberte „Vše".</p>
+          <div class="tpl-more-row" id="tpl-more-row" hidden>
+            <button type="button" class="btn btn-ghost" id="tpl-more">Zobrazit další motivy</button>
+          </div>
+          <div class="cards-how">
+            <div class="ch"><b>1</b><p><strong>Vyberete šablonu</strong> dole v objednávkovém formuláři.</p></div>
+            <div class="ch"><b>2</b><p><strong>Pošlete fotku e-mailem</strong> na mnokpisnicky@gmail.com po odeslání objednávky — do předmětu napište číslo objednávky.</p></div>
+            <div class="ch"><b>3</b><p><strong>Kartičku dostanete v PDF</strong> e-mailem — připravenou k tisku ve velikosti, kterou si ve formuláři zvolíte. QR kód na ní vede na stránku, kde si obdarovaný obě verze písničky pustí i stáhne. Vytisknete, zarámujete, darujete.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR KARTIČKY -->
+      <section id="editor">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="editorH2">Vyzkoušejte si kartičku sami</h2>
+            <p>Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka zůstává jen ve vašem prohlížeči, nikam se sama neposílá.</p>
+          </div>
+          <div class="editor-grid">
+            <div class="editor-top">
+              <div class="field">
+                <label for="ed-motif">Motiv kartičky</label>
+                <select id="ed-motif"></select>
+                <span class="hint">Stejných 185 motivů jako v galerii výše, včetně 3D řady a živých fotek přírody.</span>
+              </div>
+              <div class="field" id="ed-photo-field">
+                <label>Vaše fotka</label>
+                <label class="ed-photo-btn" for="ed-photo">Vybrat fotku z telefonu / počítače</label>
+                <input type="file" id="ed-photo" accept="image/*" />
+                <span class="ed-photo-name" id="ed-photo-name">Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.</span>
+              </div>
+            </div>
+            <div class="editor-preview">
+              <canvas id="ed-canvas" width="900" height="1350" aria-label="Živý náhled dárkové kartičky"></canvas>
+              <p class="editor-hint">Fotkou v náhledu můžete táhnout prstem nebo myší a posuvníkem ji přiblížit.</p>
+            </div>
+            <div class="editor-controls">
+              <div class="field">
+                <label for="ed-zoom">Přiblížení fotky</label>
+                <input type="range" id="ed-zoom" min="1" max="3" step="0.01" value="1" disabled />
+              </div>
+              <div class="field">
+                <label>Úpravy fotky</label>
+                <div class="ed-tools">
+                  <button type="button" class="ed-tool-btn" id="ed-rot-l" disabled>Otočit doleva</button>
+                  <button type="button" class="ed-tool-btn" id="ed-rot-r" disabled>Otočit doprava</button>
+                  <button type="button" class="ed-tool-btn" id="ed-flip" disabled>Převrátit (zrcadlo)</button>
+                  <button type="button" class="ed-tool-btn" id="ed-reset" disabled>Vycentrovat / reset</button>
+                </div>
+                <span class="hint">Fotku oříznete tažením přímo v náhledu. Otočení, zrcadlo i filtry se projeví v náhledu i v uloženém obrázku.</span>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="ed-bright">Jas fotky</label>
+                  <input type="range" id="ed-bright" min="50" max="150" step="1" value="100" disabled />
+                </div>
+                <div class="field">
+                  <label for="ed-contrast">Kontrast fotky</label>
+                  <input type="range" id="ed-contrast" min="50" max="150" step="1" value="100" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <label for="ed-title">Nadpis kartičky</label>
+                <input type="text" id="ed-title" maxlength="42" value="Písnička jen pro tebe" />
+                <span class="hint">Šablony mají nahoře prázdné místo — nadpis se do něj kreslí přímo, takže si ho napište podle sebe, třeba jméno oslavence.</span>
+              </div>
+              <div class="field">
+                <label for="ed-ded">Věnování pod fotku</label>
+                <input type="text" id="ed-ded" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="ed-color">Barva písma věnování</label>
+                  <select id="ed-color">
+                    <option>Zlatá</option>
+                    <option>Bílá</option>
+                    <option>Černá</option>
+                    <option>Růžová</option>
+                    <option>Modrá</option>
+                    <option>Červená</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ed-font">Styl písma věnování</label>
+                  <select id="ed-font">
+                    <option>Elegantní psací</option>
+                    <option>Moderní</option>
+                    <option>Hravé dětské</option>
+                    <option>Tučné nadpisové</option>
+                  </select>
+                </div>
+              </div>
+              <p class="editor-note"><strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku do ní stačí poslat e-mailem.</p>
+              <div class="ed-actions">
+                <button type="button" class="btn btn-ghost" id="ed-view">Zobrazit náhled</button>
+                <button type="button" class="btn btn-ghost" id="ed-download">Stáhnout náhled</button>
+                <button type="button" class="btn btn-accent" id="ed-apply">Objednat s tímto motivem</button>
+              </div>
+            </div>
+          </div>
+          <div class="ed-modal" id="ed-modal" role="dialog" aria-modal="true" aria-label="Náhled kartičky na celou obrazovku" hidden>
+            <button type="button" class="ed-modal-close" id="ed-modal-close" aria-label="Zavřít náhled">×</button>
+            <img id="ed-modal-img" alt="Hotová dárková kartička — náhled na celou obrazovku" />
+            <p class="ed-modal-hint">Takto bude vaše kartička vypadat. Uložíte si ji dlouhým podržením obrázku a volbou „Uložit obrázek".</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- OBJEDNÁVKA -->
+      <section id="objednat">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 data-i18n="orderH2">Objednat písničku</h2>
+            <p>Vyplňte formulář a odešlete — otevře se vaše e-mailová aplikace s předvyplněnou objednávkou, stačí ji poslat. Ozvu se vám s potvrzením a údaji k platbě.</p>
+          </div>
+          <div class="order-grid">
+            <form id="order-form" novalidate>
+              <div class="fields">
+                <div class="field">
+                  <label for="f-name">Vaše jméno <span class="req">*</span></label>
+                  <input type="text" id="f-name" name="name" autocomplete="name" required placeholder="Např. Jana Nováková" />
+                </div>
+                <div class="field">
+                  <label for="f-email">Váš e-mail <span class="req">*</span></label>
+                  <input type="email" id="f-email" name="email" autocomplete="email" required placeholder="jana@example.cz" />
+                </div>
+                <div class="field">
+                  <label for="f-phone">Telefon</label>
+                  <input type="tel" id="f-phone" name="phone" autocomplete="tel" placeholder="+420 …" />
+                </div>
+                <div class="field">
+                  <label for="f-for">Pro koho písnička je <span class="req">*</span></label>
+                  <input type="text" id="f-for" name="for" required placeholder="Např. pro manžela Petra" />
+                </div>
+                <div class="field">
+                  <label for="f-occasion">Příležitost</label>
+                  <select id="f-occasion" name="occasion">
+                    <option>Narozeniny</option>
+                    <option>Svatba</option>
+                    <option>Výročí</option>
+                    <option>Jen tak</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-style">Styl hudby</label>
+                  <select id="f-style" name="style">
+                    <option>Pop</option>
+                    <option>Rap</option>
+                    <option>Rock</option>
+                    <option>Vesnická / folk</option>
+                    <option>Romantická</option>
+                    <option>Vtipná</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="f-story">Váš příběh a co má v textu zaznít <span class="req">*</span></label>
+                  <textarea id="f-story" name="story" required placeholder="Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička."></textarea>
+                </div>
+                <div class="field">
+                  <label for="f-length">Délka písničky</label>
+                  <select id="f-length" name="length"></select>
+                </div>
+                <div class="field">
+                  <label for="f-lang">Jazyk písničky</label>
+                  <select id="f-lang" name="lang"></select>
+                </div>
+                <div class="field">
+                  <label for="f-voice">Kdo bude zpívat</label>
+                  <select id="f-voice" name="voice">
+                    <option>Kluk — mužský hlas</option>
+                    <option>Holka — ženský hlas</option>
+                    <option>Je mi to jedno</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="f-product">Co chcete vyrobit</label>
+                  <select id="f-product" name="product">
+                    <option value="card" selected>Kartička s fotkou a QR kódem</option>
+                    <option value="qr">Kartička bez fotky — jen QR kód a vaše věnování</option>
+                  </select>
+                  <span class="hint" id="f-product-hint">Klasická kartička: do zvoleného motivu vložíme vaši fotku a QR kód s odkazem na písničku.</span>
+                </div>
+                <div class="field">
+                  <label for="f-card">Dárková kartička s QR kódem — motiv</label>
+                  <select id="f-card" name="card"></select>
+                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku do kartičky mi pošlete e-mailem po odeslání objednávky — do předmětu napište číslo objednávky, které se vám ukáže po odeslání.</span>
+                </div>
+                <div class="field">
+                  <label for="f-card-size">Velikost kartičky</label>
+                  <select id="f-card-size" name="cardsize">
+                    <option selected>A5 na výšku (14,8 × 21 cm) — standard do rámečku</option>
+                    <option>A4 na výšku (21 × 29,7 cm) — větší</option>
+                    <option>Pohlednice A6 (10,5 × 14,8 cm) — malá</option>
+                  </select>
+                  <span class="hint">Kartička přijde jako PDF připravené k tisku přesně v této velikosti.</span>
+                </div>
+                <div class="field full">
+                  <label for="f-card-title">Nadpis na kartičce</label>
+                  <input type="text" id="f-card-title" name="cardtitle" maxlength="42" value="Písnička jen pro tebe" />
+                  <span class="hint">Nadpis nahoře na kartičce — šablony mají nahoře prázdné místo, kam váš text dokreslíme. Klidně si ho změňte, třeba na jméno oslavence. Můžete si ho i vyzkoušet v editoru kartičky výše.</span>
+                </div>
+                <div class="field full">
+                  <label for="f-card-text">Vlastní přání / věnování na kartičku</label>
+                  <input type="text" id="f-card-text" name="cardtext" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+                  <span class="hint">Krátký text, který vytiskneme na kartičku pod fotku. Nechte prázdné, pokud věnování nechcete.</span>
+                </div>
+                <div class="field">
+                  <label for="f-card-color">Barva písma přání</label>
+                  <select id="f-card-color" name="cardcolor">
+                    <option>Zlatá</option>
+                    <option>Bílá</option>
+                    <option>Černá</option>
+                    <option>Růžová</option>
+                    <option>Modrá</option>
+                    <option>Červená</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-card-font">Styl písma přání</label>
+                  <select id="f-card-font" name="cardfont">
+                    <option>Elegantní psací</option>
+                    <option>Moderní</option>
+                    <option>Hravé dětské</option>
+                    <option>Tučné nadpisové</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="f-physical">Fyzická kartička poštou</label>
+                  <select id="f-physical" name="physical">
+                    <option value="digital" selected>Ne, stačí digitálně (PDF e-mailem) — 0 Kč</option>
+                    <option value="photo">Tištěná fotka poštou — +199 Kč</option>
+                    <option value="framed">V rámečku jako dárek — +399 až +649 Kč podle velikosti</option>
+                  </select>
+                  <span class="hint">Kartičku vám můžeme i vytisknout a poslat poštou — poštovné je v ceně příplatku. Cena rámečku se odvíjí od velikosti kartičky zvolené výše: A6 (10×15) +399 Kč, A5 (15×21) +499 Kč, A4 (21×30) +649 Kč. Tištěná fotka bez rámečku je +199 Kč bez ohledu na velikost.</span>
+                </div>
+                <div class="field addr-field" hidden>
+                  <label for="f-addr-name">Jméno příjemce <span class="req">*</span></label>
+                  <input type="text" id="f-addr-name" name="addrname" autocomplete="name" placeholder="Např. Jana Nováková" />
+                </div>
+                <div class="field addr-field" hidden>
+                  <label for="f-addr-street">Ulice a číslo popisné <span class="req">*</span></label>
+                  <input type="text" id="f-addr-street" name="addrstreet" autocomplete="street-address" placeholder="Např. Nové sady 988/2" />
+                </div>
+                <div class="field addr-field" hidden>
+                  <label for="f-addr-city">Obec <span class="req">*</span></label>
+                  <input type="text" id="f-addr-city" name="addrcity" autocomplete="address-level2" placeholder="Např. Brno" />
+                </div>
+                <div class="field addr-field" hidden>
+                  <label for="f-addr-zip">PSČ <span class="req">*</span></label>
+                  <input type="text" id="f-addr-zip" name="addrzip" autocomplete="postal-code" inputmode="numeric" placeholder="Např. 602 00" />
+                </div>
+                <label class="consent">
+                  <input type="checkbox" id="f-consent" required />
+                  <span>Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky. <span class="req" style="color:var(--coral)">*</span></span>
+                </label>
+                <label class="consent">
+                  <input type="checkbox" id="f-terms" required />
+                  <span id="consent-terms-text">Souhlasím s <a href="#podminky">obchodními podmínkami</a> a beru na vědomí <a href="#soukromi">informace o ochraně osobních údajů</a>. <span class="req" style="color:var(--coral)">*</span></span>
+                </label>
+                <div class="sent-note" id="sent-note">Otevřela se vaše e-mailová aplikace s předvyplněnou objednávkou — stačí e-mail odeslat. Pokud se nic neotevřelo, napište mi prosím přímo na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>.</div>
+                <div class="submit-row">
+                  <button type="submit" class="btn btn-accent">Odeslat objednávku e-mailem</button>
+                </div>
+                <p class="form-legal-note" id="form-legal-note">Před odesláním si prosím přečtěte <a href="#podminky">obchodní podmínky</a> a <a href="#soukromi">informace o ochraně osobních údajů</a>. Bez zaškrtnutí souhlasu výše objednávku nelze odeslat.</p>
+              </div>
+            </form>
+            <aside class="summary" aria-label="Shrnutí objednávky">
+              <h3>Shrnutí objednávky</h3>
+              <div class="sum-row"><span>Délka</span><span id="sum-length">—</span></div>
+              <div class="sum-row"><span>Jazyk</span><span id="sum-lang">—</span></div>
+              <div class="sum-row"><span>Zpěv</span><span id="sum-voice">—</span></div>
+              <div class="sum-row"><span>Co vyrobit</span><span id="sum-product">—</span></div>
+              <div class="sum-row"><span>Kartička</span><span id="sum-card">—</span></div>
+              <div class="sum-row"><span>Velikost kartičky</span><span id="sum-card-size">—</span></div>
+              <div class="sum-row"><span>Nadpis kartičky</span><span id="sum-card-title">—</span></div>
+              <div class="sum-row"><span>Věnování</span><span id="sum-card-text">—</span></div>
+              <div class="sum-row"><span>Barva písma</span><span id="sum-card-color">—</span></div>
+              <div class="sum-row"><span>Styl písma</span><span id="sum-card-font">—</span></div>
+              <div class="sum-row"><span>Dodání</span><span>do 2 hodin od zaplacení</span></div>
+              <div class="sum-row"><span>Fyzická kartička</span><span id="sum-physical">—</span></div>
+              <div class="sum-row" id="sum-addr-row" hidden><span>Doručovací adresa</span><span id="sum-addr">—</span></div>
+              <div class="sum-total"><span data-i18n="sumTotal">Celkem</span><span class="total" id="sum-total">0 Kč</span></div>
+              <p class="fineprint">Platba předem QR platbou — QR kód s přesnou částkou a variabilním symbolem se vám ukáže hned po odeslání objednávky.</p>
+            </aside>
+          </div>
+
+          <!-- PLATBA QR -->
+          <div class="pay-box" id="pay-box" aria-live="polite">
+            <h3 id="pay-h">Poslední krok: zaplaťte QR kódem</h3>
+            <p class="pay-lead" id="pay-lead">Vaše objednávka má číslo <strong id="pay-order" style="color:var(--ink)">—</strong>. Naskenujte QR kód bankovní aplikací — částka, účet i variabilní symbol se vyplní samy. Podle variabilního symbolu poznám, že platba patří právě k vaší objednávce.</p>
+            <div class="pay-grid" id="pay-grid">
+              <div class="pay-qr"><img id="pay-qr-img" alt="QR kód pro platbu objednávky" width="260" height="260" /></div>
+              <div class="pay-rows">
+                <div class="pay-row"><span>Číslo účtu</span><span>1024290836/5500</span></div>
+                <div class="pay-row"><span>Částka</span><span class="big" id="pay-amount">—</span></div>
+                <div class="pay-row"><span>Variabilní symbol</span><span id="pay-vs">—</span></div>
+                <div class="pay-row"><span>Zpráva pro příjemce</span><span id="pay-msg">—</span></div>
+                <div class="pay-stripe" id="pay-stripe">Pay securely by card (Stripe) \u2014 after submitting your order we will e-mail you a payment link.</div>
+              <p class="pay-note" id="pay-note-cs">Nemáte po ruce bankovní aplikaci? Pošlete platbu ručně na účet <strong>1024290836/5500</strong> a do variabilního symbolu napište číslo výše — bez něj platbu nespáruju s objednávkou. <strong>Jakmile platba dorazí, pošleme vám do 2 hodin na e-mail odkaz na vaši stránku ke stažení, kde si obě verze písničky pustíte i stáhnete jako MP3.</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OBCHODNÍ PODMÍNKY -->
+      <section class="alt" id="podminky">
+        <div class="wrap">
+          <div class="legal legal-cs">
+            <div class="sec-head">
+              <h2>Obchodní podmínky</h2>
+              <p>Tyto obchodní podmínky platí pro objednávky písniček na přání a dárkových kartiček na tomto webu. Odesláním objednávky potvrzujete, že jste se s nimi seznámili a souhlasíte s nimi.</p>
+            </div>
+            <h3>1. Prodávající</h3>
+            <p><strong>Milan Kocmánek</strong>, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno, e-mail: <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a> (dále jen „prodávající“).</p>
+            <h3>2. Co prodáváme</h3>
+            <p>Předmětem prodeje je:</p>
+            <ul>
+              <li><strong>písnička na přání</strong> — originální písnička vyrobená podle vašeho zadání a příběhu, dodaná jako digitální obsah: e-mailem vám zašleme odkaz na vaši soukromou stránku, kde si obě vyrobené verze můžete přehrát a stáhnout jako soubory MP3. Písničky neposíláme jako přílohy e-mailu;</li>
+              <li><strong>dárková kartička</strong> s vaší fotkou a QR kódem odkazujícím na stránku s vaší písničkou, dodaná jako soubor PDF e-mailem. Kartička je součástí ceny písničky;</li>
+              <li><strong>fyzická kartička poštou</strong> — na přání vám kartičku také vytiskneme a zašleme poštou na doručovací adresu uvedenou v objednávce: jako tištěnou fotku (příplatek 199 Kč), nebo v rámečku jako hotový dárek (příplatek podle zvolené velikosti kartičky: A6 399 Kč, A5 499 Kč, A4 649 Kč). Poštovné je zahrnuto v příplatku.</li>
+            </ul>
+            <p>Písnička se dodává vždy elektronicky. Poštou zasíláme pouze fyzickou kartičku, pokud si ji zákazník v objednávce zvolí.</p>
+            <h3>3. Ceny</h3>
+            <p>Cena se řídí aktuálním ceníkem na tomto webu podle zvolené délky písničky. Všechny ceny jsou konečné a jsou uvedeny včetně DPH; <strong>prodávající není plátce DPH</strong>. Dárková kartička i písnička v kterémkoli nabízeném jazyce jsou v ceně, bez příplatku. Příplatky za fyzickou kartičku poštou: tištěná fotka 199 Kč; kartička v rámečku podle zvolené velikosti — A6 399 Kč, A5 499 Kč, A4 649 Kč. Poštovné je v příplatku zahrnuto.</p>
+            <h3>4. Objednávka a uzavření smlouvy</h3>
+            <p>Objednávka vzniká odesláním objednávkového formuláře na tomto webu (případně e-mailem). <strong>Smlouva je uzavřena okamžikem, kdy prodávající objednávku potvrdí a zákazník uhradí cenu.</strong> Každá objednávka má své číslo, které slouží i jako variabilní symbol platby.</p>
+            <h3>5. Platba</h3>
+            <p>Platí se <strong>předem</strong>:</p>
+            <ul>
+              <li>v české verzi webu QR platbou na účet <strong>1024290836/5500</strong> — QR kód s částkou a variabilním symbolem se zobrazí po odeslání objednávky;</li>
+              <li>v anglické verzi webu kartou přes platební odkaz, který zašleme e-mailem.</li>
+            </ul>
+            <p>S výrobou písničky začínáme až po připsání platby na účet prodávajícího.</p>
+            <h3>6. Dodání</h3>
+            <p>Písničku dodáme <strong>do 2 hodin od připsání platby</strong>: na e-mail uvedený v objednávce vám zašleme odkaz na vaši soukromou stránku ke stažení. Písničky neposíláme jako přílohy e-mailu. Na stránce najdete <strong>obě vyrobené verze písničky</strong> — můžete si je tam přehrát, stáhnout jako soubory MP3 a vybrat si tu, která se vám líbí víc. Pokud jste si objednali dárkovou kartičku, pošleme vám ji ve stejné lhůtě jako soubor PDF e-mailem; QR kód na kartičce odkazuje na tutéž stránku s oběma verzemi vaší písničky.</p>
+            <p>Pokud jste si objednali <strong>fyzickou kartičku</strong>, odešleme ji poštou na doručovací adresu uvedenou v objednávce <strong>zpravidla do 3 pracovních dnů od dodání písničky</strong>. Poštovné je zahrnuto v příplatku za fyzickou kartičku.</p>
+            <h3>7. Odstoupení od smlouvy</h3>
+            <p>Spotřebitel má ze zákona právo odstoupit od smlouvy uzavřené na dálku do 14 dnů. U písničky na přání to ale platí jen do zahájení výroby:</p>
+            <ul>
+              <li><strong>Odesláním objednávky výslovně souhlasíte s tím, aby prodávající začal s výrobou písničky (dodáním digitálního obsahu) před uplynutím 14denní lhůty pro odstoupení</strong>, a berete na vědomí, že <strong>zahájením plnění — tedy zahájením výroby vaší písničky — vaše právo na odstoupení od smlouvy zaniká</strong> (§ 1837 písm. a) a l) zákona č. 89/2012 Sb., občanský zákoník).</li>
+              <li><strong>Pokud výroba vaší písničky ještě nebyla zahájena, můžete od smlouvy odstoupit</strong> — stačí napsat na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. Zaplacenou cenu vám vrátíme bez zbytečného odkladu, nejpozději do 14 dnů, stejným způsobem, jakým jste platili.</li>
+            </ul>
+            <h3>8. Reklamace a práva z vadného plnění</h3>
+            <p>Pokud vám písnička nedorazí, soubor je poškozený nebo nejde přehrát, anebo výsledek zásadně neodpovídá vašemu zadání, napište nám na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. Vadu odstraníme opravou, opětovným zasláním nebo vyrobením nové verze; pokud to nebude možné, vrátíme vám zaplacenou cenu. Reklamaci vyřídíme bez zbytečného odkladu, nejpozději do 30 dnů od jejího uplatnění.</p>
+            <h3>9. Mimosoudní řešení sporů</h3>
+            <p>Spory mezi prodávajícím a zákazníkem–spotřebitelem lze řešit mimosoudně prostřednictvím <strong>České obchodní inspekce</strong> (<a href="https://www.coi.cz" target="_blank" rel="noopener">www.coi.cz</a>), která je příslušným subjektem mimosoudního řešení spotřebitelských sporů pro tento druh služeb.</p>
+            <h3>10. Autorská práva</h3>
+            <p>Autorem písničky, zejména jejího textu, je <strong>Milan Kocmánek (MNOK)</strong>. Zaplacením ceny získáváte písničku pro své <strong>osobní a dárkové použití</strong> — můžete ji přehrávat, darovat a sdílet s obdarovaným a svými blízkými. <strong>Autorská práva k písničce zůstávají autorovi.</strong> Komerční využití písničky (například ve reklamě, k dalšímu prodeji nebo k veřejné produkci za úplatu) je možné jen po předchozí dohodě s autorem.</p>
+            <h3>11. Závěrečná ustanovení</h3>
+            <p>Zákazník odesláním objednávky potvrzuje, že se s těmito obchodními podmínkami seznámil a souhlasí s nimi. Vztahy těmito podmínkami neupravené se řídí právním řádem České republiky, zejména občanským zákoníkem a zákonem o ochraně spotřebitele.</p>
+            <p class="legal-valid">Tyto obchodní podmínky jsou účinné od 12. prosince 2026.</p>
+          </div>
+          <div class="legal legal-en" style="display:none">
+            <div class="sec-head">
+              <h2>Terms &amp; Conditions</h2>
+              <p>These terms apply to orders of custom songs and gift cards placed on this website. By submitting an order you confirm that you have read them and agree to them.</p>
+            </div>
+            <h3>1. Seller</h3>
+            <p><strong>Milan Kocmánek</strong>, Business ID (IČO): 29598613, registered address: Nové sady 988/2, 602 00 Brno, Czech Republic, e-mail: <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a> (the “Seller”).</p>
+            <h3>2. What we sell</h3>
+            <p>The subject of the sale is:</p>
+            <ul>
+              <li><strong>a custom song</strong> — an original song created from your brief and story, delivered as digital content: we will e-mail you a link to your private page where you can play both versions created for you and download them as MP3 files. We do not send songs as e-mail attachments;</li>
+              <li><strong>a gift card</strong> with your photo and a QR code linking to the page with your song, delivered as a PDF file by e-mail. The gift card is included in the price of the song;</li>
+              <li><strong>a physical card by post</strong> — on request, we will also print the card and send it by post to the delivery address given in the order: as a printed photo (surcharge €8), or framed as a ready-made gift (surcharge by the chosen card size: A6 €16, A5 €20, A4 €26). Postage is included in the surcharge.</li>
+            </ul>
+            <p>The song is always delivered electronically. By post we send only the physical gift card, if the customer chooses it in the order.</p>
+            <h3>3. Prices</h3>
+            <p>Prices follow the current price list on this website, according to the chosen song length. All prices are final and include VAT; <strong>the Seller is not a VAT payer</strong>. The gift card and a song in any offered language are included in the price, with no surcharge. Surcharges for a physical card by post: printed photo €8; framed card by the chosen size — A6 €16, A5 €20, A4 €26. Postage is included in the surcharge.</p>
+            <h3>4. Order and conclusion of the contract</h3>
+            <p>An order is created by submitting the order form on this website (or by e-mail). <strong>The contract is concluded when the Seller confirms the order and the customer pays the price.</strong> Every order has its own number, which also serves as the payment reference.</p>
+            <h3>5. Payment</h3>
+            <p>Payment is made <strong>in advance</strong>:</p>
+            <ul>
+              <li>in the English version of the website, by card via a payment link we send you by e-mail;</li>
+              <li>in the Czech version of the website, by QR payment to account 1024290836/5500.</li>
+            </ul>
+            <p>We start making your song only after the payment has been credited to the Seller's account.</p>
+            <h3>6. Delivery</h3>
+            <p>We deliver the song <strong>within 2 hours of the payment being credited</strong>: we will send a link to your private download page to the e-mail address given in the order. We do not send songs as e-mail attachments. On the page you will find <strong>both versions of the song</strong> created for you — you can play them there, download them as MP3 files and choose the one you like more. If you ordered a gift card, we will send it within the same period as a PDF file by e-mail; the QR code on the card links to the same page with both versions of your song.</p>
+            <p>If you ordered a <strong>physical card</strong>, we will send it by post to the delivery address given in the order, <strong>usually within 3 business days of the song being delivered</strong>. Postage is included in the physical-card surcharge.</p>
+            <h3>7. Withdrawal from the contract</h3>
+            <p>Consumers normally have a statutory right to withdraw from a distance contract within 14 days. For a custom song, this applies only until production begins:</p>
+            <ul>
+              <li><strong>By submitting your order, you expressly agree that the Seller may start producing the song (supplying the digital content) before the 14-day withdrawal period expires</strong>, and you acknowledge that <strong>once performance has begun — i.e. once production of your song has started — your right to withdraw from the contract expires</strong> (Section 1837(a) and (l) of Act No. 89/2012 Coll., the Czech Civil Code).</li>
+              <li><strong>If production of your song has not yet begun, you may withdraw from the contract</strong> — just write to <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. We will refund the price paid without undue delay, no later than within 14 days, using the same payment method.</li>
+            </ul>
+            <h3>8. Complaints and defective performance</h3>
+            <p>If your song does not arrive, the file is damaged or cannot be played, or the result materially differs from your brief, write to us at <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. We will remedy the defect by correcting it, re-sending the file, or producing a new version; if that is not possible, we will refund the price paid. Complaints are handled without undue delay, no later than within 30 days of being made.</p>
+            <h3>9. Out-of-court dispute resolution</h3>
+            <p>Disputes between the Seller and a consumer customer can be resolved out of court through the <strong>Czech Trade Inspection Authority</strong> (<a href="https://www.coi.cz" target="_blank" rel="noopener">www.coi.cz</a>), the competent body for out-of-court resolution of consumer disputes for this type of service.</p>
+            <h3>10. Copyright</h3>
+            <p>The author of the song, in particular of its lyrics, is <strong>Milan Kocmánek (MNOK)</strong>. By paying the price you obtain the song for your <strong>personal and gift use</strong> — you may play it, give it as a gift and share it with the recipient and your loved ones. <strong>The copyright in the song remains with the author.</strong> Any commercial use of the song (for example in advertising, for resale, or for paid public performance) is possible only by prior agreement with the author.</p>
+            <h3>11. Final provisions</h3>
+            <p>By submitting an order, the customer confirms that they have read these Terms &amp; Conditions and agree to them. Matters not covered by these terms are governed by the law of the Czech Republic, in particular the Civil Code and the Consumer Protection Act.</p>
+            <p class="legal-valid">These Terms &amp; Conditions are effective from 12 December 2026.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- OCHRANA OSOBNÍCH ÚDAJŮ -->
+      <section id="soukromi">
+        <div class="wrap">
+          <div class="legal legal-cs">
+            <div class="sec-head">
+              <h2>Ochrana osobních údajů</h2>
+              <p>Jaké údaje při objednávce zpracováváme, k čemu je používáme a jaká máte práva — stručně a srozumitelně podle GDPR.</p>
+            </div>
+            <h3>Správce údajů</h3>
+            <p><strong>Milan Kocmánek</strong>, IČO: 29598613, Nové sady 988/2, 602 00 Brno, e-mail: <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>.</p>
+            <h3>Jaké údaje zpracováváme</h3>
+            <ul>
+              <li>jméno a příjmení, e-mail a případně telefon z objednávkového formuláře;</li>
+              <li>váš příběh a zadání písničky (včetně údajů o osobě, pro kterou je písnička určena, které nám sami napíšete);</li>
+              <li>fotku pro dárkovou kartičku, pokud nám ji pošlete;</li>
+              <li>doručovací adresu, pokud si objednáte fyzickou kartičku poštou;</li>
+              <li>údaje o objednávce a platbě (číslo objednávky, částka, variabilní symbol).</li>
+            </ul>
+            <h3>Účel a právní základ</h3>
+            <p>Údaje používáme <strong>výhradně k vyřízení vaší objednávky</strong> — k výrobě a dodání písničky a kartičky, ke komunikaci s vámi a ke splnění zákonných (zejména účetních) povinností. Právním základem je plnění smlouvy, plnění právních povinností a oprávněný zájem správce. Údaje nepoužíváme k marketingu a bez vašeho souhlasu vám nebudeme posílat obchodní sdělení.</p>
+            <h3>Doba uložení</h3>
+            <p>Údaje uchováváme po dobu vyřízení objednávky a poté jen po dobu, kterou vyžadují právní předpisy (zejména účetní doklady). Fotku a podklady k objednávce používáme jen k výrobě vaší kartičky a písničky.</p>
+            <h3>Předávání třetím osobám</h3>
+            <p>Vaše údaje <strong>nepředáváme třetím osobám</strong> pro jejich vlastní účely a neprodáváme je. Využíváme pouze služby nezbytné pro provoz a vyřízení objednávky — poskytovatele e-mailu, banku a při platbě kartou platební bránu Stripe.</p>
+            <h3>Vaše práva</h3>
+            <p>Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz, na omezení zpracování, na přenositelnost údajů a právo vznést námitku proti zpracování. Stačí napsat na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. Pokud se domníváte, že s údaji nakládáme v rozporu s předpisy, můžete podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
+            <h3>Technické uložení v prohlížeči</h3>
+            <p>Web si ve vašem prohlížeči ukládá pouze vaši volbu jazyka (CZ/EN), aby se při příští návštěvě zobrazila správně. Žádné sledovací ani reklamní cookies nepoužíváme.</p>
+          </div>
+          <div class="legal legal-en" style="display:none">
+            <div class="sec-head">
+              <h2>Privacy Policy</h2>
+              <p>What data we process when you order, what we use it for, and what your rights are — briefly and clearly, in line with the GDPR.</p>
+            </div>
+            <h3>Data controller</h3>
+            <p><strong>Milan Kocmánek</strong>, Business ID (IČO): 29598613, Nové sady 988/2, 602 00 Brno, Czech Republic, e-mail: <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>.</p>
+            <h3>What data we process</h3>
+            <ul>
+              <li>your name, e-mail and, if provided, phone number from the order form;</li>
+              <li>your story and the brief for the song (including details about the person the song is for, which you write to us yourself);</li>
+              <li>a photo for the gift card, if you send us one;</li>
+              <li>a delivery address, if you order a physical card by post;</li>
+              <li>order and payment details (order number, amount, payment reference).</li>
+            </ul>
+            <h3>Purpose and legal basis</h3>
+            <p>We use your data <strong>solely to handle your order</strong> — to create and deliver the song and the gift card, to communicate with you, and to meet our legal (mainly accounting) obligations. The legal basis is the performance of the contract, compliance with legal obligations, and the controller's legitimate interests. We do not use your data for marketing and will not send you commercial messages without your consent.</p>
+            <h3>How long we keep it</h3>
+            <p>We keep your data for the time needed to handle your order and afterwards only for the period required by law (in particular accounting records). Your photo and order materials are used only to create your card and song.</p>
+            <h3>Sharing with third parties</h3>
+            <p>We <strong>do not pass your data to third parties</strong> for their own purposes and we do not sell it. We only use services necessary to run the shop and handle your order — an e-mail provider, our bank, and, for card payments, the Stripe payment gateway.</p>
+            <h3>Your rights</h3>
+            <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, to data portability, and to object to processing. Just write to <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. If you believe we handle your data in breach of the rules, you may complain to the Czech Office for Personal Data Protection (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
+            <h3>Technical storage in your browser</h3>
+            <p>The website stores only your language choice (CZ/EN) in your browser, so it displays correctly on your next visit. We do not use any tracking or advertising cookies.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <div class="brand">MNOK<span>.</span></div>
+            <p class="muted" style="margin-top:10px; max-width:26em">Milan Kocmánek — textař a autor písniček z Brna. Písničky na přání i vlastní tvorba v osmi jazycích.</p>
+          </div>
+          <div class="foot-links">
+            <a href="https://www.youtube.com/results?search_query=MNOK" target="_blank" rel="noopener">MNOK na YouTube</a>
+            <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>
+            <a href="#objednat">Objednat písničku</a>
+            <a href="#podminky">Obchodní podmínky</a>
+            <a href="#soukromi">Ochrana osobních údajů</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 MNOK — Milan Kocmánek, Brno</span>
+          <span>mnok-pisnicky.netlify.app</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- data ---------- */
+        var SONGS = [
+          { title: "Maxík", hook: "Písnička pro mého syna", style: "Veselý pop", img: "assets/ukazky/ukazka-maxik.jpg", audio: "assets/ukazka-maxik.mp3", tpl: "assets/sablony/sablona-05.webp", tplName: "Narozeniny – dort a balónky", win: { l: 12.7, t: 33.2, w: 74.4, h: 27.8 }, alt: "Fotografie Milana, který drží v náručí svého malého syna v parku u rybníka" },
+          { title: "No Stres", hook: "Když potřebuješ vypnout a mít klid", style: "Pohodový pop", img: "assets/ukazky/ukazka-nostres.jpg", audio: "assets/ukazka-nostres.mp3", tpl: "assets/sablony/sablona-26.webp", tplName: "Pláž – léto", win: { l: 18.5, t: 24.0, w: 62.5, h: 40.0 }, alt: "Fotografie muže se slunečními brýlemi, který odpočívá v houpací síti na pláži mezi palmami" },
+          { title: "Pišta Expressz", hook: "Nejrychlejší vlak do dobré nálady", style: "Vtipná", img: "assets/ukazky/ukazka-pista.jpg", audio: "assets/ukazka-pista.mp3", tpl: "assets/sablony/sablona-14.webp", tplName: "Přehrávač – neon", win: { l: 11.6, t: 29.0, w: 76.7, h: 31.9 }, alt: "Fotografie usměvavého muže se zdviženým palcem vedle bílé dodávky na venkovské cestě" },
+          { title: "Nalej mi pálenku", hook: "Moravská klasika o švestkách", style: "Vesnická / folk", img: "assets/ukazky/ukazka-palenka.jpg", audio: "assets/ukazka-palenka.mp3", tpl: "assets/sablony/sablona-33.webp", tplName: "Disco", win: { l: 13.0, t: 22.5, w: 71.9, h: 38.5 }, alt: "Fotografie přátel u dřevěného stolu, kteří si ťukají panáky pálenky" },
+          { title: "Tahle noc je naše", hook: "Jedna noc, která patří jen nám dvěma", style: "Romantická", img: "assets/ukazky/ukazka-noc.jpg", audio: "assets/ukazka-noc.mp3", tpl: "assets/sablony/sablona-02.webp", tplName: "Měsíc a hvězdy", win: { l: 11.1, t: 29.9, w: 77.6, h: 32.5 }, alt: "Fotografie páru tančícího večer venku pod řetězem světel" }
+        ];
+        var LENGTHS = [
+          { label: "1:30 min", labelEn: "1:30 min", price: 199, eur: 8 },
+          { label: "2 minuty", labelEn: "2 minutes", price: 299, eur: 12 },
+          { label: "2:30 min", labelEn: "2:30 min", price: 399, eur: 16 },
+          { label: "3 minuty", labelEn: "3 minutes", price: 499, eur: 20 },
+          { label: "Nad 3 minuty", labelEn: "Over 3 minutes", price: 599, eur: 24 }
+        ];
+        var currentLang = "cs";
+        try { var savedLang = localStorage.getItem("mnok-lang"); if (savedLang === "en" || savedLang === "cs") currentLang = savedLang; else if ((navigator.language || "").toLowerCase().indexOf("en") === 0) currentLang = "en"; } catch (e) {}
+        function lenPrice(l) { return currentLang === "en" ? l.eur : l.price; }
+        function lenLabel(l) { return currentLang === "en" ? l.labelEn : l.label; }
+        var LANGS = [
+          { label: "Čeština", labelEn: "Czech", extra: 0 },
+          { label: "Angličtina", labelEn: "English", extra: 0 },
+          { label: "Němčina", labelEn: "German", extra: 0 },
+          { label: "Ukrajinština", labelEn: "Ukrainian", extra: 0 },
+          { label: "Ruština", labelEn: "Russian", extra: 0 },
+          { label: "Slovenčina", labelEn: "Slovak", extra: 0 },
+          { label: "Maďarština", labelEn: "Hungarian", extra: 0 },
+          { label: "Španělština", labelEn: "Spanish", extra: 0 },
+          { label: "Jiný jazyk (napište do poznámky)", labelEn: "Other language (write it in the note)", extra: 0 }
+        ];
+        function langLabel(l) { return currentLang === "en" ? l.labelEn : l.label; }
+        var SHORT_SECONDS = 30;
+
+        function fmt(n) { if (currentLang === "en") return "\u20ac" + n; return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + " K\u010d"; }
+        function fmtTime(s) { return "0:" + (s < 10 ? "0" : "") + s; }
+
+        /* ---------- shorts ---------- */
+        var playSvg = '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+        var pauseSvg = '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+
+        /* ---------- přehrávač ukázek: správný typ audio/mpeg ----------
+           Část ukázek nešla přehrát, protože se MP3 prohlížeči doručila se
+           špatným typem (application/octet-stream místo audio/mpeg) a některé
+           prohlížeče takový soubor odmítnou. Proto si každou ukázku stáhneme
+           a přehrávači ji podáme jako Blob s vynuceným typem audio/mpeg.
+           Přímá adresa souboru zůstává jako záloha a první pokus o přehrání
+           běží rovnou v rámci kliknutí uživatele. */
+        var mpegCache = {};
+        var mpegWaiters = {};
+        function loadAsMpeg(src, cb) {
+          if (mpegCache[src]) { cb(mpegCache[src]); return; }
+          if (mpegWaiters[src]) { mpegWaiters[src].push(cb); return; }
+          mpegWaiters[src] = [cb];
+          function done(url) {
+            mpegCache[src] = url;
+            var ws = mpegWaiters[src] || [];
+            delete mpegWaiters[src];
+            for (var i = 0; i < ws.length; i++) ws[i](url);
+          }
+          if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) { done(src); return; }
+          fetch(src).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            var typed = b.type === "audio/mpeg" ? b : new Blob([b], { type: "audio/mpeg" });
+            done(URL.createObjectURL(typed));
+          }).catch(function () { done(src); });
+        }
+
+        function createPlayer(audio, root, src, render) {
+          var blobUrl = null;
+          var fetching = false;
+          var srcSet = false;
+          var usingBlob = false;
+          var wantPlay = false;
+          var swapPending = false;
+
+          function fetchBlob() {
+            if (blobUrl || fetching) return;
+            fetching = true;
+            loadAsMpeg(src, function (url) {
+              fetching = false;
+              if (url && url !== src) {
+                blobUrl = url;
+                if (swapPending && wantPlay) { swapPending = false; swapToBlob(); }
+              } else if (swapPending) {
+                swapPending = false;
+                if (wantPlay) stop(false);
+              }
+            });
+          }
+          function swapToBlob() {
+            if (!blobUrl) { swapPending = true; fetchBlob(); return; }
+            usingBlob = true;
+            audio.src = blobUrl;
+            srcSet = true;
+            try { audio.load(); } catch (e) {}
+            playNow();
+          }
+          function playNow() {
+            var p = null;
+            try { p = audio.play(); } catch (e) {}
+            if (p && p.catch) p.catch(function () {
+              if (wantPlay && !usingBlob) swapToBlob();
+              else stop(false);
+            });
+          }
+          function start() {
+            stopAllShorts(root);
+            root.classList.add("playing");
+            wantPlay = true;
+            fetchBlob();
+            if (blobUrl && !usingBlob) { audio.src = blobUrl; srcSet = true; usingBlob = true; }
+            else if (!srcSet) { audio.src = src; srcSet = true; }
+            playNow();
+          }
+          function stop(reset) {
+            wantPlay = false;
+            swapPending = false;
+            if (!audio.paused) audio.pause();
+            root.classList.remove("playing");
+            if (reset && audio.readyState > 0) { try { audio.currentTime = 0; } catch (e) {} render(); }
+          }
+          function toggle() {
+            if (wantPlay || !audio.paused) { stop(false); return; }
+            start();
+          }
+          audio.addEventListener("error", function () {
+            if (!wantPlay) return;
+            if (!usingBlob) swapToBlob();
+            else stop(false);
+          });
+          return { toggle: toggle, stop: stop };
+        }
+
+        function buildShort(song, featured) {
+          var card = document.createElement("article");
+          card.className = "short";
+          card.innerHTML =
+            '<img class="cover" src="' + song.img + '" alt="' + song.alt + '" loading="lazy" />' +
+            '<div class="short-top"><span class="badge fmt">' + (currentLang === "en" ? "SAMPLE" : "UKÁZKA") + '</span><span class="badge">0:30</span></div>' +
+            '<button type="button" class="playbtn" aria-label="Přehrát krátkou ukázku písničky ' + song.title + '">' + playSvg + pauseSvg + "</button>" +
+            '<div class="short-bottom">' +
+              '<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+              '<div class="short-hook">' + song.hook + "</div>" +
+              '<div class="short-title"><span>♪</span> ' + song.title + " — MNOK</div>" +
+              '<div class="progress"><i></i></div>' +
+              '<div class="short-time">0:00 / 0:30</div>' +
+            "</div>";
+          var btn = card.querySelector(".playbtn");
+          var fill = card.querySelector(".progress i");
+          var time = card.querySelector(".short-time");
+          var audio = document.createElement("audio");
+          audio.preload = "none";
+          card.appendChild(audio);
+
+          function render() {
+            var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : SHORT_SECONDS;
+            var cur = audio.currentTime || 0;
+            fill.style.width = Math.min(100, cur / dur * 100) + "%";
+            time.textContent = fmtTime(Math.floor(cur)) + " / " + fmtTime(Math.round(dur));
+          }
+          var player = createPlayer(audio, card, song.audio, render);
+          audio.addEventListener("timeupdate", render);
+          audio.addEventListener("loadedmetadata", render);
+          audio.addEventListener("ended", function () { player.stop(true); });
+          btn.addEventListener("click", function () { player.toggle(); });
+          card._stopShort = player.stop;
+          return card;
+        }
+
+        /* ---------- ukázky jako hrací kartičky ---------- */
+        var RING_C = 219.9; /* obvod kruhu průběhu kolem tlačítka play (r = 35) */
+        function buildSample(song) {
+          var wrap = document.createElement("article");
+          wrap.className = "sample";
+          var win = song.win;
+          wrap.innerHTML =
+            '<div class="scard">' +
+              '<img class="scard-tpl" src="' + song.tpl + '" alt="Dárková kartička, motiv ' + song.tplName + '" loading="lazy" />' +
+              '<div class="scard-photo" style="left:' + win.l + '%;top:' + win.t + '%;width:' + win.w + '%;height:' + win.h + '%">' +
+                '<img src="' + song.img + '" alt="' + song.alt + '" loading="lazy" />' +
+              "</div>" +
+              '<span class="badge fmt scard-badge">' + (currentLang === "en" ? "SAMPLE" : "UKÁZKA") + '</span>' +
+              '<span class="badge scard-time">0:00 / 0:30</span>' +
+              '<button type="button" class="scard-play" aria-label="Přehrát nebo pozastavit ukázku písničky ' + song.title + '">' +
+                '<svg class="scard-ring" viewBox="0 0 76 76" aria-hidden="true"><circle class="ring-track" cx="38" cy="38" r="35"></circle><circle class="ring-fill" cx="38" cy="38" r="35"></circle></svg>' +
+                '<span class="scard-core">' + playSvg + pauseSvg + "</span>" +
+              "</button>" +
+            "</div>" +
+            '<div class="sample-meta">' +
+              '<div class="sm-title">' + song.title + "</div>" +
+              '<div class="sm-style"><span>♪</span> ' + song.style + "</div>" +
+            "</div>";
+          var btn = wrap.querySelector(".scard-play");
+          var ring = wrap.querySelector(".ring-fill");
+          var time = wrap.querySelector(".scard-time");
+          var audio = document.createElement("audio");
+          audio.preload = "none";
+          wrap.appendChild(audio);
+
+          function render() {
+            var dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : SHORT_SECONDS;
+            var cur = audio.currentTime || 0;
+            ring.style.strokeDashoffset = (RING_C * (1 - Math.min(1, cur / dur))).toFixed(1);
+            time.textContent = fmtTime(Math.floor(cur)) + " / " + fmtTime(Math.round(dur));
+          }
+          var player = createPlayer(audio, wrap, song.audio, render);
+          audio.addEventListener("timeupdate", render);
+          audio.addEventListener("loadedmetadata", render);
+          audio.addEventListener("ended", function () { player.stop(true); });
+          btn.addEventListener("click", function () { player.toggle(); });
+          wrap._stopShort = player.stop;
+          return wrap;
+        }
+
+        var allShorts = [];
+        function stopAllShorts(except) {
+          allShorts.forEach(function (c) { if (c !== except) c._stopShort(true); });
+        }
+
+        var grid = document.getElementById("samples-grid");
+        SONGS.forEach(function (song) {
+          var c = buildSample(song);
+          allShorts.push(c);
+          grid.appendChild(c);
+        });
+        /* první ukázka v hero sekci má stejný styl jako ostatní ukázkové kartičky:
+           motiv kartičky s oknem na fotku, ve kterém je skutečná fotka Maxíka */
+        var heroShort = buildSample(SONGS[0]);
+        allShorts.push(heroShort);
+        document.getElementById("hero-short").appendChild(heroShort);
+
+        /* ---------- šablony kartiček (185 motivů: 142 kreslených + 20 ve 3D + 23 živých fotek přírody) ---------- */
+        var TEMPLATES = [
+          "Podmořský svět – houba a hvězdice",
+          "Měsíc a hvězdy",
+          "Mars a astronaut",
+          "Modří mimozemšťané v džungli",
+          "Narozeniny – dort a balónky",
+          "Výročí – zlaté",
+          "Svatba",
+          "Vánoce",
+          "Velikonoce",
+          "Halloween",
+          "Pirát",
+          "Pohádka – hrad",
+          "Srdíčka",
+          "Přehrávač – neon",
+          "Kočka",
+          "Pes",
+          "Dinosaurus",
+          "Raketa – vesmír",
+          "Mořská panna",
+          "Superhrdina",
+          "Fotbal",
+          "Auto – závodní",
+          "Květiny – jaro",
+          "Podzim – listí",
+          "Zima – sníh",
+          "Pláž – léto",
+          "Hory",
+          "Les a zvířátka",
+          "Jednorožec",
+          "Duha",
+          "Motorka",
+          "Kytara – rock",
+          "Disco",
+          "Retro 80s",
+          "Anděl",
+          "Čarodějnice – kouzla",
+          "Robot",
+          "Pirátská mapa pokladu",
+          "Safari",
+          "Farma",
+          "Včelka a med",
+          "Motýli",
+          "Rybolov",
+          "Myslivost – les",
+          "Balet – tanečnice",
+          "Hasič",
+          "Policista",
+          "Lékař",
+          "Kuchař",
+          "Miminko – narození",
+          "Pavoučí superhrdina",
+          "Pivo a hospoda",
+          "Klobása a grilování",
+          "Žralok",
+          "Poštolka",
+          "Drak",
+          "Tučňák",
+          "Panda",
+          "Sova",
+          "Papoušek",
+          "Ponorka",
+          "Horkovzdušný balón",
+          "Traktor",
+          "Bagr a stavba",
+          "Vlak",
+          "Letadlo a pilot",
+          "UFO a mimozemšťan",
+          "Vtipní duchové",
+          "Vtipný upír",
+          "Čert",
+          "Plameňák",
+          "Lama",
+          "Lev",
+          "Tygr",
+          "Slon",
+          "Žirafa",
+          "Kůň a kovboj",
+          "Mořský koník",
+          "Chobotnice",
+          "Mořská želva",
+          "Zahradník a zelenina",
+          "Hokej",
+          "Tenis",
+          "Cyklista",
+          "Maratonec",
+          "Rybář s obří rybou",
+          "Dřevorubec",
+          "Kominík",
+          "Námořník a loď",
+          "Eskymák a iglú",
+          "Indián",
+          "Viking",
+          "Rytíř",
+          "Kouzelník",
+          "Cirkus a klaun",
+          "Ohňostroj a Silvestr",
+          "Valentýn a Amor",
+          "Den otců a nářadí",
+          "Dvojčata",
+          "T-Rex dinosaurus",
+          "Učitel",
+          "Elektrikář",
+          "Instalatér",
+          "Automechanik",
+          "Kadeřnice",
+          "Zedník",
+          "Malíř pokojů",
+          "Řidič kamionu",
+          "Číšník",
+          "Pošťák",
+          "Veterinář",
+          "Voják",
+          "Autobus",
+          "Kamion",
+          "Tramvaj",
+          "Helikoptéra",
+          "Jachta",
+          "Vespa skútr",
+          "Čtyřkolka",
+          "Karavan",
+          "Lanovka",
+          "Motokára",
+          "Sanitka",
+          "Policejní auto",
+          "Opice s banánem",
+          "Veselé prase v blátě",
+          "Slepice a vejce",
+          "Žába s korunkou",
+          "Lenochod",
+          "Velbloud",
+          "Hroch",
+          "Mýval",
+          "Ježek s jablkem",
+          "Veverka s oříškem",
+          "Mladá čarodějnice s kloboukem",
+          "Stará čarodějnice na koštěti",
+          "Čarodějnice s černou kočkou",
+          "Čarodějnice s lektvary a kotlíkem",
+          "Veselá plnoštíhlá dívka na pláži",
+          "Plnoštíhlá dívka s dortem",
+          "Veselý ožrala v hospodě s půllitrem",
+          "Bohatý šéf – pan továrník",
+          "Žralok a korály",
+          "Srdíčka a láska",
+          "Narozeninový dort a balónky",
+          "Drak",
+          "Jednorožec a duha",
+          "Raketa a vesmír",
+          "Závodní auto",
+          "Fotbal",
+          "Kočka",
+          "Pes",
+          "Motýli a květiny",
+          "Superhrdina",
+          "T-Rex dinosaurus",
+          "Pivo a hospoda",
+          "Mořská panna",
+          "Robot",
+          "Kytara a rock",
+          "Vánoce",
+          "Zlaté výročí",
+          "Pirát a poklad",
+          "Tropická pláž s palmami",
+          "Tyrkysové moře a pláž",
+          "Západ slunce nad mořem",
+          "Vlny oceánu při západu slunce",
+          "Horské jezero a štíty",
+          "Alpské jezero",
+          "Vodopád v zeleném lese",
+          "Vodopád mezi skalami",
+          "Levandulové pole při západu slunce",
+          "Rozkvetlá sakura",
+          "Podzimní les",
+          "Podzimní alej",
+          "Zlaté písečné duny",
+          "Zasněžené horské štíty",
+          "Polární záře nad horami",
+          "Polární záře nad fjordem",
+          "Maják při západu slunce",
+          "Horská louka s květinami",
+          "Louka pod Dolomity",
+          "Duha nad horským údolím",
+          "Vinice a toskánské kopce",
+          "Sluneční paprsky v lese",
+          "Toskánské kopce a cypřiše"
+        ];
+        var TEMPLATES_EN = [
+          "Underwater world \u2013 sponge and starfish","Moon and stars","Mars and astronaut","Blue aliens in the jungle","Birthday \u2013 cake and balloons","Anniversary \u2013 gold","Wedding","Christmas","Easter","Halloween","Pirate","Fairy tale \u2013 castle","Hearts","Music player \u2013 neon","Cat","Dog","Dinosaur","Rocket \u2013 space","Mermaid","Superhero","Football / Soccer","Car \u2013 racing","Flowers \u2013 spring","Autumn \u2013 leaves","Winter \u2013 snow","Beach \u2013 summer","Mountains","Forest and animals","Unicorn","Rainbow","Motorbike","Guitar \u2013 rock","Disco","Retro 80s","Angel","Witch \u2013 magic","Robot","Pirate treasure map","Safari","Farm","Bee and honey","Butterflies","Fishing","Hunting \u2013 forest","Ballet \u2013 dancer","Firefighter","Police officer","Doctor","Chef","Baby \u2013 newborn","Spider superhero","Beer and pub","Sausage and barbecue","Shark","Kestrel","Dragon","Penguin","Panda","Owl","Parrot","Submarine","Hot-air balloon","Tractor","Digger and construction","Train","Aeroplane and pilot","UFO and alien","Funny ghosts","Funny vampire","Devil","Flamingo","Llama","Lion","Tiger","Elephant","Giraffe","Horse and cowboy","Seahorse","Octopus","Sea turtle","Gardener and vegetables","Ice hockey","Tennis","Cyclist","Marathon runner","Fisherman with a giant fish","Lumberjack","Chimney sweep","Sailor and ship","Eskimo and igloo","Native American","Viking","Knight","Magician","Circus and clown","Fireworks and New Year's Eve","Valentine's Day and Cupid","Father's Day and tools","Twins","T-Rex dinosaur","Teacher","Electrician","Plumber","Car mechanic","Hairdresser","Bricklayer","House painter","Truck driver","Waiter","Postman","Vet","Soldier","Bus","Truck","Tram","Helicopter","Yacht","Vespa scooter","Quad bike","Caravan","Cable car","Go-kart","Ambulance","Police car","Monkey with a banana","Happy pig in the mud","Hen and eggs","Frog with a crown","Sloth","Camel","Hippo","Raccoon","Hedgehog with an apple","Squirrel with a nut","Young witch with a hat","Old witch on a broomstick","Witch with a black cat","Witch with potions and cauldron","Happy curvy girl on the beach","Curvy girl with a cake","Tipsy drinker in a pub","Rich boss – factory owner","Shark and corals","Hearts and love","Birthday cake and balloons","Dragon","Unicorn and rainbow","Rocket and space","Racing car","Football / Soccer","Cat","Dog","Butterflies and flowers","Superhero","T-Rex dinosaur","Beer and pub","Mermaid","Robot","Guitar and rock","Christmas","Golden anniversary","Pirate and treasure","Tropical beach with palm trees","Turquoise sea and beach","Sunset over the sea","Ocean waves at sunset","Mountain lake and peaks","Alpine lake","Waterfall in a green forest","Waterfall among rocks","Lavender field at sunset","Cherry blossom in bloom","Autumn forest","Autumn avenue","Golden sand dunes","Snowy mountain peaks","Northern lights over the mountains","Northern lights over a fjord","Lighthouse at sunset","Mountain meadow with flowers","Meadow below the Dolomites","Rainbow over a mountain valley","Vineyards and Tuscan hills","Sunbeams in the forest","Tuscan hills and cypresses"
+        ];
+        /* kategorie motivů: každý motiv má právě jednu hlavní kategorii */
+        var TPL_CATS = [
+          "deti","priroda","deti","deti","oslavy","oslavy","oslavy","oslavy","oslavy","vtipne",
+          "deti","deti","oslavy","oslavy","zvirata","zvirata","deti","deti","deti","deti",
+          "sport","doprava","priroda","priroda","priroda","priroda","priroda","priroda","deti","priroda",
+          "doprava","oslavy","oslavy","oslavy","oslavy","vtipne","deti","deti","zvirata","priroda",
+          "zvirata","priroda","sport","sport","sport","povolani","povolani","povolani","povolani","oslavy",
+          "deti","vtipne","vtipne","zvirata","zvirata","deti","zvirata","zvirata","zvirata","zvirata",
+          "doprava","doprava","doprava","doprava","doprava","doprava","vtipne","vtipne","vtipne","vtipne",
+          "zvirata","zvirata","zvirata","zvirata","zvirata","zvirata","zvirata","zvirata","zvirata","zvirata",
+          "povolani","sport","sport","sport","sport","vtipne","povolani","povolani","povolani","deti",
+          "deti","deti","deti","deti","vtipne","oslavy","oslavy","oslavy","oslavy","deti",
+          "povolani","povolani","povolani","povolani","povolani","povolani","povolani","povolani","povolani","povolani",
+          "povolani","povolani","doprava","doprava","doprava","doprava","doprava","doprava","doprava","doprava",
+          "doprava","doprava","doprava","doprava","vtipne","vtipne","vtipne","vtipne","vtipne","vtipne",
+          "vtipne","vtipne","vtipne","vtipne","vtipne","vtipne","vtipne","vtipne","vtipne","vtipne",
+          "vtipne","vtipne",
+          "3d","3d","3d","3d","3d","3d","3d","3d","3d","3d",
+          "3d","3d","3d","3d","3d","3d","3d","3d","3d","3d",
+          "foto","foto","foto","foto","foto","foto","foto","foto","foto","foto",
+          "foto","foto","foto","foto","foto","foto","foto","foto","foto","foto",
+          "foto","foto","foto"
+        ];
+        var TPL_CAT_LABELS = {
+          all: ["Vše", "All"],
+          "3d": ["3D kartičky", "3D cards"],
+          foto: ["Živé fotky", "Real nature photos"],
+          deti: ["Pro děti", "For kids"],
+          zvirata: ["Zvířata", "Animals"],
+          vtipne: ["Vtipné", "Funny"],
+          sport: ["Sport", "Sport"],
+          doprava: ["Doprava", "Transport"],
+          povolani: ["Povolání", "Jobs"],
+          oslavy: ["Svatba a oslavy", "Wedding & celebrations"],
+          priroda: ["Příroda", "Nature"]
+        };
+        var TPL_CAT_ORDER = ["all", "3d", "foto", "deti", "zvirata", "vtipne", "sport", "doprava", "povolani", "oslavy", "priroda"];
+        function tplName(i) { return currentLang === "en" ? TEMPLATES_EN[i] : TEMPLATES[i]; }
+        function tplNum(i) { return (i + 1 < 10 ? "0" : "") + (i + 1); }
+        /* 3D řada: indexy 142–161, soubory assets/sablony-3d/sablona-3d-01.webp až -20.webp */
+        var TPL_3D_START = 142;
+        /* řada živých fotek přírody: indexy 162–184, soubory assets/sablony-foto/sablona-foto-01.webp až -23.webp */
+        var TPL_FOTO_START = 162;
+        function tplIs3d(i) { return i >= TPL_3D_START && i < TPL_FOTO_START; }
+        function tplIsFoto(i) { return i >= TPL_FOTO_START; }
+        function tpl3dNum(i) { var n = i - TPL_3D_START + 1; return (n < 10 ? "0" : "") + n; }
+        function tplFotoNum(i) { var n = i - TPL_FOTO_START + 1; return (n < 10 ? "0" : "") + n; }
+        function tplCode(i) { return tplIsFoto(i) ? "FOTO-" + tplFotoNum(i) : (tplIs3d(i) ? "3D-" + tpl3dNum(i) : tplNum(i)); }
+        function tplSrc(i) { return tplIsFoto(i) ? "assets/sablony-foto/sablona-foto-" + tplFotoNum(i) + ".webp" : (tplIs3d(i) ? "assets/sablony-3d/sablona-3d-" + tpl3dNum(i) + ".webp" : "assets/sablony/sablona-" + tplNum(i) + ".webp"); }
+        function tplLabel(i) { return tplCode(i) + " " + tplName(i); }
+
+        /* ukázkové fotky do oken motivů: střídají se podle kategorie motivu,
+           univerzální zálohy (Maxík, Pišta, No Stres) platí pro ostatní kategorie */
+        var TPL_PHOTO_UNI = ["assets/ukazky/ukazka-maxik.jpg", "assets/ukazky/ukazka-pista.jpg", "assets/ukazky/ukazka-nostres.jpg"];
+        var TPL_PHOTOS = {
+          oslavy: ["assets/ukazky/ukazka-svatba.jpg", "assets/ukazky/ukazka-noc.jpg", "assets/ukazky/ukazka-zena.jpg", "assets/ukazky/ukazka-maxik.jpg"],
+          deti: ["assets/ukazky/ukazka-deti.jpg", "assets/ukazky/ukazka-maxik.jpg", "assets/ukazky/ukazka-nostres.jpg"],
+          zvirata: ["assets/ukazky/ukazka-pes.jpg", "assets/ukazky/ukazka-kocka.jpg", "assets/ukazky/ukazka-nostres.jpg"],
+          priroda: ["assets/ukazky/ukazka-rodina.jpg", "assets/ukazky/ukazka-zena.jpg", "assets/ukazky/ukazka-nostres.jpg"],
+          doprava: ["assets/ukazky/ukazka-auto.jpg", "assets/ukazky/ukazka-pista.jpg", "assets/ukazky/ukazka-maxik.jpg"],
+          sport: ["assets/ukazky/ukazka-auto.jpg", "assets/ukazky/ukazka-nostres.jpg", "assets/ukazky/ukazka-pista.jpg"],
+          vtipne: ["assets/ukazky/ukazka-palenka.jpg", "assets/ukazky/ukazka-pista.jpg", "assets/ukazky/ukazka-maxik.jpg"],
+          foto: ["assets/ukazky/ukazka-rodina.jpg", "assets/ukazky/ukazka-zena.jpg", "assets/ukazky/ukazka-nostres.jpg", "assets/ukazky/ukazka-maxik.jpg"],
+          povolani: TPL_PHOTO_UNI,
+          "3d": TPL_PHOTO_UNI
+        };
+        function tplPhoto(i) {
+          var list = TPL_PHOTOS[TPL_CATS[i]] || TPL_PHOTO_UNI;
+          return list[i % list.length];
+        }
+        /* když fotka dané kategorie ještě není k dispozici, sáhne se po univerzální záloze */
+        function tplPhotoFallback(img, i, step) {
+          var fb = step === 0 ? TPL_PHOTO_UNI[i % TPL_PHOTO_UNI.length] : "assets/ukazky/ukazka-maxik.jpg";
+          if (img.src.indexOf(fb) !== -1) return;
+          img.src = fb;
+        }
+
+        var cardSel = document.getElementById("f-card");
+        TEMPLATES.forEach(function (name, i) {
+          var o = document.createElement("option");
+          o.value = tplLabel(i);
+          o.textContent = tplLabel(i);
+          cardSel.appendChild(o);
+        });
+        var noCard = document.createElement("option");
+        noCard.value = "Kartičku nechci";
+        noCard.textContent = "Kartičku nechci";
+        cardSel.appendChild(noCard);
+
+        var gallery = document.getElementById("tpl-gallery");
+        var edSetTemplate = null; /* editor kartičky si sem pověsí svou funkci */
+        var tplItems = [];
+        function syncGallery() {
+          tplItems.forEach(function (item, i) {
+            var sel = cardSel.value === tplLabel(i);
+            item.classList.toggle("selected", sel);
+            item.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+        }
+        TEMPLATES.forEach(function (name, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tpl-item";
+          b.setAttribute("aria-pressed", "false");
+          b.setAttribute("aria-label", "Vybrat motiv " + tplLabel(i) + " do objednávkového formuláře");
+          b.innerHTML =
+            '<span class="tpl-view">' +
+            '<img src="' + tplSrc(i) + '" alt="Šablona kartičky ' + tplCode(i) + " — " + name + '" loading="lazy" />' +
+            '<img class="tpl-photo" src="' + tplPhoto(i) + '" alt="" loading="lazy" />' +
+            "</span>" +
+            '<span class="tpl-num">' + (tplIs3d(i) || tplIsFoto(i) ? tplCode(i) : "č. " + (i + 1)) + "</span>" +
+            (tplIs3d(i) ? '<span class="tpl-3d" aria-hidden="true">3D</span>' : "") +
+            (tplIsFoto(i) ? '<span class="tpl-3d" aria-hidden="true">FOTO</span>' : "") +
+            '<span class="tpl-check" aria-hidden="true">✓</span>' +
+            '<span class="tpl-name">' + name + "<small>" + (currentLang === "en" ? "Design " + tplCode(i) + " of " + TEMPLATES.length : "Motiv " + tplCode(i) + " z " + TEMPLATES.length) + "</small></span>";
+          var tplPhotoImg = b.querySelector(".tpl-photo");
+          var tplPhotoStep = 0;
+          tplPhotoImg.addEventListener("error", function () {
+            tplPhotoFallback(tplPhotoImg, i, tplPhotoStep);
+            tplPhotoStep++;
+          });
+          b.addEventListener("click", function () {
+            cardSel.value = tplLabel(i);
+            syncGallery();
+            updateSummary();
+            if (edSetTemplate) edSetTemplate(i);
+            document.getElementById("objednat").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          tplItems.push(b);
+          gallery.appendChild(b);
+        });
+        cardSel.addEventListener("change", syncGallery);
+        syncGallery();
+
+        /* ---------- galerie: kategorie, hledání a postupné zobrazování ---------- */
+        var TPL_PAGE = 24;
+        var tplCat = "all";
+        var tplQuery = "";
+        var tplShown = TPL_PAGE;
+        var tplTabsEl = document.getElementById("tpl-tabs");
+        var tplSearchEl = document.getElementById("tpl-search");
+        var tplCountEl = document.getElementById("tpl-count");
+        var tplNoneEl = document.getElementById("tpl-none");
+        var tplMoreRow = document.getElementById("tpl-more-row");
+        var tplMoreBtn = document.getElementById("tpl-more");
+        var tplNoteEl = document.getElementById("tpl-note");
+        var tplTabBtns = [];
+        function tplNorm(s) {
+          return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); /* combining marks U+0300–U+036F */
+        }
+        function tplMatches(i) {
+          if (tplCat !== "all" && TPL_CATS[i] !== tplCat) return false;
+          if (tplQuery) {
+            var hay = tplNorm(TEMPLATES[i] + " " + TEMPLATES_EN[i] + " " + tplCode(i) + (tplIs3d(i) ? " 3d" : "") + (tplIsFoto(i) ? " foto fotografie priroda plaz more hory vodopad photo nature beach sea mountains waterfall" : ""));
+            if (hay.indexOf(tplQuery) === -1) return false;
+          }
+          return true;
+        }
+        function tplCatCount(cat) {
+          if (cat === "all") return TEMPLATES.length;
+          var n = 0;
+          TPL_CATS.forEach(function (c) { if (c === cat) n++; });
+          return n;
+        }
+        function renderTplTabs() {
+          tplTabBtns.forEach(function (b) {
+            var cat = b.getAttribute("data-cat");
+            var lab = TPL_CAT_LABELS[cat][currentLang === "en" ? 1 : 0];
+            b.innerHTML = lab + ' <span class="tpl-tab-n">' + tplCatCount(cat) + "</span>";
+            b.classList.toggle("active", cat === tplCat);
+            b.setAttribute("aria-pressed", cat === tplCat ? "true" : "false");
+          });
+        }
+        TPL_CAT_ORDER.forEach(function (cat) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tpl-tab";
+          b.setAttribute("data-cat", cat);
+          b.addEventListener("click", function () {
+            tplCat = cat;
+            tplShown = TPL_PAGE;
+            renderTplTabs();
+            renderGallery();
+          });
+          tplTabBtns.push(b);
+          tplTabsEl.appendChild(b);
+        });
+        function renderGallery() {
+          var total = 0, vis = 0;
+          tplItems.forEach(function (item, i) {
+            if (!tplMatches(i)) { item.style.display = "none"; return; }
+            total++;
+            if (total <= tplShown) { item.style.display = ""; vis++; }
+            else item.style.display = "none";
+          });
+          var en = currentLang === "en";
+          tplCountEl.textContent = en
+            ? "Showing " + vis + " of " + total + (total === TEMPLATES.length ? " designs" : " matching designs")
+            : "Zobrazeno " + vis + " z " + total + (total === TEMPLATES.length ? " motivů" : " nalezených motivů");
+          tplNoneEl.hidden = total !== 0;
+          var rest = total - vis;
+          tplMoreRow.hidden = rest <= 0;
+          if (rest > 0) tplMoreBtn.textContent = en ? "Show more designs (" + rest + " left)" : "Zobrazit další motivy (zbývá " + rest + ")";
+        }
+        function renderTplUi() {
+          renderTplTabs();
+          tplSearchEl.placeholder = currentLang === "en" ? "Search designs… e.g. shark, beer, tractor" : "Hledat motiv… např. žralok, pivo, traktor";
+          tplSearchEl.setAttribute("aria-label", currentLang === "en" ? "Search designs by name" : "Hledat motiv podle názvu");
+          tplTabsEl.setAttribute("aria-label", currentLang === "en" ? "Design categories" : "Kategorie motivů");
+          tplNoneEl.textContent = currentLang === "en" ? "No design matches your search. Try another word, or pick \u201cAll\u201d in the categories above." : "Žádný motiv neodpovídá hledání. Zkuste jiné slovo, nebo si v kategoriích nahoře vyberte \u201eVše\u201c.";
+          if (tplNoteEl) tplNoteEl.textContent = currentLang === "en" ? "Each design's window shows a sample photo matched to its theme, so you can see what the finished card will look like — your own card will have your own photo there." : "V okénku každého motivu je ukázková fotka podle jeho ladění, ať je vidět, jak bude hotová kartička vypadat — na té vaší tam bude vaše vlastní fotka.";
+          renderGallery();
+        }
+        tplSearchEl.addEventListener("input", function () {
+          tplQuery = tplNorm(tplSearchEl.value.trim());
+          tplShown = TPL_PAGE;
+          renderGallery();
+        });
+        tplMoreBtn.addEventListener("click", function () {
+          tplShown += TPL_PAGE;
+          renderGallery();
+        });
+        renderTplUi();
+
+        /* ---------- pricing + form ---------- */
+        var lengthSel = document.getElementById("f-length");
+        var langSel = document.getElementById("f-lang");
+        LENGTHS.forEach(function (l, i) {
+          var o = document.createElement("option");
+          o.value = i; o.textContent = lenLabel(l) + " — " + fmt(lenPrice(l));
+          lengthSel.appendChild(o);
+        });
+        LANGS.forEach(function (l, i) {
+          var o = document.createElement("option");
+          o.value = i; o.textContent = l.extra ? langLabel(l) + " — " + (currentLang==="en"?"surcharge ":"příplatek ") + fmt(l.extra) : langLabel(l) + " — " + (currentLang==="en"?"included":"v ceně");
+          langSel.appendChild(o);
+        });
+        lengthSel.value = "1"; /* 2 minuty jako výchozí */
+
+        var priceList = document.getElementById("price-list");
+        var priceCards = [];
+        LENGTHS.forEach(function (l, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "price-card";
+          b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPrice(l)) + '</div><div class="pick">' + (currentLang === "en" ? "Choose this length" : "Vybrat tuto délku") + '</div>';
+          b.addEventListener("click", function () {
+            lengthSel.value = String(i);
+            updateSummary();
+            document.getElementById("objednat").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          priceCards.push(b);
+          priceList.appendChild(b);
+        });
+
+        /* ---------- fyzická kartička poštou ---------- */
+        var physSel = document.getElementById("f-physical");
+        var cardSizeSel = document.getElementById("f-card-size");
+        /* pořadí odpovídá možnostem ve f-card-size: 0 = A5, 1 = A4, 2 = A6 */
+        var FRAME_SIZES = ["A5 (15×21 cm)", "A4 (21×30 cm)", "A6 (10×15 cm)"];
+        var FRAMED_PRICES = [{ price: 499, eur: 20 }, { price: 649, eur: 26 }, { price: 399, eur: 16 }];
+        var PHOTO_PRICE = { price: 199, eur: 8 };
+        function physIsPhysical() { return physSel.value !== "digital"; }
+        function physPrice() {
+          if (physSel.value === "photo") return currentLang === "en" ? PHOTO_PRICE.eur : PHOTO_PRICE.price;
+          if (physSel.value === "framed") {
+            var fp = FRAMED_PRICES[cardSizeSel.selectedIndex] || FRAMED_PRICES[0];
+            return currentLang === "en" ? fp.eur : fp.price;
+          }
+          return 0;
+        }
+        function physSummaryText() {
+          if (physSel.value === "photo") return (currentLang === "en" ? "Printed photo by post" : "Tištěná fotka poštou") + " · +" + fmt(physPrice());
+          if (physSel.value === "framed") return (currentLang === "en" ? "Framed " : "V rámečku ") + FRAME_SIZES[cardSizeSel.selectedIndex] + " · +" + fmt(physPrice());
+          return currentLang === "en" ? "digital only · included" : "jen digitálně · v ceně";
+        }
+        function physOrderText() {
+          if (physSel.value === "photo") return "tištěná fotka poštou (+" + fmt(physPrice()) + ", poštovné v ceně)";
+          if (physSel.value === "framed") return "v rámečku " + FRAME_SIZES[cardSizeSel.selectedIndex] + " jako dárek (+" + fmt(physPrice()) + ", poštovné v ceně)";
+          return "ne — jen digitálně (PDF e-mailem)";
+        }
+        function addrString() {
+          var n = document.getElementById("f-addr-name").value.trim();
+          var s = document.getElementById("f-addr-street").value.trim();
+          var c = document.getElementById("f-addr-city").value.trim();
+          var z = document.getElementById("f-addr-zip").value.trim();
+          var parts = [];
+          if (n) parts.push(n);
+          if (s) parts.push(s);
+          if (z || c) parts.push((z + " " + c).trim());
+          return parts.join(", ");
+        }
+        function syncPhysical() {
+          var phys = physIsPhysical();
+          document.querySelectorAll(".addr-field").forEach(function (f) { f.hidden = !phys; });
+          ["f-addr-name", "f-addr-street", "f-addr-city", "f-addr-zip"].forEach(function (id) {
+            document.getElementById(id).required = phys;
+          });
+          updateSummary();
+        }
+
+        /* ---------- volba: kartička s fotkou / kartička bez fotky (jen QR kód) ---------- */
+        var productSel = document.getElementById("f-product");
+        function isQrOnly() { return productSel.value === "qr"; }
+        function productSummaryText() {
+          return isQrOnly()
+            ? (currentLang === "en" ? "Card without photo — QR code only" : "Kartička bez fotky — jen QR kód")
+            : (currentLang === "en" ? "Card with photo and QR code" : "Kartička s fotkou a QR kódem");
+        }
+        function syncProduct() {
+          var qr = isQrOnly();
+          var en = currentLang === "en";
+          var ph = document.getElementById("f-product-hint");
+          if (ph) ph.textContent = qr
+            ? (en ? "No photo: the card's window will hold just the QR code instead of a photo — the headline and dedication below are yours to write. There is no photo to send." : "Bez fotky: v okénku kartičky bude místo fotky jen QR kód, nadpis a věnování si napíšete sami níže. Fotku posílat nemusíte.")
+            : (en ? "The classic card: we place your photo and a QR code linking to your song into the chosen design." : "Klasická kartička: do zvoleného motivu vložíme vaši fotku a QR kód s odkazem na písničku.");
+          var ch = document.getElementById("f-card-hint");
+          if (ch) ch.textContent = qr
+            ? (en ? "The card is included. You can also pick a design by clicking a preview in the gallery above. With the no-photo variant there is no photo to send — the window will hold just the QR code." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. U varianty bez fotky fotku posílat nemusíte — v okénku bude jen QR kód.")
+            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery above. Send the photo for the card by e-mail after submitting your order — put the order number shown after submitting in the subject line." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku do kartičky mi pošlete e-mailem po odeslání objednávky — do předmětu napište číslo objednávky, které se vám ukáže po odeslání.");
+          var epf = document.getElementById("ed-photo-field");
+          if (epf) epf.hidden = qr;
+          var eh = document.querySelector(".editor-hint");
+          if (eh) eh.textContent = qr
+            ? (en ? "With the no-photo variant, the card's window shows just the QR code — try the headline and dedication to see the final look." : "U varianty bez fotky je v okénku kartičky jen QR kód — vyzkoušejte si nadpis a věnování, ať vidíte výslednou podobu.")
+            : (en ? "You can drag the photo in the preview with your finger or mouse and zoom it with the slider." : "Fotkou v náhledu můžete táhnout prstem nebo myší a posuvníkem ji přiblížit.");
+          if (typeof edSyncTools === "function") edSyncTools();
+          updateSummary();
+        }
+        productSel.addEventListener("change", function () {
+          syncProduct();
+          if (!isQrOnly() && typeof edSetSamplePhoto === "function") edSetSamplePhoto(ed.idx);
+          if (typeof edDraw === "function") edDraw();
+        });
+
+        function isNoCard() { return cardSel.selectedIndex === TEMPLATES.length; }
+        function updateSummary() {
+          var li = parseInt(lengthSel.value, 10);
+          var gi = parseInt(langSel.value, 10);
+          var total = lenPrice(LENGTHS[li]) + LANGS[gi].extra + physPrice();
+          document.getElementById("sum-length").textContent = lenLabel(LENGTHS[li]) + " · " + fmt(lenPrice(LENGTHS[li]));
+          document.getElementById("sum-lang").textContent = LANGS[gi].extra ? langLabel(LANGS[gi]) + " · +" + fmt(LANGS[gi].extra) : langLabel(LANGS[gi]) + " · " + (currentLang === "en" ? "included" : "v ceně");
+          document.getElementById("sum-voice").textContent = document.getElementById("f-voice").options[document.getElementById("f-voice").selectedIndex].textContent;
+          document.getElementById("sum-product").textContent = productSummaryText();
+          document.getElementById("sum-card").textContent = isNoCard() ? (currentLang==="en"?"no card":"bez kartičky") : document.getElementById("f-card").value + " · " + (currentLang==="en"?"included":"v ceně");
+          document.getElementById("sum-card-size").textContent = isNoCard() ? "—" : document.getElementById("f-card-size").options[document.getElementById("f-card-size").selectedIndex].textContent;
+          var cardTitle = document.getElementById("f-card-title").value.trim();
+          document.getElementById("sum-card-title").textContent = isNoCard() ? "—" : (cardTitle ? "\u201C" + cardTitle + "\u201D" : (currentLang==="en"?"\u201CA song just for you\u201D":"\u201EPísnička jen pro tebe\u201C"));
+          var cardText = document.getElementById("f-card-text").value.trim();
+          document.getElementById("sum-card-text").textContent = cardText ? "\u201C" + cardText + "\u201D" : (currentLang==="en"?"no dedication":"bez věnování");
+          document.getElementById("sum-card-color").textContent = document.getElementById("f-card-color").options[document.getElementById("f-card-color").selectedIndex].textContent;
+          document.getElementById("sum-card-font").textContent = document.getElementById("f-card-font").options[document.getElementById("f-card-font").selectedIndex].textContent;
+          document.getElementById("sum-physical").textContent = physSummaryText();
+          var addrRow = document.getElementById("sum-addr-row");
+          addrRow.hidden = !physIsPhysical();
+          document.getElementById("sum-addr").textContent = addrString() || "—";
+          document.getElementById("sum-total").textContent = fmt(total);
+          priceCards.forEach(function (c, i) { c.classList.toggle("selected", i === li); });
+          return total;
+        }
+        lengthSel.addEventListener("change", updateSummary);
+        langSel.addEventListener("change", updateSummary);
+        document.getElementById("f-voice").addEventListener("change", updateSummary);
+        document.getElementById("f-card").addEventListener("change", updateSummary);
+        document.getElementById("f-card-size").addEventListener("change", updateSummary);
+        document.getElementById("f-card-title").addEventListener("input", updateSummary);
+        document.getElementById("f-card-text").addEventListener("input", updateSummary);
+        document.getElementById("f-card-color").addEventListener("change", updateSummary);
+        document.getElementById("f-card-font").addEventListener("change", updateSummary);
+        physSel.addEventListener("change", syncPhysical);
+        ["f-addr-name", "f-addr-street", "f-addr-city", "f-addr-zip"].forEach(function (id) {
+          document.getElementById(id).addEventListener("input", updateSummary);
+        });
+        updateSummary();
+
+        /* ---------- editor kartičky ---------- */
+        var ED_W = 900, ED_H = 1350;
+        var ED_WIN = { x: 0.155 * ED_W, y: 0.245 * ED_H, w: 0.69 * ED_W, h: 0.375 * ED_H, r: 30 };
+        var ED_COLORS = { "Zlatá": "#c9920e", "Bílá": "#ffffff", "Černá": "#211d18", "Růžová": "#e75480", "Modrá": "#2b6cb0", "Červená": "#d43a2f" };
+        function edFont(style, size) {
+          if (style === "Elegantní psací") return "italic 600 " + size + "px Georgia, 'Times New Roman', serif";
+          if (style === "Hravé dětské") return "700 " + size + "px 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive";
+          if (style === "Tučné nadpisové") return "800 " + size + "px 'Bricolage Grotesque', Archivo, sans-serif";
+          return "500 " + size + "px Archivo, sans-serif";
+        }
+        var edCanvas = document.getElementById("ed-canvas");
+        var edCtx = edCanvas.getContext("2d");
+        var edMotif = document.getElementById("ed-motif");
+        var edTitle = document.getElementById("ed-title");
+        var edDed = document.getElementById("ed-ded");
+        var edColor = document.getElementById("ed-color");
+        var edFontSel = document.getElementById("ed-font");
+        var edZoom = document.getElementById("ed-zoom");
+        var edPhotoName = document.getElementById("ed-photo-name");
+        TEMPLATES.forEach(function (name, i) {
+          var o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = tplLabel(i);
+          edMotif.appendChild(o);
+        });
+        var ed = { idx: 0, tpl: null, tplReady: false, titleInk: "#ffffff", titleShadow: "rgba(0,0,0,0.45)", photo: null, zoom: 1, ox: 0, oy: 0, rot: 0, flip: false, bright: 100, contrast: 100 };
+        var edBright = document.getElementById("ed-bright");
+        var edContrast = document.getElementById("ed-contrast");
+        var edToolBtns = [
+          document.getElementById("ed-rot-l"),
+          document.getElementById("ed-rot-r"),
+          document.getElementById("ed-flip"),
+          document.getElementById("ed-reset")
+        ];
+
+        /* fotka se předem zpracuje do pomocného plátna: otočení, zrcadlo, jas a kontrast */
+        var edPhotoCanvas = null;
+        function edBuildPhoto() {
+          edPhotoCanvas = null;
+          if (!ed.photo) return;
+          var iw = ed.photo.naturalWidth, ih = ed.photo.naturalHeight;
+          if (!iw || !ih) return;
+          var rot = ((ed.rot % 360) + 360) % 360;
+          var swap = rot === 90 || rot === 270;
+          var scale = Math.min(1, 1600 / Math.max(iw, ih));
+          var sw = Math.max(1, Math.round(iw * scale)), sh = Math.max(1, Math.round(ih * scale));
+          var c = document.createElement("canvas");
+          c.width = swap ? sh : sw;
+          c.height = swap ? sw : sh;
+          var x = c.getContext("2d");
+          x.translate(c.width / 2, c.height / 2);
+          x.rotate(rot * Math.PI / 180);
+          if (ed.flip) x.scale(-1, 1);
+          x.drawImage(ed.photo, -sw / 2, -sh / 2, sw, sh);
+          if (ed.bright !== 100 || ed.contrast !== 100) {
+            try {
+              var imgData = x.getImageData(0, 0, c.width, c.height);
+              var d = imgData.data;
+              var bf = ed.bright / 100, cf = ed.contrast / 100;
+              for (var k = 0; k < d.length; k += 4) {
+                for (var ch = 0; ch < 3; ch++) {
+                  var v = d[k + ch] / 255;
+                  v = ((v - 0.5) * cf + 0.5) * bf;
+                  d[k + ch] = v < 0 ? 0 : (v > 1 ? 255 : Math.round(v * 255));
+                }
+              }
+              x.putImageData(imgData, 0, 0);
+            } catch (e) { /* filtr se nepovedl — fotka zůstane bez něj */ }
+          }
+          edPhotoCanvas = c;
+        }
+        var edRebuildQueued = false;
+        function edQueueRebuild() {
+          if (edRebuildQueued) return;
+          edRebuildQueued = true;
+          requestAnimationFrame(function () {
+            edRebuildQueued = false;
+            edBuildPhoto();
+            edDraw();
+          });
+        }
+        function edSyncTools() {
+          var has = !!ed.photo && !isQrOnly();
+          edZoom.disabled = !has;
+          edBright.disabled = !has;
+          edContrast.disabled = !has;
+          edToolBtns.forEach(function (b) { b.disabled = !has; });
+        }
+
+        function edRoundRect(x, y, w, h, r) {
+          edCtx.beginPath();
+          edCtx.moveTo(x + r, y);
+          edCtx.lineTo(x + w - r, y);
+          edCtx.arcTo(x + w, y, x + w, y + r, r);
+          edCtx.lineTo(x + w, y + h - r);
+          edCtx.arcTo(x + w, y + h, x + w - r, y + h, r);
+          edCtx.lineTo(x + r, y + h);
+          edCtx.arcTo(x, y + h, x, y + h - r, r);
+          edCtx.lineTo(x, y + r);
+          edCtx.arcTo(x, y, x + r, y, r);
+          edCtx.closePath();
+        }
+
+        /* barva nadpisu podle pozadí prázdného horního místa šablony:
+           světlé pozadí → tmavý text, tmavé pozadí → světlý text */
+        function edComputeBanner() {
+          try {
+            var c = document.createElement("canvas");
+            c.width = 90; c.height = 135;
+            var x2 = c.getContext("2d");
+            x2.drawImage(ed.tpl, 0, 0, 90, 135);
+            var d = x2.getImageData(14, 4, 62, 19).data;
+            var lumSum = 0, n = 0;
+            for (var k = 0; k < d.length; k += 16) {
+              lumSum += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+              n++;
+            }
+            if (n) {
+              var lum = lumSum / n / 255;
+              if (lum > 0.58) {
+                ed.titleInk = "#33302a";
+                ed.titleShadow = "rgba(255,255,255,0.55)";
+              } else {
+                ed.titleInk = "#ffffff";
+                ed.titleShadow = "rgba(0,0,0,0.45)";
+              }
+            }
+          } catch (e) { /* vzorkování se nepovedlo — zůstane výchozí světlý text */ }
+        }
+
+        function edDraw() {
+          edCtx.clearRect(0, 0, ED_W, ED_H);
+          edCtx.fillStyle = "#ffffff";
+          edCtx.fillRect(0, 0, ED_W, ED_H);
+          if (ed.tplReady) edCtx.drawImage(ed.tpl, 0, 0, ED_W, ED_H);
+          else {
+            edCtx.fillStyle = "#8a8175";
+            edCtx.font = "500 30px Archivo, sans-serif";
+            edCtx.textAlign = "center";
+            edCtx.fillText("Motiv se načítá…", ED_W / 2, ED_H / 2);
+          }
+          /* fotka v bílém poli */
+          edCtx.save();
+          edRoundRect(ED_WIN.x, ED_WIN.y, ED_WIN.w, ED_WIN.h, ED_WIN.r);
+          edCtx.clip();
+          if (isQrOnly()) {
+            /* varianta bez fotky: v okně je místo fotky jen zástupný QR kód */
+            var qs = Math.min(ED_WIN.w, ED_WIN.h) * 0.78;
+            var qx = ED_WIN.x + (ED_WIN.w - qs) / 2;
+            var qy = ED_WIN.y + (ED_WIN.h - qs) / 2;
+            edCtx.fillStyle = "#ffffff";
+            edCtx.fillRect(qx - 12, qy - 12, qs + 24, qs + 24);
+            edCtx.strokeStyle = "#141414";
+            edCtx.lineWidth = 7;
+            edCtx.strokeRect(qx, qy, qs, qs);
+            var edFinder = function (cx, cy, fs) {
+              edCtx.fillStyle = "#141414";
+              edCtx.fillRect(cx, cy, fs, fs);
+              edCtx.fillStyle = "#ffffff";
+              edCtx.fillRect(cx + fs * 0.24, cy + fs * 0.24, fs * 0.52, fs * 0.52);
+              edCtx.fillStyle = "#141414";
+              edCtx.fillRect(cx + fs * 0.38, cy + fs * 0.38, fs * 0.24, fs * 0.24);
+            };
+            var qfs = qs * 0.24, qfp = qs * 0.08;
+            edFinder(qx + qfp, qy + qfp, qfs);
+            edFinder(qx + qs - qfp - qfs, qy + qfp, qfs);
+            edFinder(qx + qfp, qy + qs - qfp - qfs, qfs);
+            edCtx.fillStyle = "#141414";
+            edCtx.font = "800 " + Math.round(qs * 0.30) + "px 'Bricolage Grotesque', Archivo, sans-serif";
+            edCtx.textAlign = "center";
+            edCtx.textBaseline = "middle";
+            edCtx.fillText("QR", ED_WIN.x + ED_WIN.w / 2, ED_WIN.y + ED_WIN.h / 2);
+            edCtx.textBaseline = "alphabetic";
+          } else if (edPhotoCanvas) {
+            var iw = edPhotoCanvas.width, ih = edPhotoCanvas.height;
+            var s0 = Math.max(ED_WIN.w / iw, ED_WIN.h / ih);
+            var s = s0 * ed.zoom;
+            var dw = iw * s, dh = ih * s;
+            var cx = ED_WIN.x + ED_WIN.w / 2 + ed.ox;
+            var cy = ED_WIN.y + ED_WIN.h / 2 + ed.oy;
+            cx = Math.min(Math.max(cx, ED_WIN.x + ED_WIN.w - dw / 2), ED_WIN.x + dw / 2);
+            cy = Math.min(Math.max(cy, ED_WIN.y + ED_WIN.h - dh / 2), ED_WIN.y + dh / 2);
+            ed.ox = cx - (ED_WIN.x + ED_WIN.w / 2);
+            ed.oy = cy - (ED_WIN.y + ED_WIN.h / 2);
+            edCtx.drawImage(edPhotoCanvas, cx - dw / 2, cy - dh / 2, dw, dh);
+            /* vodoznak přes fotku — jen v náhledu, finální kartička po zaplacení je bez něj */
+            edCtx.save();
+            edCtx.translate(ED_WIN.x + ED_WIN.w / 2, ED_WIN.y + ED_WIN.h / 2);
+            edCtx.rotate(-0.5);
+            edCtx.font = "800 104px 'Bricolage Grotesque', Archivo, sans-serif";
+            edCtx.textAlign = "center";
+            edCtx.textBaseline = "middle";
+            edCtx.fillStyle = "rgba(0,0,0,0.20)";
+            edCtx.fillText(currentLang === "en" ? "SAMPLE" : "UKÁZKA", 3, 3);
+            edCtx.fillStyle = "rgba(255,255,255,0.42)";
+            edCtx.fillText(currentLang === "en" ? "SAMPLE" : "UKÁZKA", 0, 0);
+            edCtx.restore();
+          } else {
+            edCtx.fillStyle = "rgba(90, 82, 70, 0.75)";
+            edCtx.textAlign = "center";
+            edCtx.font = "600 30px Archivo, sans-serif";
+            edCtx.fillText("Sem přijde vaše fotka", ED_WIN.x + ED_WIN.w / 2, ED_WIN.y + ED_WIN.h / 2 - 6);
+            edCtx.font = "500 22px Archivo, sans-serif";
+            edCtx.fillStyle = "rgba(90, 82, 70, 0.55)";
+            edCtx.fillText("vyberte ji tlačítkem vedle náhledu", ED_WIN.x + ED_WIN.w / 2, ED_WIN.y + ED_WIN.h / 2 + 30);
+          }
+          edCtx.restore();
+          /* vlastní nadpis přímo na prázdné horní místo šablony — bez pruhu,
+             jen text barvou podle motivu a s jemným stínem pro čitelnost */
+          var title = edTitle.value.trim();
+          if (title) {
+            edCtx.save();
+            edCtx.textAlign = "center";
+            edCtx.textBaseline = "middle";
+            var size = 88;
+            edCtx.font = "800 " + size + "px 'Bricolage Grotesque', Archivo, sans-serif";
+            while (size > 34 && edCtx.measureText(title).width > ED_W * 0.88) {
+              size -= 4;
+              edCtx.font = "800 " + size + "px 'Bricolage Grotesque', Archivo, sans-serif";
+            }
+            edCtx.shadowColor = ed.titleShadow;
+            edCtx.shadowBlur = 10;
+            edCtx.shadowOffsetY = 3;
+            edCtx.fillStyle = ed.titleInk;
+            edCtx.fillText(title, ED_W / 2, 0.115 * ED_H);
+            edCtx.restore();
+          }
+          /* věnování pod fotkou */
+          var ded = edDed.value.trim();
+          if (ded) {
+            var colorHex = ED_COLORS[edColor.value] || "#c9920e";
+            var dsize = 46;
+            edCtx.font = edFont(edFontSel.value, dsize);
+            while (dsize > 24 && edCtx.measureText(ded).width > ED_W * 0.88) {
+              dsize -= 2;
+              edCtx.font = edFont(edFontSel.value, dsize);
+            }
+            var tw = edCtx.measureText(ded).width;
+            var pw = tw + 52, ph = dsize + 30;
+            var px = ED_W / 2 - pw / 2, py = ED_WIN.y + ED_WIN.h + 0.026 * ED_H;
+            edCtx.save();
+            edRoundRect(px, py, pw, ph, ph / 2);
+            edCtx.fillStyle = edColor.value === "Černá" ? "rgba(255,255,255,0.62)" : "rgba(15,12,20,0.45)";
+            edCtx.fill();
+            edCtx.fillStyle = colorHex;
+            edCtx.textAlign = "center";
+            edCtx.textBaseline = "middle";
+            edCtx.fillText(ded, ED_W / 2, py + ph / 2 + 2);
+            edCtx.restore();
+          }
+          edCtx.textBaseline = "alphabetic";
+        }
+
+        function edLoadTemplate(i) {
+          ed.idx = i;
+          edMotif.value = String(i);
+          ed.tplReady = false;
+          var img = new Image();
+          img.onload = function () {
+            ed.tpl = img;
+            ed.tplReady = true;
+            edComputeBanner();
+            edDraw();
+          };
+          img.onerror = function () { ed.tplReady = false; edDraw(); };
+          img.src = tplSrc(i);
+          edDraw();
+        }
+        edSetTemplate = function (i) { edLoadTemplate(i); edSetSamplePhoto(i); };
+        edMotif.addEventListener("change", function () { var i = parseInt(edMotif.value, 10); edLoadTemplate(i); edSetSamplePhoto(i); });
+        edTitle.addEventListener("input", edDraw);
+        edDed.addEventListener("input", edDraw);
+        edColor.addEventListener("change", edDraw);
+        edFontSel.addEventListener("change", edDraw);
+        edZoom.addEventListener("input", function () { ed.zoom = parseFloat(edZoom.value); edDraw(); });
+
+        document.getElementById("ed-photo").addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            ed.photo = img;
+            ed.isSample = false;
+            ed.zoom = 1;
+            edZoom.value = "1";
+            ed.ox = 0; ed.oy = 0;
+            ed.rot = 0; ed.flip = false;
+            ed.bright = 100; ed.contrast = 100;
+            edBright.value = "100";
+            edContrast.value = "100";
+            edBuildPhoto();
+            edSyncTools();
+            edPhotoName.textContent = "Vybraná fotka: " + file.name + " — táhněte s ní v náhledu, posuvníkem ji přiblížíte, tlačítky pod náhledem ji otočíte.";
+            edDraw();
+          };
+          img.src = url;
+        });
+
+        /* nástroje úprav fotky */
+        document.getElementById("ed-rot-l").addEventListener("click", function () {
+          ed.rot -= 90; ed.ox = 0; ed.oy = 0;
+          edBuildPhoto(); edDraw();
+        });
+        document.getElementById("ed-rot-r").addEventListener("click", function () {
+          ed.rot += 90; ed.ox = 0; ed.oy = 0;
+          edBuildPhoto(); edDraw();
+        });
+        document.getElementById("ed-flip").addEventListener("click", function () {
+          ed.flip = !ed.flip;
+          edBuildPhoto(); edDraw();
+        });
+        document.getElementById("ed-reset").addEventListener("click", function () {
+          ed.rot = 0; ed.flip = false;
+          ed.bright = 100; ed.contrast = 100;
+          edBright.value = "100";
+          edContrast.value = "100";
+          ed.zoom = 1;
+          edZoom.value = "1";
+          ed.ox = 0; ed.oy = 0;
+          edBuildPhoto(); edDraw();
+        });
+        edBright.addEventListener("input", function () { ed.bright = parseInt(edBright.value, 10); edQueueRebuild(); });
+        edContrast.addEventListener("input", function () { ed.contrast = parseInt(edContrast.value, 10); edQueueRebuild(); });
+
+        /* tažení fotky myší / prstem */
+        var edDrag = null;
+        function edPoint(ev) {
+          var rect = edCanvas.getBoundingClientRect();
+          return { x: (ev.clientX - rect.left) * (ED_W / rect.width), y: (ev.clientY - rect.top) * (ED_H / rect.height) };
+        }
+        edCanvas.addEventListener("pointerdown", function (ev) {
+          if (!ed.photo || isQrOnly()) return;
+          var p = edPoint(ev);
+          edDrag = { x: p.x, y: p.y, ox: ed.ox, oy: ed.oy };
+          edCanvas.classList.add("dragging");
+          if (edCanvas.setPointerCapture) { try { edCanvas.setPointerCapture(ev.pointerId); } catch (e) {} }
+          ev.preventDefault();
+        });
+        edCanvas.addEventListener("pointermove", function (ev) {
+          if (!edDrag) return;
+          var p = edPoint(ev);
+          ed.ox = edDrag.ox + (p.x - edDrag.x);
+          ed.oy = edDrag.oy + (p.y - edDrag.y);
+          edDraw();
+        });
+        function edEndDrag() { edDrag = null; edCanvas.classList.remove("dragging"); }
+        edCanvas.addEventListener("pointerup", edEndDrag);
+        edCanvas.addEventListener("pointercancel", edEndDrag);
+
+        /* vykreslení náhledu jako Blob v menším rozlišení (max. šířka 700 px) —
+           data URL mobilní prohlížeče při stahování často blokují, proto Blob */
+        function edRenderBlob(cb) {
+          var scale = Math.min(1, 700 / ED_W);
+          var out = document.createElement("canvas");
+          out.width = Math.round(ED_W * scale);
+          out.height = Math.round(ED_H * scale);
+          out.getContext("2d").drawImage(edCanvas, 0, 0, out.width, out.height);
+          if (out.toBlob) {
+            out.toBlob(function (b) { cb(b); }, "image/png");
+            return;
+          }
+          var durl = out.toDataURL("image/png");
+          var parts = durl.split(",");
+          var bytes = atob(parts[1]);
+          var arr = new Uint8Array(bytes.length);
+          for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+          cb(new Blob([arr], { type: "image/png" }));
+        }
+
+        document.getElementById("ed-download").addEventListener("click", function () {
+          edRenderBlob(function (blob) {
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "karticka-motiv-" + tplCode(ed.idx) + "-nahled.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          });
+        });
+
+        /* náhled na celou obrazovku přímo na stránce */
+        var edModal = document.getElementById("ed-modal");
+        var edModalImg = document.getElementById("ed-modal-img");
+        var edModalUrl = null;
+        function edCloseModal() {
+          edModal.hidden = true;
+          document.body.style.overflow = "";
+        }
+        document.getElementById("ed-view").addEventListener("click", function () {
+          edRenderBlob(function (blob) {
+            if (!blob) return;
+            if (edModalUrl) URL.revokeObjectURL(edModalUrl);
+            edModalUrl = URL.createObjectURL(blob);
+            edModalImg.src = edModalUrl;
+            edModal.hidden = false;
+            document.body.style.overflow = "hidden";
+          });
+        });
+        document.getElementById("ed-modal-close").addEventListener("click", edCloseModal);
+        edModal.addEventListener("click", function (ev) { if (ev.target === edModal) edCloseModal(); });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && !edModal.hidden) edCloseModal();
+        });
+
+        document.getElementById("ed-apply").addEventListener("click", function () {
+          cardSel.value = tplLabel(ed.idx);
+          document.getElementById("f-card-title").value = edTitle.value.trim() || "Písnička jen pro tebe";
+          document.getElementById("f-card-text").value = edDed.value.trim();
+          document.getElementById("f-card-color").value = edColor.value;
+          document.getElementById("f-card-font").value = edFontSel.value;
+          syncGallery();
+          updateSummary();
+          document.getElementById("objednat").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { edDraw(); });
+        edLoadTemplate(0);
+
+        /* ukázková fotka v editoru se řídí kategorií právě zvoleného motivu —
+           návštěvník ji výběrem vlastní fotky nahradí, ta pak zůstává */
+        ed.isSample = false;
+        var edSampleToken = 0;
+        function edSampleLabel() {
+          edPhotoName.textContent = currentLang === "en"
+            ? "The preview shows a sample photo matched to the chosen design — choose your own photo above and it will replace it."
+            : "V náhledu je ukázková fotka podle zvoleného motivu — vyberte si výše vlastní fotku a ta ji nahradí.";
+        }
+        function edSetSamplePhoto(i) {
+          if (isQrOnly()) return; /* varianta bez fotky — v okně je QR kód */
+          if (ed.photo && !ed.isSample) return; /* vlastní fotka návštěvníka má přednost */
+          var token = ++edSampleToken;
+          var step = 0;
+          var img = new Image();
+          img.onload = function () {
+            if (token !== edSampleToken) return;
+            if (ed.photo && !ed.isSample) return;
+            ed.photo = img;
+            ed.isSample = true;
+            ed.zoom = 1; edZoom.value = "1";
+            ed.ox = 0; ed.oy = 0;
+            ed.rot = 0; ed.flip = false;
+            ed.bright = 100; ed.contrast = 100;
+            edBright.value = "100"; edContrast.value = "100";
+            edBuildPhoto();
+            edSyncTools();
+            edSampleLabel();
+            edDraw();
+          };
+          img.onerror = function () {
+            if (token !== edSampleToken) return;
+            tplPhotoFallback(img, i, step);
+            step++;
+          };
+          img.src = tplPhoto(i);
+        }
+        edSetSamplePhoto(0);
+
+        /* ---------- i18n CZ/EN ---------- */
+        var I18N_EN = {
+          navSamples: "Samples", navPricing: "Pricing", navHow: "How it works", navCard: "Gift card with QR code", navOrder: "Order a song",
+          heroH1: "A custom song <em>as a gift</em>",
+          heroLead: "No generic lyrics from a drawer. You tell me <strong>your story</strong> — who the song is for, what you have been through together, what the lyrics should say — and I will write an <strong>original song</strong> that exists in exactly one copy. For that one person.",
+          heroCta1: "I want a custom song", heroCta2: "Listen to samples",
+          fact1: "Ready within 2 hours of payment", fact2: "Prices from €8", fact3: "Two versions of the song to choose from", fact4: "In any language",
+          samplesH2: "Listen to the samples",
+          samplesP: "From each song I picked the best 30 seconds — the chorus that stays in your head. Press play and listen right here on the page. And yours can sound just like this. <strong style=\"color:var(--ink)\">This is what your gift card will look like too — with your photo and your song.</strong>",
+          samplesNote: "You can find the full songs on the MNOK YouTube channel.",
+          pricingH2: "Pricing by length",
+          pricingP: "The price depends on the length of the song. Choose a length — your choice will be carried straight into the order form below.",
+          langFree: "No surcharge",
+          langNoteP: "<strong style=\"color:var(--ink)\">A song in any language — for the same price.</strong> I will translate and adapt the lyrics so they sound natural and singable in that language. All offered languages are included, with no surcharge.",
+          langAny: "Need another language? We can do practically any language — Polish, Italian, French, Croatian and more. Just write it in the note in your order.",
+          howH2: "How it works",
+          step1h: "Fill in the form with your story",
+          step1p: "Tell me who the song is for, what the occasion is, and above all your story — what the lyrics should say. The more details, the more personal the song will be.",
+          step2h: "Pay securely by card",
+          step2p: "After you submit your order, we will e-mail you a secure payment link (Stripe) — you pay by card in a minute. Every order has its own number, so we can match your payment. As soon as the payment arrives, I get to work.",
+          step3h: "Within 2 hours you get two versions to choose from",
+          step3p: "I will prepare two versions of the song and e-mail you a link to your private download page — no large attachments in the e-mail. On the page you can play both versions, download them as MP3 files and pick the one you like more. The same link is in the QR code on the gift card, which I will send you as a PDF by e-mail — whoever scans the card lands on the same page with both versions.",
+          cardH2: "Gift card with your photo and a QR code",
+          editorH2: "Try making the card yourself",
+          orderH2: "Order your song",
+          sumTotal: "Total"
+        };
+        var CS_TEXT = {};
+        document.querySelectorAll("[data-i18n]").forEach(function (el) { CS_TEXT[el.getAttribute("data-i18n")] = el.innerHTML; });
+        var SONG_STYLES_EN = ["Cheerful pop", "Relaxed pop", "Funny", "Folk", "Romantic"];
+        var SONG_HOOKS_EN = ["A song for my son", "When you need to switch off and relax", "The fastest train to a good mood", "A Moravian classic about plums", "One night that belongs only to us"];
+        var SONG_STYLES_CS = ["Veselý pop", "Pohodový pop", "Vtipná", "Vesnická / folk", "Romantická"];
+        var pinnedSelects = false;
+        function pinSelectValues() {
+          if (pinnedSelects) return; pinnedSelects = true;
+          ["f-occasion","f-style","f-voice","f-card-size","f-card-color","f-card-font","ed-color","ed-font"].forEach(function (id) {
+            var s = document.getElementById(id); if (!s) return;
+            for (var i = 0; i < s.options.length; i++) { if (!s.options[i].value) s.options[i].value = s.options[i].textContent; else s.options[i].value = s.options[i].textContent; }
+          });
+        }
+        function setOpts(id, arr) { var s = document.getElementById(id); if (!s) return; for (var i = 0; i < s.options.length && i < arr.length; i++) s.options[i].textContent = arr[i]; }
+        function setLabel(forId, cs, en) { var l = document.querySelector('label[for="' + forId + '"]'); if (l) l.innerHTML = (currentLang === "en" ? en : cs); }
+        function setLabelReq(forId, cs, en) { var l = document.querySelector('label[for="' + forId + '"]'); if (l) l.innerHTML = (currentLang === "en" ? en : cs) + ' <span class="req">*</span>'; }
+        function applyLang(lang) {
+          currentLang = lang === "en" ? "en" : "cs";
+          var en = currentLang === "en";
+          try { localStorage.setItem("mnok-lang", currentLang); } catch (e) {}
+          document.documentElement.lang = en ? "en" : "cs";
+          document.title = en ? "Custom Song as a Gift – MNOK" : "Písnička na přání – MNOK";
+          document.getElementById("lang-cs").classList.toggle("active", !en);
+          document.getElementById("lang-en").classList.toggle("active", en);
+          document.querySelectorAll("[data-i18n]").forEach(function (el) {
+            var k = el.getAttribute("data-i18n");
+            el.innerHTML = en ? (I18N_EN[k] || CS_TEXT[k]) : CS_TEXT[k];
+          });
+          pinSelectValues();
+          /* static select options */
+          setOpts("f-occasion", en ? ["Birthday","Wedding","Anniversary","Just because"] : ["Narozeniny","Svatba","Výročí","Jen tak"]);
+          setOpts("f-style", en ? ["Pop","Rap","Rock","Folk","Romantic","Funny"] : ["Pop","Rap","Rock","Vesnická / folk","Romantická","Vtipná"]);
+          setOpts("f-voice", en ? ["Male voice","Female voice","No preference"] : ["Kluk — mužský hlas","Holka — ženský hlas","Je mi to jedno"]);
+          setOpts("f-card-size", en ? ["A5 portrait (14.8 × 21 cm) — standard for a frame","A4 portrait (21 × 29.7 cm) — larger","Postcard A6 (10.5 × 14.8 cm) — small"] : ["A5 na výšku (14,8 × 21 cm) — standard do rámečku","A4 na výšku (21 × 29,7 cm) — větší","Pohlednice A6 (10,5 × 14,8 cm) — malá"]);
+          setOpts("f-card-color", en ? ["Gold","White","Black","Pink","Blue","Red"] : ["Zlatá","Bílá","Černá","Růžová","Modrá","Červená"]);
+          setOpts("f-card-font", en ? ["Elegant script","Modern","Playful kids","Bold display"] : ["Elegantní psací","Moderní","Hravé dětské","Tučné nadpisové"]);
+          setOpts("ed-color", en ? ["Gold","White","Black","Pink","Blue","Red"] : ["Zlatá","Bílá","Černá","Růžová","Modrá","Červená"]);
+          setOpts("ed-font", en ? ["Elegant script","Modern","Playful kids","Bold display"] : ["Elegantní psací","Moderní","Hravé dětské","Tučné nadpisové"]);
+          /* form labels */
+          setLabelReq("f-name", "Vaše jméno", "Your name");
+          setLabelReq("f-email", "Váš e-mail", "Your e-mail");
+          setLabel("f-phone", "Telefon", "Phone");
+          setLabelReq("f-for", "Pro koho písnička je", "Who is the song for");
+          setLabel("f-occasion", "Příležitost", "Occasion");
+          setLabel("f-style", "Styl hudby", "Music style");
+          setLabelReq("f-story", "Váš příběh a co má v textu zaznít", "Your story — what the lyrics should say");
+          setLabel("f-length", "Délka písničky", "Song length");
+          setLabel("f-lang", "Jazyk písničky", "Song language");
+          setLabel("f-voice", "Kdo bude zpívat", "Who will sing");
+          setLabel("f-product", "Co chcete vyrobit", "What should we make");
+          productSel.options[0].textContent = en ? "Card with a photo and QR code" : "Kartička s fotkou a QR kódem";
+          productSel.options[1].textContent = en ? "Card without a photo — QR code and your dedication only" : "Kartička bez fotky — jen QR kód a vaše věnování";
+          setLabel("f-card", "Dárková kartička s QR kódem — motiv", "Gift card with QR code — design");
+          setLabel("f-card-size", "Velikost kartičky", "Card size");
+          setLabel("f-card-title", "Nadpis na kartičce", "Headline on the card");
+          setLabel("f-card-text", "Vlastní přání / věnování na kartičku", "Your greeting / dedication on the card");
+          setLabel("f-card-color", "Barva písma přání", "Greeting text colour");
+          setLabel("f-card-font", "Styl písma přání", "Greeting font style");
+          setLabel("f-physical", "Fyzická kartička poštou", "Physical card by post");
+          setOpts("f-physical", en ? ["No, digital only (PDF by e-mail) — €0", "Printed photo by post — +€8", "Framed, as a gift — +€16 to €26 by size"] : ["Ne, stačí digitálně (PDF e-mailem) — 0 Kč", "Tištěná fotka poštou — +199 Kč", "V rámečku jako dárek — +399 až +649 Kč podle velikosti"]);
+          setLabelReq("f-addr-name", "Jméno příjemce", "Recipient's name");
+          setLabelReq("f-addr-street", "Ulice a číslo popisné", "Street and number");
+          setLabelReq("f-addr-city", "Obec", "Town / city");
+          setLabelReq("f-addr-zip", "PSČ", "Postcode");
+          document.getElementById("f-addr-name").placeholder = en ? "e.g. Jane Smith" : "Např. Jana Nováková";
+          document.getElementById("f-addr-street").placeholder = en ? "e.g. Nové sady 988/2" : "Např. Nové sady 988/2";
+          document.getElementById("f-addr-city").placeholder = en ? "e.g. Brno" : "Např. Brno";
+          document.getElementById("f-addr-zip").placeholder = en ? "e.g. 602 00" : "Např. 602 00";
+          var hintPhys = document.getElementById("f-physical").parentElement.querySelector(".hint");
+          if (hintPhys) hintPhys.textContent = en ? "We can also print the card and send it by post — postage is included in the surcharge. The frame price follows the card size chosen above: A6 (10×15) +€16, A5 (15×21) +€20, A4 (21×30) +€26. A printed photo without a frame is +€8 at any size." : "Kartičku vám můžeme i vytisknout a poslat poštou — poštovné je v ceně příplatku. Cena rámečku se odvíjí od velikosti kartičky zvolené výše: A6 (10×15) +399 Kč, A5 (15×21) +499 Kč, A4 (21×30) +649 Kč. Tištěná fotka bez rámečku je +199 Kč bez ohledu na velikost.";
+          document.getElementById("f-name").placeholder = en ? "e.g. Jane Smith" : "Např. Jana Nováková";
+          document.getElementById("f-for").placeholder = en ? "e.g. for my husband Peter" : "Např. pro manžela Petra";
+          document.getElementById("f-story").placeholder = en ? "How you met, shared memories, inside jokes only you two understand, nicknames, favourite places… The more specific, the better the song." : "Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička.";
+          document.getElementById("f-card-text").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
+          var hintCard = document.querySelector("#f-card") ? document.getElementById("f-card").parentElement.querySelector(".hint") : null;
+          if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery above. Send the photo for the card by e-mail after submitting your order — put the order number you will see after submitting in the subject line." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku do kartičky mi pošlete e-mailem po odeslání objednávky — do předmětu napište číslo objednávky, které se vám ukáže po odeslání.";
+          var hintSize = document.getElementById("f-card-size").parentElement.querySelector(".hint");
+          if (hintSize) hintSize.textContent = en ? "The card arrives as a print-ready PDF in exactly this size." : "Kartička přijde jako PDF připravené k tisku přesně v této velikosti.";
+          var hintTitle = document.getElementById("f-card-title").parentElement.querySelector(".hint");
+          if (hintTitle) hintTitle.textContent = en ? "The headline at the top of the card — the templates have an empty space at the top where we add your text. Feel free to change it, e.g. to the birthday person's name. You can also try it in the card editor above." : "Nadpis nahoře na kartičce — šablony mají nahoře prázdné místo, kam váš text dokreslíme. Klidně si ho změňte, třeba na jméno oslavence. Můžete si ho i vyzkoušet v editoru kartičky výše.";
+          var hintText = document.getElementById("f-card-text").parentElement.querySelector(".hint");
+          if (hintText) hintText.textContent = en ? "A short text we print on the card under the photo. Leave empty if you don't want a dedication." : "Krátký text, který vytiskneme na kartičku pod fotku. Nechte prázdné, pokud věnování nechcete.";
+          var consentSpan = document.querySelector(".consent span");
+          if (consentSpan) consentSpan.innerHTML = (en ? "I agree to the processing of the details in this form to handle my order." : "Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky.") + ' <span class="req" style="color:var(--coral)">*</span>';
+          document.getElementById("sent-note").innerHTML = en ? 'Your e-mail app has opened with your pre-filled order — just send it. If nothing opened, please write to us directly at <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>.' : 'Otevřela se vaše e-mailová aplikace s předvyplněnou objednávkou — stačí e-mail odeslat. Pokud se nic neotevřelo, napište mi prosím přímo na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>.';
+          document.querySelector("#order-form .submit-row .btn").textContent = en ? "Send order by e-mail" : "Odeslat objednávku e-mailem";
+          /* order section intro */
+          var orderP = document.querySelector("#objednat .sec-head p");
+          if (orderP) orderP.textContent = en ? "Fill in the form and submit — your e-mail app will open with a pre-filled order, just send it. We will reply with a confirmation and payment details." : "Vyplňte formulář a odešlete — otevře se vaše e-mailová aplikace s předvyplněnou objednávkou, stačí ji poslat. Ozvu se vám s potvrzením a údaji k platbě.";
+          /* summary */
+          document.querySelector(".summary h3").textContent = en ? "Order summary" : "Shrnutí objednávky";
+          var sumLabels = en ? ["Length","Language","Voice","What to make","Gift card","Card size","Card headline","Dedication","Text colour","Font style","Delivery","Physical card","Delivery address"] : ["Délka","Jazyk","Zpěv","Co vyrobit","Kartička","Velikost kartičky","Nadpis kartičky","Věnování","Barva písma","Styl písma","Dodání","Fyzická kartička","Doručovací adresa"];
+          document.querySelectorAll(".sum-row").forEach(function (row, i) { if (sumLabels[i]) row.querySelector("span:first-child").textContent = sumLabels[i]; });
+          var delRow = document.querySelectorAll(".sum-row")[10];
+          if (delRow) delRow.querySelector("span:last-child").textContent = en ? "within 2 hours of payment" : "do 2 hodin od zaplacení";
+          document.querySelector(".summary .fineprint").textContent = en ? "Payment in advance by card — after submitting your order we will e-mail you a secure Stripe payment link." : "Platba předem QR platbou — QR kód s přesnou částkou a variabilním symbolem se vám ukáže hned po odeslání objednávky.";
+          /* pricing cards + selects */
+          priceCards.forEach(function (b, i) { var l = LENGTHS[i]; b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPrice(l)) + '</div><div class="pick">' + (en ? "Choose this length" : "Vybrat tuto délku") + '</div>'; });
+          for (var li2 = 0; li2 < lengthSel.options.length; li2++) lengthSel.options[li2].textContent = lenLabel(LENGTHS[li2]) + " — " + fmt(lenPrice(LENGTHS[li2]));
+          for (var gi2 = 0; gi2 < langSel.options.length; gi2++) langSel.options[gi2].textContent = langLabel(LANGS[gi2]) + " — " + (en ? "included" : "v ceně");
+          /* chips */
+          document.querySelectorAll(".lang-chips .chip").forEach(function (chip, i) { if (LANGS[i]) chip.textContent = langLabel(LANGS[i]) + (en ? " — included" : " — v ceně"); });
+          /* templates: gallery, card select, editor select */
+          tplItems.forEach(function (item, i) {
+            var nameEl = item.querySelector(".tpl-name");
+            if (nameEl) nameEl.innerHTML = tplName(i) + "<small>" + (en ? "Design " + tplCode(i) + " of " + TEMPLATES.length : "Motiv " + tplCode(i) + " z " + TEMPLATES.length) + "</small>";
+          });
+          var selIdx = cardSel.selectedIndex;
+          for (var ci = 0; ci < cardSel.options.length; ci++) {
+            if (ci < TEMPLATES.length) { cardSel.options[ci].value = tplLabel(ci); cardSel.options[ci].textContent = tplLabel(ci); }
+            else { cardSel.options[ci].value = en ? "No card" : "Kartičku nechci"; cardSel.options[ci].textContent = en ? "I don't want a card" : "Kartičku nechci"; }
+          }
+          cardSel.selectedIndex = selIdx;
+          for (var ei = 0; ei < edMotif.options.length; ei++) edMotif.options[ei].textContent = tplLabel(ei);
+          syncGallery();
+          renderTplUi();
+          /* samples styles + hero hook */
+          document.querySelectorAll("#samples-grid .sample").forEach(function (s, i) {
+            var st = s.querySelector(".sm-style"); if (st) st.innerHTML = "<span>♪</span> " + (en ? SONG_STYLES_EN[i] : SONG_STYLES_CS[i]);
+          });
+          var heroHook = document.querySelector("#hero-short .short-hook");
+          if (heroHook) heroHook.textContent = en ? SONG_HOOKS_EN[0] : SONGS[0].hook;
+          /* card section texts */
+          var cardPs = document.querySelectorAll("#karticka .sec-head p");
+          if (cardPs[0]) cardPs[0].innerHTML = en ? "Along with your song, we will prepare a gift card for you, included in the price. Send us a photo, we will place it into the template you choose and add a QR code linking to your download page. Print the card and put it in a frame — anyone who scans it with their phone will open the page where they can play and download both versions of your song. The finished card will be sent as a PDF by e-mail." : "K písničce vám v ceně připravím i dárkovou kartičku. Pošlete mi fotku, já ji vložím do šablony, kterou si vyberete, a přidám QR kód s odkazem na vaši stránku ke stažení. Kartičku si vytisknete a dáte do rámečku — a kdokoli ji telefonem naskenuje, tomu se otevře stránka, kde si může obě verze vaší písničky pustit i stáhnout. Hotovou kartičku pošlu jako PDF e-mailem.";
+          if (cardPs[1]) cardPs[1].innerHTML = en ? 'Choose from <strong style="color:var(--ink)">185 designs</strong> — including the photorealistic 3D range (the \u201c3D cards\u201d tab) and a new range of real nature photographs: beaches, the sea, mountains, waterfalls (the \u201cReal nature photos\u201d tab). Just click a preview and the design will be set in the order form below. With this many designs, the categories and search by name will help you find the right one.' : 'Vyberte si ze <strong style="color:var(--ink)">185 motivů</strong> — včetně fotorealistické 3D řady (záložka \u201e3D kartičky\u201c) a nové řady živých fotografií přírody: pláže, moře, hory, vodopády (záložka \u201eŽivé fotky\u201c). Stačí na náhled kliknout a motiv se vám rovnou nastaví do objednávkového formuláře dole. U takového množství pomůžou kategorie a hledání podle názvu.';
+          if (cardPs[2]) cardPs[2].innerHTML = en ? 'Don\u2019t feel like printing? We are happy to <strong style="color:var(--ink)">print the card and send it by post</strong> — as a printed photo for a <strong style="color:var(--ink)">+€8</strong> surcharge, or already <strong style="color:var(--ink)">framed as a ready-made gift</strong>: A6 frame (10×15) +€16, A5 (15×21) +€20, A4 (21×30) +€26. Postage is included in the surcharge — just choose it in the order form.' : 'Nechce se vám tisknout? Kartičku vám rádi <strong style="color:var(--ink)">vytiskneme a pošleme poštou</strong> — jako tištěnou fotku za příplatek <strong style="color:var(--ink)">+199 Kč</strong>, nebo rovnou <strong style="color:var(--ink)">v rámečku jako hotový dárek</strong>: rámeček A6 (10×15) +399 Kč, A5 (15×21) +499 Kč, A4 (21×30) +649 Kč. Poštovné je v ceně příplatku — stačí zvolit v objednávkovém formuláři.';
+          if (cardPs[3]) cardPs[3].innerHTML = en ? 'Or completely without a photo: a <strong style="color:var(--ink)">card without a photo — just the QR code and your dedication</strong>. The design stays, only its window holds the QR code instead of a photo, with your headline and dedication underneath. You can also print the QR code on its own and slip it into a greeting card or stick it on a gift — once scanned, it opens the page with your song. You choose the variant in the order form.' : 'Anebo úplně bez fotky: <strong style="color:var(--ink)">kartička bez fotky — jen QR kód a vaše věnování</strong>. Motiv kartičky zůstává, jen v jeho okénku bude místo fotky QR kód a pod ním váš nadpis a věnování. Samotný QR kód si navíc můžete vytisknout i zvlášť a dát ho třeba do přáníčka nebo na dárek — po naskenování se obdarovanému otevře stránka s vaší písničkou. Variantu si vyberete v objednávkovém formuláři.';
+          var chs = document.querySelectorAll(".cards-how .ch p");
+          if (chs[0]) chs[0].innerHTML = en ? "<strong>Pick a template</strong> in the order form below." : "<strong>Vyberete šablonu</strong> dole v objednávkovém formuláři.";
+          if (chs[1]) chs[1].innerHTML = en ? "<strong>Send your photo by e-mail</strong> to mnokpisnicky@gmail.com after submitting your order — put your order number in the subject line." : "<strong>Pošlete fotku e-mailem</strong> na mnokpisnicky@gmail.com po odeslání objednávky — do předmětu napište číslo objednávky.";
+          if (chs[2]) chs[2].innerHTML = en ? "<strong>You will receive the card as a PDF</strong> by e-mail — ready to print in the size you chose in the form. The QR code on it leads to the page where the recipient can play and download both versions of the song. Print it, frame it, gift it." : "<strong>Kartičku dostanete v PDF</strong> e-mailem — připravenou k tisku ve velikosti, kterou si ve formuláři zvolíte. QR kód na ní vede na stránku, kde si obdarovaný obě verze písničky pustí i stáhne. Vytisknete, zarámujete, darujete.";
+          /* ukázka stránky ke stažení */
+          var dlH = document.getElementById("dl-h");
+          if (dlH) dlH.textContent = en ? "This is what your download page looks like" : "Tak vypadá vaše stránka ke stažení";
+          var dlP = document.getElementById("dl-p");
+          if (dlP) dlP.textContent = en ? "After payment, we will e-mail you a link to exactly such a page — and the same link is in the QR code on your gift card. There you can play both versions, download them, and calmly pick the better one:" : "Po zaplacení dostanete e-mailem odkaz přesně na takovou stránku — a stejný odkaz nese i QR kód na vaší kartičce. Obě verze si tu můžete pustit i stáhnout a v klidu vybrat tu lepší:";
+          var dlV1 = document.getElementById("dl-v1");
+          if (dlV1) dlV1.textContent = en ? "Version 1" : "Verze 1";
+          var dlV2 = document.getElementById("dl-v2");
+          if (dlV2) dlV2.textContent = en ? "Version 2" : "Verze 2";
+          document.querySelectorAll(".dl-btn").forEach(function (b) { b.textContent = en ? "Download MP3" : "Stáhnout MP3"; });
+          var dlNote = document.getElementById("dl-note");
+          if (dlNote) dlNote.textContent = en ? "This is only a demo of the page with sample songs. With your order, your two versions will be here — yours only; the link is known only to you and to the person you give the card to." : "Tohle je jen ukázka stránky se vzorovými písničkami. U vaší objednávky tu budou vaše dvě verze — jen vaše, odkaz znáte jen vy a ten, komu kartičku darujete.";
+          /* editor texts */
+          var edP = document.querySelector("#editor .sec-head p");
+          if (edP) edP.textContent = en ? "Pick a design, add your own photo, rewrite the headline and dedication — and see right away what your card will look like. Your photo stays only in your browser, it is not sent anywhere automatically." : "Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka zůstává jen ve vašem prohlížeči, nikam se sama neposílá.";
+          setLabel("ed-motif", "Motiv kartičky", "Card design");
+          setLabel("ed-zoom", "Přiblížení fotky", "Photo zoom");
+          setLabel("ed-bright", "Jas fotky", "Photo brightness");
+          setLabel("ed-contrast", "Kontrast fotky", "Photo contrast");
+          setLabel("ed-title", "Nadpis kartičky", "Card headline");
+          setLabel("ed-ded", "Věnování pod fotku", "Dedication under the photo");
+          setLabel("ed-color", "Barva písma věnování", "Dedication text colour");
+          setLabel("ed-font", "Styl písma věnování", "Dedication font style");
+          var edMotifHint = document.getElementById("ed-motif").parentElement.querySelector(".hint");
+          if (edMotifHint) edMotifHint.textContent = en ? "The same 185 designs as in the gallery above, including the 3D range and real nature photos." : "Stejných 185 motivů jako v galerii výše, včetně 3D řady a živých fotek přírody.";
+          var photoBtn = document.querySelector(".ed-photo-btn");
+          if (photoBtn) photoBtn.textContent = en ? "Choose a photo from your phone / computer" : "Vybrat fotku z telefonu / počítače";
+          var photoLabel = document.querySelector('label[for="ed-photo"]');
+          /* the file label is the button itself; the plain label above it: */
+          var edPhotoFieldLabel = document.getElementById("ed-photo").parentElement.querySelector("label:not(.ed-photo-btn)");
+          if (edPhotoFieldLabel) edPhotoFieldLabel.textContent = en ? "Your photo" : "Vaše fotka";
+          if (!ed.photo) edPhotoName.textContent = en ? "No photo selected yet — the preview shows an empty white space." : "Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.";
+          else if (ed.isSample) edPhotoName.textContent = en ? "The preview shows a sample photo matched to the chosen design — choose your own photo above and it will replace it." : "V náhledu je ukázková fotka podle zvoleného motivu — vyberte si výše vlastní fotku a ta ji nahradí.";
+          document.querySelector(".editor-hint").textContent = en ? "You can drag the photo in the preview with your finger or mouse and zoom it with the slider." : "Fotkou v náhledu můžete táhnout prstem nebo myší a posuvníkem ji přiblížit.";
+          var toolsLabel = document.getElementById("ed-rot-l").closest(".field").querySelector("label");
+          if (toolsLabel) toolsLabel.textContent = en ? "Photo adjustments" : "Úpravy fotky";
+          document.getElementById("ed-rot-l").textContent = en ? "Rotate left" : "Otočit doleva";
+          document.getElementById("ed-rot-r").textContent = en ? "Rotate right" : "Otočit doprava";
+          document.getElementById("ed-flip").textContent = en ? "Flip (mirror)" : "Převrátit (zrcadlo)";
+          document.getElementById("ed-reset").textContent = en ? "Centre / reset" : "Vycentrovat / reset";
+          var toolsHint = document.getElementById("ed-rot-l").closest(".field").querySelector(".hint");
+          if (toolsHint) toolsHint.textContent = en ? "Crop the photo by dragging it right in the preview. Rotation, mirror and filters apply to both the preview and the saved image." : "Fotku oříznete tažením přímo v náhledu. Otočení, zrcadlo i filtry se projeví v náhledu i v uloženém obrázku.";
+          var titleHint = document.getElementById("ed-title").parentElement.querySelector(".hint");
+          if (titleHint) titleHint.textContent = en ? "The templates have an empty space at the top — your headline is drawn right into it, so write it your way, e.g. the birthday person's name." : "Šablony mají nahoře prázdné místo — nadpis se do něj kreslí přímo, takže si ho napište podle sebe, třeba jméno oslavence.";
+          document.getElementById("ed-ded").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
+          document.querySelector(".editor-note").innerHTML = en ? "<strong>This is what your card will look like.</strong> The preview is just a sample with a watermark — we will send the finished card in full quality and without a watermark after your order is paid. Just send the photo for it by e-mail." : "<strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku do ní stačí poslat e-mailem.";
+          document.getElementById("ed-view").textContent = en ? "View preview" : "Zobrazit náhled";
+          document.getElementById("ed-download").textContent = en ? "Download preview" : "Stáhnout náhled";
+          document.getElementById("ed-apply").textContent = en ? "Order with this design" : "Objednat s tímto motivem";
+          document.querySelector(".ed-modal-hint").textContent = en ? "This is what your card will look like. Save it by long-pressing the image and choosing \u201cSave image\u201d." : "Takto bude v\u00e1\u0161e karti\u010dka vypadat. Ulo\u017e\u00edte si ji dlouh\u00fdm podr\u017een\u00edm obr\u00e1zku a volbou \u201eUlo\u017eit obr\u00e1zek\u201c.";
+          /* default headline swap */
+          if (edTitle.value.trim() === "Písnička jen pro tebe" && en) edTitle.value = "A song just for you";
+          if (edTitle.value.trim() === "A song just for you" && !en) edTitle.value = "Písnička jen pro tebe";
+          var fct = document.getElementById("f-card-title");
+          if (fct.value.trim() === "Písnička jen pro tebe" && en) fct.value = "A song just for you";
+          if (fct.value.trim() === "A song just for you" && !en) fct.value = "Písnička jen pro tebe";
+          /* footer */
+          var footP = document.querySelector("footer .muted");
+          if (footP) footP.textContent = en ? "Milan Kocmánek — songwriter from Brno, Czechia. Custom songs and original music in eight languages." : "Milan Kocmánek — textař a autor písniček z Brna. Písničky na přání i vlastní tvorba v osmi jazycích.";
+          var footLinks = document.querySelectorAll(".foot-links a");
+          if (footLinks[0]) footLinks[0].textContent = en ? "MNOK on YouTube" : "MNOK na YouTube";
+          if (footLinks[2]) footLinks[2].textContent = en ? "Order a song" : "Objednat písničku";
+          /* pay box static labels */
+          var payLabels = document.querySelectorAll(".pay-row span:first-child");
+          var pl = en ? ["Account number","Amount","Variable symbol","Message for recipient"] : ["Číslo účtu","Částka","Variabilní symbol","Zpráva pro příjemce"];
+          payLabels.forEach(function (s, i) { if (pl[i]) s.textContent = pl[i]; });
+          var payBoxEl = document.getElementById("pay-box");
+          if (payBoxEl.classList.contains("show")) {
+            document.getElementById("pay-grid").style.display = en ? "none" : "";
+            document.getElementById("pay-stripe").classList.toggle("show", en);
+            document.getElementById("pay-note-cs").style.display = en ? "none" : "";
+            document.getElementById("pay-h").textContent = en ? "Last step: pay by card" : "Poslední krok: zaplaťte QR kódem";
+          }
+          /* právní sekce: viditelná vždy jen verze v aktuálním jazyce */
+          document.querySelectorAll(".legal-cs").forEach(function (el) { el.style.display = en ? "none" : ""; });
+          document.querySelectorAll(".legal-en").forEach(function (el) { el.style.display = en ? "" : "none"; });
+          var ctText = document.getElementById("consent-terms-text");
+          if (ctText) ctText.innerHTML = (en ? 'I agree to the <a href="#podminky">Terms &amp; Conditions</a> and I acknowledge the <a href="#soukromi">Privacy Policy</a>.' : 'Souhlasím s <a href="#podminky">obchodními podmínkami</a> a beru na vědomí <a href="#soukromi">informace o ochraně osobních údajů</a>.') + ' <span class="req" style="color:var(--coral)">*</span>';
+          var flNote = document.getElementById("form-legal-note");
+          if (flNote) flNote.innerHTML = en ? 'Before submitting, please read the <a href="#podminky">Terms &amp; Conditions</a> and the <a href="#soukromi">Privacy Policy</a>. The order cannot be submitted without ticking the consent above.' : 'Před odesláním si prosím přečtěte <a href="#podminky">obchodní podmínky</a> a <a href="#soukromi">informace o ochraně osobních údajů</a>. Bez zaškrtnutí souhlasu výše objednávku nelze odeslat.';
+          if (footLinks[3]) footLinks[3].textContent = en ? "Terms & Conditions" : "Obchodní podmínky";
+          if (footLinks[4]) footLinks[4].textContent = en ? "Privacy Policy" : "Ochrana osobních údajů";
+          syncProduct();
+          if (typeof edDraw === "function") edDraw();
+        }
+        document.getElementById("lang-cs").addEventListener("click", function () { applyLang("cs"); });
+        document.getElementById("lang-en").addEventListener("click", function () { applyLang("en"); });
+
+        /* ---------- submit via mailto + QR platba ---------- */
+        var ACCOUNT_IBAN = "CZ1055000000001024290836";
+        function genOrder() {
+          var d = new Date();
+          function p2(n) { return (n < 10 ? "0" : "") + n; }
+          var datePart = String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate());
+          var randPart = String(Math.floor(1000 + Math.random() * 9000));
+          var num = datePart + randPart; /* číselná část = variabilní symbol */
+          return { code: "MNOK-" + num, vs: num };
+        }
+
+        var form = document.getElementById("order-form");
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (!form.checkValidity()) { form.reportValidity(); return; }
+          var total = updateSummary();
+          var li = LENGTHS[parseInt(lengthSel.value, 10)];
+          var gi = LANGS[parseInt(langSel.value, 10)];
+          var order = genOrder();
+          var addrStr = physIsPhysical() ? addrString() : "";
+          var lines = [
+            "OBJEDNÁVKA PÍSNIČKY NA PŘÁNÍ",
+            "Číslo objednávky: " + order.code,
+            "Variabilní symbol platby: " + order.vs,
+            "",
+            "Jméno: " + document.getElementById("f-name").value.trim(),
+            "E-mail: " + document.getElementById("f-email").value.trim(),
+            "Telefon: " + (document.getElementById("f-phone").value.trim() || "—"),
+            "",
+            "Pro koho písnička je: " + document.getElementById("f-for").value.trim(),
+            "Příležitost: " + document.getElementById("f-occasion").value,
+            "Styl hudby: " + document.getElementById("f-style").value,
+            "D\u00e9lka / Length: " + lenLabel(li) + " (" + fmt(lenPrice(li)) + ")",
+            "Jazyk / Language: " + langLabel(gi) + (gi.extra ? " (+" + fmt(gi.extra) + ")" : " (included)"),
+            "Zpěv: " + document.getElementById("f-voice").value,
+            "Co vyrobit: " + (isQrOnly() ? "kartička bez fotky — v okénku jen QR kód a věnování zákazníka" : "kartička s fotkou a QR kódem"),
+            "Dárková kartička: " + document.getElementById("f-card").value + (document.getElementById("f-card").value === "Kartičku nechci" ? "" : (isQrOnly() ? " (bez fotky — v okénku bude jen QR kód)" : " (fotku pošlu e-mailem zvlášť, do předmětu číslo objednávky)")),
+            "Velikost kartičky: " + (document.getElementById("f-card").value === "Kartičku nechci" ? "—" : document.getElementById("f-card-size").value),
+            "Nadpis na kartičce: " + (document.getElementById("f-card").value === "Kartičku nechci" ? "—" : (document.getElementById("f-card-title").value.trim() || "Písnička jen pro tebe")),
+            "Věnování na kartičku: " + (document.getElementById("f-card-text").value.trim() || "—"),
+            "Barva písma přání: " + document.getElementById("f-card-color").value,
+            "Styl písma přání: " + document.getElementById("f-card-font").value,
+            "Fyzická kartička poštou: " + physOrderText(),
+            ...(addrStr ? ["Doručovací adresa: " + addrStr] : []),
+            "Cena celkem / Total: " + fmt(total),
+            currentLang === "en" ? "Language: EN, payment: card/Stripe" : "Language: CZ, payment: QR",
+            "Souhlas s obchodními podmínkami a seznámení s ochranou osobních údajů: ano (zaškrtnuto ve formuláři)",
+            "",
+            "Příběh a co má v textu zaznít:",
+            document.getElementById("f-story").value.trim()
+          ];
+          var href = "mailto:mnokpisnicky@gmail.com"
+            + "?subject=" + encodeURIComponent("Objednávka " + order.code + " — písnička na přání — " + document.getElementById("f-name").value.trim())
+            + "&body=" + encodeURIComponent(lines.join("\n"));
+
+          /* platební sekce s QR kódem (SPAYD) */
+          var spayd = "SPD*1.0*ACC:" + ACCOUNT_IBAN
+            + "*AM:" + total.toFixed(2)
+            + "*CC:CZK*X-VS:" + order.vs
+            + "*MSG:Pisnicka " + order.code;
+          document.getElementById("pay-qr-img").src =
+            "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(spayd);
+          document.getElementById("pay-order").textContent = order.code;
+          document.getElementById("pay-amount").textContent = fmt(total);
+          document.getElementById("pay-vs").textContent = order.vs;
+          document.getElementById("pay-msg").textContent = "Pisnicka " + order.code;
+          var payBox = document.getElementById("pay-box");
+          payBox.classList.add("show");
+          var isEn = currentLang === "en";
+          document.getElementById("pay-grid").style.display = isEn ? "none" : "";
+          document.getElementById("pay-stripe").classList.toggle("show", isEn);
+          document.getElementById("pay-note-cs").style.display = isEn ? "none" : "";
+          if (isEn) {
+            document.getElementById("pay-h").textContent = "Last step: pay by card";
+            document.getElementById("pay-lead").innerHTML = 'Your order number is <strong style="color:var(--ink)">' + order.code + '</strong>. Pay securely by card (Stripe) \u2014 after submitting your order we will e-mail you a payment link. Once your payment arrives, within 2 hours we will e-mail you a link to your download page, where you can play and download both versions of your song as MP3 files.';
+          }
+
+          document.getElementById("sent-note").classList.add("show");
+          window.location.href = href;
+          setTimeout(function () {
+            payBox.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 600);
+        });
+        applyLang(currentLang);
+      })();
+    </script>
+  </body>
+</html>
