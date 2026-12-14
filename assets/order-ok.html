@@ -138,6 +138,26 @@
         function removeFromQueue(orderCode) {
           writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
         }
+        function dataUrlToBlob(durl) {
+          try {
+            var parts = String(durl).split(",");
+            if (parts.length < 2) return null;
+            var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+            var bin = atob(parts.slice(1).join(","));
+            var arr = new Uint8Array(bin.length);
+            for (var di = 0; di < bin.length; di++) arr[di] = bin.charCodeAt(di);
+            return new Blob([arr], { type: mime });
+          } catch (e) { return null; }
+        }
+        function checkWeb3Response(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "Web3Forms error");
+            }
+            return data;
+          });
+        }
         function postToWeb3Forms(payload) {
           var body = {};
           for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
@@ -150,20 +170,31 @@
           delete body._next;
           body.access_key = WEB3FORMS_ACCESS_KEY;
           if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          /* fotka zákazníka z fronty (interní pole _photo = JPEG jako data
+             URL) se posílá jako skutečná příloha e-mailu v multipart poli
+             „attachment" — stejně jako z hlavní stránky; data URL se do
+             těla požadavku nikdy nepíše */
+          var photoData = body._photo;
+          var photoName = body._photoName;
+          delete body._photo;
+          delete body._photoName;
+          var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
+          if (photoBlob) {
+            var fd = new FormData();
+            for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
+            fd.append("attachment", photoBlob, photoName || "fotka.jpg");
+            return fetch(WEB3FORMS_URL, {
+              method: "POST",
+              headers: { "Accept": "application/json" },
+              body: fd
+            }).then(checkWeb3Response);
+          }
           return fetch(WEB3FORMS_URL, {
             method: "POST",
             keepalive: true,
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(body)
-          }).then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json().catch(function () { return {}; });
-          }).then(function (data) {
-            if (data && (data.success === false || data.success === "false")) {
-              throw new Error(data.message || "Web3Forms error");
-            }
-            return data;
-          });
+          }).then(checkWeb3Response);
         }
         var flushingQueue = false;
         function flushPendingOrders() {
