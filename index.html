@@ -2953,6 +2953,66 @@ var TPL_GEO = {
           edCtx.textBaseline = "alphabetic";
         }
 
+        /* Fotka vykreslená z editoru pro odeslání s objednávkou: přesně
+           obsah okna fotky z náhledu kartičky — po ořezu, posunu,
+           přiblížení, otočení a úpravách jasu/kontrastu. Otočení, zrcadlo
+           a jas/kontrast už nese edPhotoCanvas; ořez, posun a přiblížení
+           se tu skládají stejnou geometrií jako v edDraw (včetně
+           rozostřené výplně pozadí u fotky menší než okno). Kreslí se ve
+           vysokém rozlišení (delší strana aspoň 1200 px) a bez vodoznaku
+           UKÁZKA — ten patří jen do živého náhledu. Právě tenhle obrázek
+           se posílá jako příloha objednávky místo původního nahraného
+           souboru, aby hotová kartička přesně odpovídala náhledu. */
+        function edRenderPhotoFile() {
+          if (!edPhotoCanvas) return null;
+          var k = Math.max(2, 1200 / Math.max(ED_WIN.w, ED_WIN.h));
+          var out = document.createElement("canvas");
+          out.width = Math.round(ED_WIN.w * k);
+          out.height = Math.round(ED_WIN.h * k);
+          var x = out.getContext("2d");
+          x.fillStyle = "#ffffff";
+          x.fillRect(0, 0, out.width, out.height);
+          x.scale(k, k);
+          x.translate(-ED_WIN.x, -ED_WIN.y);
+          x.beginPath();
+          x.moveTo(ED_WIN.x + ED_WIN.r, ED_WIN.y);
+          x.lineTo(ED_WIN.x + ED_WIN.w - ED_WIN.r, ED_WIN.y);
+          x.arcTo(ED_WIN.x + ED_WIN.w, ED_WIN.y, ED_WIN.x + ED_WIN.w, ED_WIN.y + ED_WIN.r, ED_WIN.r);
+          x.lineTo(ED_WIN.x + ED_WIN.w, ED_WIN.y + ED_WIN.h - ED_WIN.r);
+          x.arcTo(ED_WIN.x + ED_WIN.w, ED_WIN.y + ED_WIN.h, ED_WIN.x + ED_WIN.w - ED_WIN.r, ED_WIN.y + ED_WIN.h, ED_WIN.r);
+          x.lineTo(ED_WIN.x + ED_WIN.r, ED_WIN.y + ED_WIN.h);
+          x.arcTo(ED_WIN.x, ED_WIN.y + ED_WIN.h, ED_WIN.x, ED_WIN.y + ED_WIN.h - ED_WIN.r, ED_WIN.r);
+          x.lineTo(ED_WIN.x, ED_WIN.y + ED_WIN.r);
+          x.arcTo(ED_WIN.x, ED_WIN.y, ED_WIN.x + ED_WIN.r, ED_WIN.y, ED_WIN.r);
+          x.closePath();
+          x.clip();
+          var iw = edPhotoCanvas.width, ih = edPhotoCanvas.height;
+          var s0 = Math.max(ED_WIN.w / iw, ED_WIN.h / ih);
+          var s = s0 * ed.zoom;
+          var dw = iw * s, dh = ih * s;
+          if (dw < ED_WIN.w - 0.5 || dh < ED_WIN.h - 0.5) {
+            var sBg = s0 * 1.25;
+            var bw2 = iw * sBg, bh2 = ih * sBg;
+            var blurOk = (typeof x.filter === "string");
+            x.save();
+            if (blurOk) { try { x.filter = "blur(30px) brightness(0.92)"; } catch (eBg) {} }
+            x.drawImage(edPhotoCanvas, ED_WIN.x + ED_WIN.w / 2 - bw2 / 2, ED_WIN.y + ED_WIN.h / 2 - bh2 / 2, bw2, bh2);
+            x.restore();
+            if (!blurOk) {
+              x.fillStyle = "rgba(255,255,255,0.18)";
+              x.fillRect(ED_WIN.x, ED_WIN.y, ED_WIN.w, ED_WIN.h);
+            }
+          }
+          var cx = ED_WIN.x + ED_WIN.w / 2 + ed.ox;
+          var cy = ED_WIN.y + ED_WIN.h / 2 + ed.oy;
+          if (dw >= ED_WIN.w) cx = Math.min(Math.max(cx, ED_WIN.x + ED_WIN.w - dw / 2), ED_WIN.x + dw / 2);
+          else cx = Math.min(Math.max(cx, ED_WIN.x + dw / 2), ED_WIN.x + ED_WIN.w - dw / 2);
+          if (dh >= ED_WIN.h) cy = Math.min(Math.max(cy, ED_WIN.y + ED_WIN.h - dh / 2), ED_WIN.y + dh / 2);
+          else cy = Math.min(Math.max(cy, ED_WIN.y + dh / 2), ED_WIN.y + ED_WIN.h - dh / 2);
+          x.drawImage(edPhotoCanvas, cx - dw / 2, cy - dh / 2, dw, dh);
+          return out;
+        }
+
         /* vzor zástupného QR kódu do čtverce o straně s na pozici (x, y) */
         function edPaintQr(x, y, s) {
           var finder = function (fx, fy, fs) {
@@ -4105,8 +4165,33 @@ var TPL_GEO = {
             /* nouzový fallback: prohlížeč bez fetch — klasické odeslání
                formuláře POSTem na Forminit (adresa je v atributu action
                formuláře, ID formuláře je veřejné, žádný klíč se
-               nepoužívá) */
+               nepoužívá). Ani tady se neposílá původní nahraný soubor:
+               obsah souborového pole se před odesláním nahradí fotkou
+               vykreslenou z editoru (stejný JPEG jako v hlavní cestě);
+               když to prohlížeč neumí, pole se vyprázdní, aby původní
+               soubor s objednávkou neodešel. */
+            ev.preventDefault();
             submitBtn.textContent = en ? "Sending your order\u2026" : "Odes\u00edl\u00e1m objedn\u00e1vku\u2026";
+            var fileInput = document.getElementById("ed-photo");
+            var submitNative = function () { try { form.submit(); } catch (eSub) {} };
+            try {
+              var renderC = (!isQrOnly() && hasOwnPhoto && typeof edRenderPhotoFile === "function") ? edRenderPhotoFile() : null;
+              if (renderC && renderC.toBlob && typeof DataTransfer !== "undefined" && typeof File !== "undefined" && fileInput) {
+                renderC.toBlob(function (blob) {
+                  try {
+                    if (blob) {
+                      var dt = new DataTransfer();
+                      dt.items.add(new File([blob], "fotka-" + currentOrder.code + ".jpg", { type: "image/jpeg" }));
+                      fileInput.files = dt.files;
+                    } else { fileInput.value = ""; }
+                  } catch (eSwap) { try { fileInput.value = ""; } catch (eClr) {} }
+                  submitNative();
+                }, "image/jpeg", 0.9);
+                return;
+              }
+            } catch (eFb) { /* pokračuje se odesláním bez původního souboru */ }
+            try { if (fileInput) fileInput.value = ""; } catch (eClr2) {}
+            submitNative();
             return;
           }
           /* Odeslání na pozadí: objednávka se nejdřív zapíše do fronty
@@ -4132,18 +4217,23 @@ var TPL_GEO = {
           payload["fi-text-cena"] = fmt(currentOrder.total);
           payload["fi-text-mena"] = en ? "EUR" : "CZK";
           var orderCode = currentOrder.code;
-          /* fotka zákazníka jde S objednávkou: upravená fotka z editoru
-             (otočení, zrcadlo, jas i kontrast už jsou v ní zapracované) se
-             uloží do payloadu jako JPEG data URL a postToForminit ji pošle
-             jako přílohu e-mailu s objednávkou. Je i ve frontě v localStorage,
-             takže ji obsahují i opakované pokusy o odeslání. */
+          /* fotka zákazníka jde S objednávkou: jako příloha se posílá
+             fotka VYKRESLENÁ z editoru (edRenderPhotoFile) — přesně ten
+             obrázek, který zákazník vidí v okně fotky v náhledu kartičky,
+             tedy po jeho ořezu, posunu, přiblížení, otočení a úpravách
+             jasu/kontrastu, ve vysokém rozlišení. Původní nahraný soubor
+             se s objednávkou neposílá. Vykreslený JPEG se uloží do
+             payloadu jako data URL a postToForminit ho pošle jako přílohu
+             e-mailu s objednávkou. Je i ve frontě v localStorage, takže ho
+             obsahují i opakované pokusy o odeslání. */
           if (!isQrOnly() && hasOwnPhoto && typeof edPhotoCanvas !== "undefined" && edPhotoCanvas) {
             try {
-              payload["fi-text-fotka"] = "ano — přiložena k e-mailu s objednávkou jako soubor fotka-" + orderCode + ".jpg (už s úpravami z editoru)";
+              payload["fi-text-fotka"] = "ano — přiložena k e-mailu s objednávkou jako soubor fotka-" + orderCode + ".jpg (fotka vykreslená z editoru — přesně výřez z náhledu kartičky po ořezu, posunu, přiblížení, otočení a úpravách jasu/kontrastu; původní nahraný soubor se neposílá)";
               if (ed.photoName) payload["fi-text-fotkanazev"] = ed.photoName;
               payload["fi-text-fotkaupravy"] = "přiblížení " + Math.round(ed.zoom * 100) + " %, otočení " + (((ed.rot % 360) + 360) % 360) + "°, " + (ed.flip ? "zrcadlově převrácená, " : "") + "jas " + ed.bright + " %, kontrast " + ed.contrast + " %";
               payload._photoName = "fotka-" + orderCode + ".jpg";
-              payload._photo = edPhotoCanvas.toDataURL("image/jpeg", 0.87);
+              var renderedPhoto = (typeof edRenderPhotoFile === "function") ? edRenderPhotoFile() : null;
+              payload._photo = (renderedPhoto || edPhotoCanvas).toDataURL("image/jpeg", 0.9);
             } catch (ePhoto) { payload._photo = null; }
           }
           if (!isQrOnly() && hasOwnPhoto && !payload._photo) {
