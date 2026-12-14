@@ -72,7 +72,7 @@
          Forminit žádný API klíč nepoužívá — stačí veřejné ID formuláře. */
       (function () {
         var FORMINIT_FORM_ID = "1dchpcfpwqr";
-        var FORMINIT_URL = "https://app.forminit.com/f/" + FORMINIT_FORM_ID;
+        var FORMINIT_URL = "https://forminit.com/f/" + FORMINIT_FORM_ID;
         var QUEUE_KEY = "formsubmit_pending_orders_v1";
         var QUEUE_RETRY_AFTER_MS = 120000;
         function readQueue() {
@@ -95,9 +95,86 @@
             return new Blob([arr], { type: mime });
           } catch (e) { return null; }
         }
+
+        /* Převod na fi- bloky Forminitu: každé ukládané pole MUSÍ mít
+           název fi-{typ}-{název}, jinak ho Forminit vůbec nevidí a celé
+           odeslání odmítne jako prázdné (EMPTY_SUBMISSION). Starší
+           objednávky ve frontě s původními českými názvy se tu převedou
+           na fi- názvy; obsah a hodnoty zůstávají původní české. */
+        var FI_FIELD_MAP = {
+          "Jméno": "fi-sender-fullName",
+          "E-mail": "fi-sender-email",
+          "replyto": "fi-sender-email",
+          "_replyto": "fi-sender-email",
+          "from_name": "fi-text-odesilatel",
+          "subject": "fi-text-predmet",
+          "_subject": "fi-text-predmet",
+          "redirect": "fi-text-presmerovani",
+          "_next": "fi-text-presmerovani",
+          "Číslo objednávky": "fi-text-cisloobjednavky",
+          "Délka": "fi-text-delka",
+          "Jazyk": "fi-text-jazyk",
+          "Co vyrobit": "fi-text-covyrobit",
+          "Zveřejnění na streamovacích platformách": "fi-text-zverejneni",
+          "Celkem": "fi-text-celkem",
+          "Cena": "fi-text-cena",
+          "Měna": "fi-text-mena",
+          "Platba": "fi-text-platba",
+          "Jazyk stránky": "fi-text-jazykstranky",
+          "Souhlas s podmínkami": "fi-text-souhlas",
+          "Pro koho písnička je": "fi-text-prokoho",
+          "Příležitost": "fi-text-prilezitost",
+          "Styl hudby": "fi-text-zanr",
+          "Žánr": "fi-text-zanr",
+          "Příběh": "fi-text-pribeh",
+          "Zpěv": "fi-text-hlas",
+          "Hlas": "fi-text-hlas",
+          "Kartička — motiv": "fi-text-motiv",
+          "Motiv": "fi-text-motiv",
+          "Velikost kartičky": "fi-text-velikost",
+          "Nadpis na kartičce": "fi-text-nadpis",
+          "Nadpis kartičky": "fi-text-nadpis",
+          "Věnování na kartičku": "fi-text-venovani",
+          "Věnování": "fi-text-venovani",
+          "Barva písma přání": "fi-text-barvapisma",
+          "Styl písma přání": "fi-text-stylpisma",
+          "Fotka zákazníka": "fi-text-fotka",
+          "Fotka — původní název souboru": "fi-text-fotkanazev",
+          "Fotka — úpravy v editoru": "fi-text-fotkaupravy",
+          "Fotka — doručení": "fi-text-fotkadoruceni"
+        };
+        function fiSanitizeKey(key) {
+          var s = String(key || "");
+          try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+          s = s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+          return s || "pole";
+        }
+        function toFiBody(src) {
+          var out = {};
+          for (var k in src) {
+            if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+            if (k === "_photo" || k === "_photoName") continue;
+            if (k.indexOf("fi-") === 0) { out[k] = src[k]; continue; }
+            if (FI_FIELD_MAP[k]) {
+              var target = FI_FIELD_MAP[k];
+              if (target === "fi-sender-email" && out[target]) continue;
+              out[target] = src[k];
+              continue;
+            }
+            if (k.charAt(0) === "_") continue;
+            if (k === "access_key") continue;
+            out["fi-text-" + fiSanitizeKey(k)] = src[k];
+          }
+          return out;
+        }
         function checkForminitResponse(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          /* Úspěch jen při výslovném potvrzení Forminitu: přímý POST
+             musí vrátit HTTP 200; jakákoli jiná odpověď, chyba v těle
+             odpovědi nebo success=false je neúspěch a objednávka
+             zůstává ve frontě. */
+          if (!res || res.status !== 200) throw new Error("HTTP " + (res ? res.status : "no response"));
           return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && data.error) throw new Error((data.error && data.error.message) || data.error.message || "Forminit error");
             if (data && (data.success === false || data.success === "false")) {
               throw new Error(data.message || "Forminit error");
             }
@@ -117,25 +194,21 @@
           return fetch(FORMINIT_URL, opts).then(checkForminitResponse);
         }
         function postToForminit(payload) {
-          var body = {};
-          for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
-          if (body._subject && !body.subject) body.subject = body._subject;
-          if (body._replyto && !body.replyto) body.replyto = body._replyto;
-          delete body._subject;
-          delete body._replyto;
-          delete body._template;
-          delete body._captcha;
-          delete body._next;
-          delete body.access_key;
-          if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          /* Všechna pole převést na fi- bloky Forminitu (viz toFiBody):
+             jméno -> fi-sender-fullName, e-mail -> fi-sender-email,
+             ostatní -> fi-text-<název bez diakritiky>, fotka ->
+             fi-file-attachments[]. Platí i pro starší objednávky
+             z fronty s původními názvy polí. Odeslání jde přímým
+             POSTem na https://forminit.com/f/1dchpcfpwqr a za úspěch
+             se považuje jen HTTP 200 bez chyby v odpovědi. */
+          var body = toFiBody(payload);
+          if (!body["fi-text-odesilatel"]) body["fi-text-odesilatel"] = "MNOK – Písnička na přání";
           /* fotka zákazníka z fronty (interní pole _photo = JPEG jako data
              URL) se posílá jako skutečná příloha e-mailu v multipart poli
              Forminitu „fi-file-attachments[]" — stejně jako z hlavní
              stránky; data URL se do těla požadavku nikdy nepíše */
-          var photoData = body._photo;
-          var photoName = body._photoName;
-          delete body._photo;
-          delete body._photoName;
+          var photoData = payload._photo;
+          var photoName = payload._photoName;
           var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
           if (photoBlob) {
             return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
@@ -145,8 +218,8 @@
                  Když selže i tohle, objednávka zůstává ve frontě. */
               var noPhotoBody = {};
               for (var nk in body) { if (Object.prototype.hasOwnProperty.call(body, nk)) noPhotoBody[nk] = body[nk]; }
-              noPhotoBody["Fotka zákazníka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
-              noPhotoBody["Fotka — doručení"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
+              noPhotoBody["fi-text-fotka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
+              noPhotoBody["fi-text-fotkadoruceni"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
               return sendForminitRequest(noPhotoBody, null, null, false);
             });
           }
