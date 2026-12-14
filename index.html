@@ -701,7 +701,7 @@
           </div>
           <div class="price-list" id="price-list"></div>
           <div class="pay-secure" id="price-secure"><p><strong>Bezpečná platba kartou přes Stripe</strong> — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. A <strong>z každého prodeje přispíváme</strong> přes Stripe Climate na odstraňování CO₂ z atmosféry.</p></div>
-          <p class="shorts-note" id="stream-note">Chcete písničku i na Spotify a YouTube? Pokud se tak rozhodnete, po dodání ji tam zdarma zveřejníme pod značkou MNOK a odkazy vám pošleme.</p>
+          <p class="shorts-note" id="stream-note">Chcete písničku i na Spotify a YouTube? Pokud se tak rozhodnete, po dodání ji tam zdarma zveřejníme pod značkou MNOK. Odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní.</p>
           <div class="lang-note">
             <div>
               <h3 class="lang-head" data-i18n="langHead">Nejčastější jazyky</h3>
@@ -808,7 +808,7 @@
               </div>
               <label class="consent stream-opt">
                 <input type="checkbox" id="f-stream" />
-                <span><strong data-i18n="streamOpt">Zdarma zveřejnit písničku na YouTube, Spotify, Apple Music a dalších streamovacích platformách</strong><br /><span data-i18n="streamOptHint">Nepovinné — když zaškrtnete, písničku po dodání zveřejníme pod značkou MNOK a odkazy vám pošleme e-mailem. Odkazy se objeví i na stránce, na kterou vede QR kód vaší kartičky.</span></span>
+                <span><strong data-i18n="streamOpt">Zdarma zveřejnit písničku na YouTube, Spotify, Apple Music a dalších streamovacích platformách</strong><br /><span data-i18n="streamOptHint">Nepovinné — když zaškrtnete, písničku po dodání zveřejníme pod značkou MNOK. Odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní. Odkazy se objeví i na stránce, na kterou vede QR kód vaší kartičky.</span></span>
               </label>
               <details class="stream-platforms">
                 <summary data-i18n="streamPlatformsQ">Na jaké platformy?</summary>
@@ -1184,7 +1184,7 @@
             </details>
             <details class="faq-item">
               <summary data-i18n="faqQ6">Zveřejníte písničku na Spotify a YouTube?</summary>
-              <p data-i18n="faqA6">Jen když budete chtít — ve formuláři zaškrtnete volbu zveřejnění a písničku po dodání zdarma zveřejníme pod značkou MNOK na YouTube, Spotify, Apple Music a dalších platformách. Odkazy vám pošleme e-mailem a objeví se i na stránce, na kterou vede QR kód.</p>
+              <p data-i18n="faqA6">Jen když budete chtít — ve formuláři zaškrtnete volbu zveřejnění a písničku po dodání zdarma zveřejníme pod značkou MNOK na YouTube, Spotify, Apple Music a dalších platformách. Odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní. Odkazy se objeví i na stránce, na kterou vede QR kód.</p>
             </details>
           </div>
         </div>
@@ -3388,13 +3388,13 @@ var TPL_GEO = {
           faqQ5: "What if I don't like either version?",
           faqA5: "You always get two versions to choose from. And if the result materially differs from your brief, write to us at mnokpisnicky@gmail.com — we will agree on a correction or a new version under the Terms & Conditions.",
           faqQ6: "Will you publish the song on Spotify and YouTube?",
-          faqA6: "Only if you want — tick the publishing option in the form and after delivery we will publish the song for free under MNOK on YouTube, Spotify, Apple Music and other platforms. We will e-mail you the links, and they will also appear on the page the QR code opens.",
+          faqA6: "Only if you want — tick the publishing option in the form and after delivery we will publish the song for free under MNOK on YouTube, Spotify, Apple Music and other platforms. We will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days. The links will also appear on the page the QR code opens.",
           termsToggle: "Show the full Terms & Conditions",
           privacyToggle: "Show the full Privacy Policy",
           pickLabel: "Your chosen card design",
           pickChange: "Change design",
           streamOpt: "Publish my song for free on YouTube, Spotify, Apple Music and other streaming platforms",
-          streamOptHint: "Optional — if you tick this, we will publish the song under MNOK after delivery and e-mail you the links. The links will also appear on the page your card's QR code opens.",
+          streamOptHint: "Optional — if you tick this, we will publish the song under MNOK after delivery. We will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days. The links will also appear on the page your card's QR code opens.",
           streamPlatformsQ: "Which platforms?",
           streamPlatformsList: "Spotify, YouTube and YouTube Music, Apple Music, Amazon Music, TikTok, Instagram and Facebook, Deezer, Tidal, Pandora, iHeartRadio, Napster and other streaming services."
         };
@@ -3588,7 +3588,7 @@ var TPL_GEO = {
           var priceSecure = document.getElementById("price-secure");
           if (priceSecure) priceSecure.innerHTML = en ? "<p><strong>Secure card payment via Stripe</strong> — Visa, Mastercard, Apple Pay and Google Pay. Your card details never reach us. And <strong>from every sale we contribute</strong> through Stripe Climate to removing CO₂ from the atmosphere.</p>" : "<p><strong>Bezpečná platba kartou přes Stripe</strong> — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. A <strong>z každého prodeje přispíváme</strong> přes Stripe Climate na odstraňování CO₂ z atmosféry.</p>";
           var streamNote = document.getElementById("stream-note");
-          if (streamNote) streamNote.textContent = en ? "Want your song on Spotify and YouTube too? If you choose so, we will publish it there for free under MNOK after delivery and send you the links." : "Chcete písničku i na Spotify a YouTube? Pokud se tak rozhodnete, po dodání ji tam zdarma zveřejníme pod značkou MNOK a odkazy vám pošleme.";
+          if (streamNote) streamNote.textContent = en ? "Want your song on Spotify and YouTube too? If you choose so, we will publish it there for free under MNOK after delivery. We will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days." : "Chcete písničku i na Spotify a YouTube? Pokud se tak rozhodnete, po dodání ji tam zdarma zveřejníme pod značkou MNOK. Odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní.";
           /* právní sekce: viditelná vždy jen verze v aktuálním jazyce */
           document.querySelectorAll(".legal-cs").forEach(function (el) { el.style.display = en ? "none" : ""; });
           document.querySelectorAll(".legal-en").forEach(function (el) { el.style.display = en ? "" : "none"; });
