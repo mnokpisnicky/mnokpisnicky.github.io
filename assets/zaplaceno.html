@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zaplaceno – děkujeme! | MNOK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0d0b10; --panel-2: #1f1a2b; --line: #2c2539;
+        --ink: #f6f1e7; --muted: #b3a898; --accent: #ffb03a; --accent-ink: #1c1206;
+        --radius: 18px;
+        --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+        --font-body: "Archivo", system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: var(--font-body); min-height: 100vh;
+        display: grid; place-items: center; padding: 28px 18px;
+      }
+      .box {
+        width: 100%; max-width: 560px; background: var(--panel-2);
+        border: 1.5px solid var(--accent); border-radius: var(--radius);
+        padding: 30px 28px;
+      }
+      h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 5.4vw, 34px); line-height: 1.15; margin: 0; }
+      .lead { margin-top: 14px; color: var(--muted); font-size: 17px; line-height: 1.6; }
+      .lead strong { color: var(--ink); }
+      .note { margin-top: 16px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+      .note strong { color: var(--ink); }
+      .check {
+        width: 56px; height: 56px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 30px; font-weight: 800; line-height: 1; margin-bottom: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <div class="check" aria-hidden="true">✓</div>
+      <h1 id="paid-h">Zaplaceno – děkujeme!</h1>
+      <p class="lead" id="paid-lead">Vaše objednávka je zaplacená a už na ní pracujeme. Hotovou písničku i dárkovou kartičku vám pošleme e-mailem do 2 hodin od zaplacení.</p>
+      <p class="note" id="paid-stream">Pokud jste si zvolili zveřejnění na streamovacích platformách (Spotify, YouTube, Apple Music a další), odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní.</p>
+      <p class="note" id="paid-contact">Kdyby vám e-mail nedorazil, napište nám prosím na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.</p>
+    </div>
+    <script>
+      (function () {
+        var q = new URLSearchParams(window.location.search);
+        var en = q.get("lang") === "en" || q.get("jazyk") === "en";
+        if (!en) return;
+        document.documentElement.lang = "en";
+        document.title = "Paid – thank you! | MNOK";
+        document.getElementById("paid-h").textContent = "Paid – thank you!";
+        document.getElementById("paid-lead").textContent = "Your order is paid and we are already working on it. We will e-mail you the finished song and the gift card within 24 hours.";
+        document.getElementById("paid-stream").textContent = "If you chose publishing on streaming platforms (Spotify, YouTube, Apple Music and others), we will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days.";
+        document.getElementById("paid-contact").innerHTML = 'If the e-mail does not arrive, please write to us at <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.';
+      })();
+    </script>
+    <script>
+      /* Pojistka doručení objednávky: objednávka se z hlavní stránky odesílá
+         do Web3Forms na pozadí a před odesláním se zapíše do fronty
+         v localStorage. Kdyby odeslání selhalo (výpadek Web3Forms, chyba
+         sítě, offline), objednávka ve frontě zůstane a tady se zkusí
+         odeslat znovu — při načtení stránky, při návratu na záložku
+         a při obnovení připojení. Úspěšně odeslaná objednávka se z fronty
+         maže. Čerstvě odeslaná objednávka se znovu neposílá — její původní
+         požadavek ještě může dobíhat, opakovaný pokus má smysl až po 120 s. */
+      (function () {
+        var WEB3FORMS_URL = "https://api.web3forms.com/submit";
+        var WEB3FORMS_ACCESS_KEY = "21b52ffe-4dfe-44a2-af0f-452fead1f60a";
+        var QUEUE_KEY = "formsubmit_pending_orders_v1";
+        var QUEUE_RETRY_AFTER_MS = 120000;
+        function readQueue() {
+          try { return JSON.parse(window.localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
+        }
+        function writeQueue(items) {
+          try { window.localStorage.setItem(QUEUE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+        function removeFromQueue(orderCode) {
+          writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
+        }
+        function postToWeb3Forms(payload) {
+          var body = {};
+          for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
+          if (body._subject && !body.subject) body.subject = body._subject;
+          if (body._replyto && !body.replyto) body.replyto = body._replyto;
+          delete body._subject;
+          delete body._replyto;
+          delete body._template;
+          delete body._captcha;
+          delete body._next;
+          body.access_key = WEB3FORMS_ACCESS_KEY;
+          if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          return fetch(WEB3FORMS_URL, {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(body)
+          }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "Web3Forms error");
+            }
+            return data;
+          });
+        }
+        var flushingQueue = false;
+        function flushPendingOrders() {
+          if (flushingQueue || typeof fetch !== "function") return;
+          var queue = readQueue();
+          if (!queue.length) return;
+          flushingQueue = true;
+          var now = Date.now();
+          var chain = Promise.resolve();
+          queue.forEach(function (item) {
+            if (item.lastAttempt && now - item.lastAttempt < QUEUE_RETRY_AFTER_MS) return;
+            chain = chain.then(function () {
+              item.lastAttempt = Date.now();
+              item.attempts = (item.attempts || 0) + 1;
+              var q = readQueue();
+              for (var i = 0; i < q.length; i++) {
+                if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
+              }
+              writeQueue(q);
+              return postToWeb3Forms(item.payload).then(function () {
+                removeFromQueue(item.orderCode);
+              }).catch(function () { /* zůstává ve frontě pro další pokus */ });
+            });
+          });
+          chain.then(function () { flushingQueue = false; }, function () { flushingQueue = false; });
+        }
+        flushPendingOrders();
+        window.addEventListener("online", flushPendingOrders);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) flushPendingOrders(); });
+      })();
+    </script>
+  </body>
+</html>
