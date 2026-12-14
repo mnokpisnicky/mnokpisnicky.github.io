@@ -728,7 +728,7 @@
             <h2 data-i18n="orderH2">Objednávka</h2>
             <p data-i18n="orderP">Tři kroky: nejdřív všechno o písničce, pak kartička s vaší fotkou — a jméno s e-mailem vyplníte až v posledním kroku, kde uvidíte i shrnutí s cenou.</p>
           </div>
-          <form id="order-form" method="POST" action="https://app.forminit.com/f/1dchpcfpwqr" enctype="multipart/form-data" novalidate>
+          <form id="order-form" method="POST" action="https://forminit.com/f/1dchpcfpwqr" enctype="multipart/form-data" novalidate>
           <!-- Odeslání objednávky na pozadí (Forminit, fetch): skrytá pole
                + vypočtené údaje objednávky. Hodnoty subject, čísla
                objednávky a souhrnných polí doplní skript těsně před
@@ -738,19 +738,19 @@
                box. Atributy method/action zůstávají jen jako nouzový
                fallback pro prohlížeče bez fetch. Forminit žádný API klíč
                nepoužívá — stačí veřejné ID formuláře v adrese. -->
-          <input type="hidden" name="from_name" value="MNOK – Písnička na přání" />
-          <input type="hidden" name="subject" id="fs-subject" value="Objednávka — písnička na přání" />
-          <input type="hidden" name="redirect" id="fs-next" value="" />
-          <input type="hidden" name="replyto" id="fs-replyto" value="" />
-          <input type="hidden" name="Číslo objednávky" id="fs-code" value="" />
-          <input type="hidden" name="Délka" id="fs-length" value="" />
-          <input type="hidden" name="Jazyk" id="fs-lang" value="" />
-          <input type="hidden" name="Co vyrobit" id="fs-product" value="" />
-          <input type="hidden" name="Zveřejnění na streamovacích platformách" id="fs-stream" value="" />
-          <input type="hidden" name="Celkem" id="fs-total" value="" />
-          <input type="hidden" name="Platba" id="fs-payment" value="" />
-          <input type="hidden" name="Jazyk stránky" id="fs-pagelang" value="" />
-          <input type="hidden" name="Souhlas s podmínkami" value="ano (zaškrtnuto ve formuláři)" />
+          <input type="hidden" name="fi-text-odesilatel" value="MNOK – Písnička na přání" />
+          <input type="hidden" name="fi-text-predmet" id="fs-subject" value="Objednávka — písnička na přání" />
+          <input type="hidden" name="fi-text-presmerovani" id="fs-next" value="" />
+          <input type="hidden" name="fi-text-replyto" id="fs-replyto" value="" />
+          <input type="hidden" name="fi-text-cisloobjednavky" id="fs-code" value="" />
+          <input type="hidden" name="fi-text-delka" id="fs-length" value="" />
+          <input type="hidden" name="fi-text-jazyk" id="fs-lang" value="" />
+          <input type="hidden" name="fi-text-covyrobit" id="fs-product" value="" />
+          <input type="hidden" name="fi-text-zverejneni" id="fs-stream" value="" />
+          <input type="hidden" name="fi-text-celkem" id="fs-total" value="" />
+          <input type="hidden" name="fi-text-platba" id="fs-payment" value="" />
+          <input type="hidden" name="fi-text-jazykstranky" id="fs-pagelang" value="" />
+          <input type="hidden" name="fi-text-souhlas" value="ano (zaškrtnuto ve formuláři)" />
           <!-- KROK 1: všechno o písničce hned na začátku -->
           <div class="step-block" id="krok-1">
             <div class="step-head">
@@ -763,11 +763,11 @@
             <div class="fields">
               <div class="field">
                 <label for="f-for">Pro koho písnička je <span class="req">*</span></label>
-                <input type="text" id="f-for" name="Pro koho písnička je" required placeholder="Např. pro manžela Petra" />
+                <input type="text" id="f-for" name="fi-text-prokoho" required placeholder="Např. pro manžela Petra" />
               </div>
               <div class="field">
                 <label for="f-occasion">Příležitost</label>
-                <select id="f-occasion" name="Příležitost">
+                <select id="f-occasion" name="fi-text-prilezitost">
                   <option>Narozeniny</option>
                   <option>Svatba</option>
                   <option>Výročí</option>
@@ -776,7 +776,7 @@
               </div>
               <div class="field">
                 <label for="f-style">Styl hudby</label>
-                <select id="f-style" name="Styl hudby">
+                <select id="f-style" name="fi-text-zanr">
                   <option>Pop</option>
                   <option>Rap</option>
                   <option>Rock</option>
@@ -787,7 +787,7 @@
               </div>
               <div class="field full">
                 <label for="f-story">Váš příběh a co má v textu zaznít <span class="req">*</span></label>
-                <textarea id="f-story" name="Příběh" required placeholder="Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička."></textarea>
+                <textarea id="f-story" name="fi-text-pribeh" required placeholder="Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička."></textarea>
               </div>
               <div class="field">
                 <label for="f-length">Délka písničky</label>
@@ -799,7 +799,7 @@
               </div>
               <div class="field">
                 <label for="f-voice">Kdo bude zpívat</label>
-                <select id="f-voice" name="Zpěv">
+                <select id="f-voice" name="fi-text-hlas">
                   <option>Kluk — mužský hlas</option>
                   <option>Holka — ženský hlas</option>
                   <option>Je mi to jedno</option>
@@ -933,12 +933,12 @@
                 </div>
                 <div class="field">
                   <label for="f-card">Dárková kartička s QR kódem — motiv</label>
-                  <select id="f-card" name="Kartička — motiv"></select>
+                  <select id="f-card" name="fi-text-motiv"></select>
                   <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam, hned ji uvidíte v náhledu a odešle se spolu s objednávkou.</span>
                 </div>
                 <div class="field">
                   <label for="f-card-size">Velikost kartičky</label>
-                  <select id="f-card-size" name="Velikost kartičky">
+                  <select id="f-card-size" name="fi-text-velikost">
                     <option selected>A5 na výšku (14,8 × 21 cm) — standard do rámečku</option>
                     <option>A4 na výšku (21 × 29,7 cm) — větší</option>
                     <option>Pohlednice A6 (10,5 × 14,8 cm) — malá</option>
@@ -947,17 +947,17 @@
                 </div>
                 <div class="field full">
                   <label for="f-card-title">Nadpis na kartičce</label>
-                  <input type="text" id="f-card-title" name="Nadpis na kartičce" maxlength="42" value="Písnička jen pro tebe" />
+                  <input type="text" id="f-card-title" name="fi-text-nadpis" maxlength="42" value="Písnička jen pro tebe" />
                   <span class="hint">Nadpis nahoře na kartičce — šablony mají nahoře prázdné místo, kam váš text dokreslíme. Klidně si ho změňte, třeba na jméno oslavence. Můžete si ho i vyzkoušet v editoru kartičky výše.</span>
                 </div>
                 <div class="field full">
                   <label for="f-card-text">Vlastní přání / věnování na kartičku</label>
-                  <input type="text" id="f-card-text" name="Věnování na kartičku" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+                  <input type="text" id="f-card-text" name="fi-text-venovani" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
                   <span class="hint">Krátký text, který vytiskneme na kartičku do volného místa u fotky — podle motivu nad ni, nebo pod ni, vždy tak, aby nic nepřekrýval. Nechte prázdné, pokud věnování nechcete.</span>
                 </div>
                 <div class="field">
                   <label for="f-card-color">Barva písma přání</label>
-                  <select id="f-card-color" name="Barva písma přání">
+                  <select id="f-card-color" name="fi-text-barvapisma">
                     <option>Zlatá</option>
                     <option>Bílá</option>
                     <option>Černá</option>
@@ -968,7 +968,7 @@
                 </div>
                 <div class="field">
                   <label for="f-card-font">Styl písma přání</label>
-                  <select id="f-card-font" name="Styl písma přání">
+                  <select id="f-card-font" name="fi-text-stylpisma">
                     <option>Elegantní psací</option>
                     <option>Moderní</option>
                     <option>Hravé dětské</option>
@@ -995,11 +995,11 @@
                 <div class="fields">
                   <div class="field">
                     <label for="f-name">Vaše jméno <span class="req">*</span></label>
-                    <input type="text" id="f-name" name="Jméno" autocomplete="name" required placeholder="Např. Jana Nováková" />
+                    <input type="text" id="f-name" name="fi-sender-fullName" autocomplete="name" required placeholder="Např. Jana Nováková" />
                   </div>
                   <div class="field">
                     <label for="f-email">Váš e-mail <span class="req">*</span></label>
-                    <input type="email" id="f-email" name="E-mail" autocomplete="email" required placeholder="jana@example.cz" />
+                    <input type="email" id="f-email" name="fi-sender-email" autocomplete="email" required placeholder="jana@example.cz" />
                   </div>
                 <label class="consent">
                   <input type="checkbox" id="f-consent" required />
@@ -3724,7 +3724,7 @@ var TPL_GEO = {
            na potvrzovací stránce i při návratu sem. Forminit žádný API
            klíč nepoužívá — stačí veřejné ID formuláře v adrese. */
         var FORMINIT_FORM_ID = "1dchpcfpwqr";
-        var FORMINIT_URL = "https://app.forminit.com/f/" + FORMINIT_FORM_ID;
+        var FORMINIT_URL = "https://forminit.com/f/" + FORMINIT_FORM_ID;
         var QUEUE_KEY = "formsubmit_pending_orders_v1";
         /* čerstvě odeslanou objednávku znovu neposílat — její keepalive
            požadavek ještě může dobíhat; opakovaný pokus má smysl až po
@@ -3758,9 +3758,86 @@ var TPL_GEO = {
             return new Blob([arr], { type: mime });
           } catch (e) { return null; }
         }
+
+        /* Převod na fi- bloky Forminitu: každé ukládané pole MUSÍ mít
+           název fi-{typ}-{název}, jinak ho Forminit vůbec nevidí a celé
+           odeslání odmítne jako prázdné (EMPTY_SUBMISSION). Starší
+           objednávky ve frontě s původními českými názvy se tu převedou
+           na fi- názvy; obsah a hodnoty zůstávají původní české. */
+        var FI_FIELD_MAP = {
+          "Jméno": "fi-sender-fullName",
+          "E-mail": "fi-sender-email",
+          "replyto": "fi-sender-email",
+          "_replyto": "fi-sender-email",
+          "from_name": "fi-text-odesilatel",
+          "subject": "fi-text-predmet",
+          "_subject": "fi-text-predmet",
+          "redirect": "fi-text-presmerovani",
+          "_next": "fi-text-presmerovani",
+          "Číslo objednávky": "fi-text-cisloobjednavky",
+          "Délka": "fi-text-delka",
+          "Jazyk": "fi-text-jazyk",
+          "Co vyrobit": "fi-text-covyrobit",
+          "Zveřejnění na streamovacích platformách": "fi-text-zverejneni",
+          "Celkem": "fi-text-celkem",
+          "Cena": "fi-text-cena",
+          "Měna": "fi-text-mena",
+          "Platba": "fi-text-platba",
+          "Jazyk stránky": "fi-text-jazykstranky",
+          "Souhlas s podmínkami": "fi-text-souhlas",
+          "Pro koho písnička je": "fi-text-prokoho",
+          "Příležitost": "fi-text-prilezitost",
+          "Styl hudby": "fi-text-zanr",
+          "Žánr": "fi-text-zanr",
+          "Příběh": "fi-text-pribeh",
+          "Zpěv": "fi-text-hlas",
+          "Hlas": "fi-text-hlas",
+          "Kartička — motiv": "fi-text-motiv",
+          "Motiv": "fi-text-motiv",
+          "Velikost kartičky": "fi-text-velikost",
+          "Nadpis na kartičce": "fi-text-nadpis",
+          "Nadpis kartičky": "fi-text-nadpis",
+          "Věnování na kartičku": "fi-text-venovani",
+          "Věnování": "fi-text-venovani",
+          "Barva písma přání": "fi-text-barvapisma",
+          "Styl písma přání": "fi-text-stylpisma",
+          "Fotka zákazníka": "fi-text-fotka",
+          "Fotka — původní název souboru": "fi-text-fotkanazev",
+          "Fotka — úpravy v editoru": "fi-text-fotkaupravy",
+          "Fotka — doručení": "fi-text-fotkadoruceni"
+        };
+        function fiSanitizeKey(key) {
+          var s = String(key || "");
+          try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+          s = s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+          return s || "pole";
+        }
+        function toFiBody(src) {
+          var out = {};
+          for (var k in src) {
+            if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+            if (k === "_photo" || k === "_photoName") continue;
+            if (k.indexOf("fi-") === 0) { out[k] = src[k]; continue; }
+            if (FI_FIELD_MAP[k]) {
+              var target = FI_FIELD_MAP[k];
+              if (target === "fi-sender-email" && out[target]) continue;
+              out[target] = src[k];
+              continue;
+            }
+            if (k.charAt(0) === "_") continue;
+            if (k === "access_key") continue;
+            out["fi-text-" + fiSanitizeKey(k)] = src[k];
+          }
+          return out;
+        }
         function checkForminitResponse(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          /* Úspěch jen při výslovném potvrzení Forminitu: přímý POST
+             musí vrátit HTTP 200; jakákoli jiná odpověď, chyba v těle
+             odpovědi nebo success=false je neúspěch a objednávka
+             zůstává ve frontě. */
+          if (!res || res.status !== 200) throw new Error("HTTP " + (res ? res.status : "no response"));
           return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && data.error) throw new Error((data.error && data.error.message) || data.error.message || "Forminit error");
             if (data && (data.success === false || data.success === "false")) {
               throw new Error(data.message || "Forminit error");
             }
@@ -3783,31 +3860,22 @@ var TPL_GEO = {
           return fetch(FORMINIT_URL, opts).then(checkForminitResponse);
         }
         function postToForminit(payload) {
-          /* payload přizpůsobit: from_name doplnit vždy (i u starších
-             objednávek z fronty), případné pozůstatky polí dřívějších
-             služeb (_subject/_replyto/_next apod., access_key) převést
-             na subject/replyto, resp. zahodit — Forminit žádný API klíč
-             nepoužívá */
-          var body = {};
-          for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
-          if (body._subject && !body.subject) body.subject = body._subject;
-          if (body._replyto && !body.replyto) body.replyto = body._replyto;
-          delete body._subject;
-          delete body._replyto;
-          delete body._template;
-          delete body._captcha;
-          delete body._next;
-          delete body.access_key;
-          if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          /* Všechna pole převést na fi- bloky Forminitu (viz toFiBody):
+             jméno -> fi-sender-fullName, e-mail -> fi-sender-email,
+             ostatní -> fi-text-<název bez diakritiky>, fotka ->
+             fi-file-attachments[]. Platí i pro starší objednávky
+             z fronty s původními názvy polí. Odeslání jde přímým
+             POSTem na https://forminit.com/f/1dchpcfpwqr a za úspěch
+             se považuje jen HTTP 200 bez chyby v odpovědi. */
+          var body = toFiBody(payload);
+          if (!body["fi-text-odesilatel"]) body["fi-text-odesilatel"] = "MNOK – Písnička na přání";
           /* fotka zákazníka (interní pole _photo = JPEG jako data URL) se
              posílá jako skutečná příloha e-mailu v multipart poli
              Forminitu „fi-file-attachments[]" — bezplatný tarif Forminitu
              nahrávání souborů umí. Data URL se do těla požadavku nikdy
              nepíše. */
-          var photoData = body._photo;
-          var photoName = body._photoName;
-          delete body._photo;
-          delete body._photoName;
+          var photoData = payload._photo;
+          var photoName = payload._photoName;
           var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
           if (photoBlob) {
             return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
@@ -3818,8 +3886,8 @@ var TPL_GEO = {
                  se předá výš a objednávka zůstává ve frontě. */
               var noPhotoBody = {};
               for (var nk in body) { if (Object.prototype.hasOwnProperty.call(body, nk)) noPhotoBody[nk] = body[nk]; }
-              noPhotoBody["Fotka zákazníka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
-              noPhotoBody["Fotka — doručení"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
+              noPhotoBody["fi-text-fotka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
+              noPhotoBody["fi-text-fotkadoruceni"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
               return sendForminitRequest(noPhotoBody, null, null, false);
             });
           }
@@ -3924,9 +3992,12 @@ var TPL_GEO = {
             if (typeof Blob !== "undefined" && value instanceof Blob) return;
             payload[key] = value;
           });
-          payload.from_name = "MNOK – Písnička na přání";
-          payload.subject = document.getElementById("fs-subject").value;
-          payload.replyto = email;
+          payload["fi-text-odesilatel"] = "MNOK – Písnička na přání";
+          payload["fi-text-predmet"] = document.getElementById("fs-subject").value;
+          payload["fi-sender-email"] = email;
+          payload["fi-text-replyto"] = email;
+          payload["fi-text-cena"] = fmt(currentOrder.total);
+          payload["fi-text-mena"] = en ? "EUR" : "CZK";
           var orderCode = currentOrder.code;
           /* fotka zákazníka jde S objednávkou: upravená fotka z editoru
              (otočení, zrcadlo, jas i kontrast už jsou v ní zapracované) se
@@ -3935,9 +4006,9 @@ var TPL_GEO = {
              takže ji obsahují i opakované pokusy o odeslání. */
           if (!isQrOnly() && hasOwnPhoto && typeof edPhotoCanvas !== "undefined" && edPhotoCanvas) {
             try {
-              payload["Fotka zákazníka"] = "ano — přiložena k e-mailu s objednávkou jako soubor fotka-" + orderCode + ".jpg (už s úpravami z editoru)";
-              if (ed.photoName) payload["Fotka — původní název souboru"] = ed.photoName;
-              payload["Fotka — úpravy v editoru"] = "přiblížení " + Math.round(ed.zoom * 100) + " %, otočení " + (((ed.rot % 360) + 360) % 360) + "°, " + (ed.flip ? "zrcadlově převrácená, " : "") + "jas " + ed.bright + " %, kontrast " + ed.contrast + " %";
+              payload["fi-text-fotka"] = "ano — přiložena k e-mailu s objednávkou jako soubor fotka-" + orderCode + ".jpg (už s úpravami z editoru)";
+              if (ed.photoName) payload["fi-text-fotkanazev"] = ed.photoName;
+              payload["fi-text-fotkaupravy"] = "přiblížení " + Math.round(ed.zoom * 100) + " %, otočení " + (((ed.rot % 360) + 360) % 360) + "°, " + (ed.flip ? "zrcadlově převrácená, " : "") + "jas " + ed.bright + " %, kontrast " + ed.contrast + " %";
               payload._photoName = "fotka-" + orderCode + ".jpg";
               payload._photo = edPhotoCanvas.toDataURL("image/jpeg", 0.87);
             } catch (ePhoto) { payload._photo = null; }
