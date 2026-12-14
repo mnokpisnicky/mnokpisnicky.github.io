@@ -657,7 +657,7 @@
             <div class="step">
               <div class="num">2</div>
               <h3 data-i18n="step2h">Vyberete kartičku a nahrajete fotku</h3>
-              <p data-i18n="step2p">V galerii kliknete na motiv kartičky a v editoru do něj vložíte vlastní fotku — posunete si ji, přiblížíte a oříznete přesně do okénka motivu, přidáte nadpis a věnování a hned vidíte, jak bude kartička vypadat.</p>
+              <p data-i18n="step2p">V galerii kliknete na motiv kartičky a v editoru do něj vložíte vlastní fotku — posunete si ji, přiblížíte a oříznete přesně do okénka motivu, přidáte nadpis a věnování a hned vidíte, jak bude kartička vypadat. Fotka se odešle spolu s objednávkou, takže na hotové kartičce bude přesně ta vaše.</p>
             </div>
             <div class="step">
               <div class="num">3</div>
@@ -728,17 +728,16 @@
             <h2 data-i18n="orderH2">Objednávka</h2>
             <p data-i18n="orderP">Tři kroky: nejdřív všechno o písničce, pak kartička s vaší fotkou — a jméno s e-mailem vyplníte až v posledním kroku, kde uvidíte i shrnutí s cenou.</p>
           </div>
-          <form id="order-form" method="POST" action="https://api.web3forms.com/submit" enctype="multipart/form-data" novalidate>
-          <!-- Odeslání objednávky na pozadí (Web3Forms, fetch s keepalive):
-               skrytá pole Web3Forms + vypočtené údaje objednávky. Hodnoty
-               subject, redirect, čísla objednávky a souhrnných polí doplní
-               skript těsně před odesláním; všechna pole formuláře se odešlou
-               jako JSON na pozadí a zákazník je okamžitě přesměrován na
-               potvrzovací stránku assets/order-ok.html s kódem objednávky,
-               kde je platební box. Atributy method/action zůstávají jen jako
-               nouzový fallback pro prohlížeče bez fetch — Web3Forms pak po
-               přijetí přesměruje podle pole redirect na tutéž stránku. -->
-          <input type="hidden" name="access_key" value="21b52ffe-4dfe-44a2-af0f-452fead1f60a" />
+          <form id="order-form" method="POST" action="https://app.forminit.com/f/1dchpcfpwqr" enctype="multipart/form-data" novalidate>
+          <!-- Odeslání objednávky na pozadí (Forminit, fetch): skrytá pole
+               + vypočtené údaje objednávky. Hodnoty subject, čísla
+               objednávky a souhrnných polí doplní skript těsně před
+               odesláním; všechna pole formuláře se odešlou na pozadí
+               a zákazník je okamžitě přesměrován na potvrzovací stránku
+               assets/order-ok.html s kódem objednávky, kde je platební
+               box. Atributy method/action zůstávají jen jako nouzový
+               fallback pro prohlížeče bez fetch. Forminit žádný API klíč
+               nepoužívá — stačí veřejné ID formuláře v adrese. -->
           <input type="hidden" name="from_name" value="MNOK – Písnička na přání" />
           <input type="hidden" name="subject" id="fs-subject" value="Objednávka — písnička na přání" />
           <input type="hidden" name="redirect" id="fs-next" value="" />
@@ -832,7 +831,8 @@
               <div class="field" id="ed-photo-field">
                 <label>Vaše fotka</label>
                 <label class="ed-photo-btn" for="ed-photo">Vybrat fotku z telefonu / počítače</label>
-                <input type="file" id="ed-photo" name="attachment" accept="image/*,.heic,.heif" />
+                <input type="file" id="ed-photo" name="fi-file-attachments[]" accept="image/*,.heic,.heif" />
+                <span class="hint" id="ed-photo-send-hint">Fotka se odešle spolu s objednávkou jako její příloha — dostane se k nám, abychom z ní mohli vyrobit vaši kartičku. Bez ní kartičku s fotkou vyrobit neumíme; odesláním objednávky s jejím odesláním souhlasíte.</span>
                 <span class="ed-photo-name" id="ed-photo-name">Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.</span>
               </div>
             </div>
@@ -1003,7 +1003,7 @@
                   </div>
                 <label class="consent">
                   <input type="checkbox" id="f-consent" required />
-                  <span id="consent-data-text">Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky. <span class="req" style="color:var(--coral)">*</span></span>
+                  <span id="consent-data-text">Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky — včetně fotky, kterou nahraju do kartičky: fotka se odešle spolu s objednávkou, abychom z ní mohli vyrobit vaši kartičku. <span class="req" style="color:var(--coral)">*</span></span>
                 </label>
                 <label class="consent">
                   <input type="checkbox" id="f-terms" required />
@@ -1089,7 +1089,7 @@
                     <ul>
                       <li>jméno a příjmení a e-mail z objednávkového formuláře;</li>
                       <li>váš příběh a zadání písničky (včetně údajů o osobě, pro kterou je písnička určena, které nám sami napíšete);</li>
-                      <li>fotku pro dárkovou kartičku, pokud nám ji pošlete;</li>
+                      <li>fotku pro dárkovou kartičku, kterou nahrajete v editoru kartičky — odesláním objednávky nám ji posíláte spolu s objednávkou (jako přílohu e-mailu s objednávkou, už s vašimi úpravami z editoru), abychom z ní mohli kartičku vyrobit;</li>
                       <li>údaje o objednávce a platbě (číslo objednávky, částka, reference platby u Stripe).</li>
                     </ul>
                     <h3>Účel a právní základ</h3>
@@ -1097,11 +1097,11 @@
                     <h3>Doba uložení</h3>
                     <p>Údaje uchováváme po dobu vyřízení objednávky a poté jen po dobu, kterou vyžadují právní předpisy (zejména účetní doklady). Fotku a podklady k objednávce používáme jen k výrobě vaší kartičky a písničky.</p>
                     <h3>Předávání třetím osobám</h3>
-                    <p>Vaše údaje <strong>nepředáváme třetím osobám</strong> pro jejich vlastní účely a neprodáváme je. Využíváme pouze služby nezbytné pro provoz a vyřízení objednávky — poskytovatele e-mailu a platební bránu Stripe, přes kterou probíhá platba kartou.</p>
+                    <p>Vaše údaje <strong>nepředáváme třetím osobám</strong> pro jejich vlastní účely a neprodáváme je. Využíváme pouze služby nezbytné pro provoz a vyřízení objednávky — službu Forminit, která nám vaši objednávku včetně fotky předá e-mailem, poskytovatele e-mailu a platební bránu Stripe, přes kterou probíhá platba kartou.</p>
                     <h3>Vaše práva</h3>
                     <p>Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz, na omezení zpracování, na přenositelnost údajů a právo vznést námitku proti zpracování. Stačí napsat na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. Pokud se domníváte, že s údaji nakládáme v rozporu s předpisy, můžete podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
                     <h3>Technické uložení v prohlížeči</h3>
-                    <p>Web si ve vašem prohlížeči ukládá pouze vaši volbu jazyka (CZ/EN), aby se při příští návštěvě zobrazila správně. Žádné sledovací ani reklamní cookies nepoužíváme.</p>
+                    <p>Web si ve vašem prohlížeči ukládá vaši volbu jazyka (CZ/EN), aby se při příští návštěvě zobrazila správně, a také právě odeslanou objednávku včetně fotky — jen do chvíle, než se potvrdí, že k nám dorazila, aby se při výpadku spojení mohla odeslat znovu a žádná objednávka se neztratila. Žádné sledovací ani reklamní cookies nepoužíváme.</p>
                   </div>
                   <div class="legal legal-en" style="display:none">
                     <h3>Data controller</h3>
@@ -1110,7 +1110,7 @@
                     <ul>
                       <li>your name and e-mail from the order form;</li>
                       <li>your story and the brief for the song (including details about the person the song is for, which you write to us yourself);</li>
-                      <li>a photo for the gift card, if you send us one;</li>
+                      <li>the photo for the gift card that you upload in the card editor — by submitting your order you send it to us with your order (as an attachment to the order e-mail, already with your edits from the editor), so we can make your card from it;</li>
                       <li>order and payment details (order number, amount, Stripe payment reference).</li>
                     </ul>
                     <h3>Purpose and legal basis</h3>
@@ -1118,11 +1118,11 @@
                     <h3>How long we keep it</h3>
                     <p>We keep your data for the time needed to handle your order and afterwards only for the period required by law (in particular accounting records). Your photo and order materials are used only to create your card and song.</p>
                     <h3>Sharing with third parties</h3>
-                    <p>We <strong>do not pass your data to third parties</strong> for their own purposes and we do not sell it. We only use services necessary to run the shop and handle your order — an e-mail provider and the Stripe payment gateway used for card payments.</p>
+                    <p>We <strong>do not pass your data to third parties</strong> for their own purposes and we do not sell it. We only use services necessary to run the shop and handle your order — Forminit, which forwards your order including the photo to us by e-mail, an e-mail provider, and the Stripe payment gateway used for card payments.</p>
                     <h3>Your rights</h3>
                     <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, to data portability, and to object to processing. Just write to <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. If you believe we handle your data in breach of the rules, you may complain to the Czech Office for Personal Data Protection (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
                     <h3>Technical storage in your browser</h3>
-                    <p>The website stores only your language choice (CZ/EN) in your browser, so it displays correctly on your next visit. We do not use any tracking or advertising cookies.</p>
+                    <p>The website stores your language choice (CZ/EN) in your browser, so it displays correctly on your next visit, and also the order you have just submitted, including your photo — only until its delivery to us is confirmed, so it can be sent again if the connection drops and no order is lost. We do not use any tracking or advertising cookies.</p>
                   </div>
                 </details>
                 <div class="form-error" id="photo-error" role="alert">
@@ -1296,7 +1296,7 @@
             <ul>
               <li>jméno a příjmení a e-mail z objednávkového formuláře;</li>
               <li>váš příběh a zadání písničky (včetně údajů o osobě, pro kterou je písnička určena, které nám sami napíšete);</li>
-              <li>fotku pro dárkovou kartičku, pokud nám ji pošlete;</li>
+              <li>fotku pro dárkovou kartičku, kterou nahrajete v editoru kartičky — odesláním objednávky nám ji posíláte spolu s objednávkou (jako přílohu e-mailu s objednávkou, už s vašimi úpravami z editoru), abychom z ní mohli kartičku vyrobit;</li>
               <li>údaje o objednávce a platbě (číslo objednávky, částka, reference platby u Stripe).</li>
             </ul>
             <h3>Účel a právní základ</h3>
@@ -1304,11 +1304,11 @@
             <h3>Doba uložení</h3>
             <p>Údaje uchováváme po dobu vyřízení objednávky a poté jen po dobu, kterou vyžadují právní předpisy (zejména účetní doklady). Fotku a podklady k objednávce používáme jen k výrobě vaší kartičky a písničky.</p>
             <h3>Předávání třetím osobám</h3>
-            <p>Vaše údaje <strong>nepředáváme třetím osobám</strong> pro jejich vlastní účely a neprodáváme je. Využíváme pouze služby nezbytné pro provoz a vyřízení objednávky — poskytovatele e-mailu a platební bránu Stripe, přes kterou probíhá platba kartou.</p>
+            <p>Vaše údaje <strong>nepředáváme třetím osobám</strong> pro jejich vlastní účely a neprodáváme je. Využíváme pouze služby nezbytné pro provoz a vyřízení objednávky — službu Forminit, která nám vaši objednávku včetně fotky předá e-mailem, poskytovatele e-mailu a platební bránu Stripe, přes kterou probíhá platba kartou.</p>
             <h3>Vaše práva</h3>
             <p>Máte právo na přístup ke svým údajům, na jejich opravu nebo výmaz, na omezení zpracování, na přenositelnost údajů a právo vznést námitku proti zpracování. Stačí napsat na <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. Pokud se domníváte, že s údaji nakládáme v rozporu s předpisy, můžete podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
             <h3>Technické uložení v prohlížeči</h3>
-            <p>Web si ve vašem prohlížeči ukládá pouze vaši volbu jazyka (CZ/EN), aby se při příští návštěvě zobrazila správně. Žádné sledovací ani reklamní cookies nepoužíváme.</p>
+            <p>Web si ve vašem prohlížeči ukládá vaši volbu jazyka (CZ/EN), aby se při příští návštěvě zobrazila správně, a také právě odeslanou objednávku včetně fotky — jen do chvíle, než se potvrdí, že k nám dorazila, aby se při výpadku spojení mohla odeslat znovu a žádná objednávka se neztratila. Žádné sledovací ani reklamní cookies nepoužíváme.</p>
           </div>
           <div class="legal legal-en" style="display:none">
             <div class="sec-head">
@@ -1321,7 +1321,7 @@
             <ul>
               <li>your name and e-mail from the order form;</li>
               <li>your story and the brief for the song (including details about the person the song is for, which you write to us yourself);</li>
-              <li>a photo for the gift card, if you send us one;</li>
+              <li>the photo for the gift card that you upload in the card editor — by submitting your order you send it to us with your order (as an attachment to the order e-mail, already with your edits from the editor), so we can make your card from it;</li>
               <li>order and payment details (order number, amount, Stripe payment reference).</li>
             </ul>
             <h3>Purpose and legal basis</h3>
@@ -1329,11 +1329,11 @@
             <h3>How long we keep it</h3>
             <p>We keep your data for the time needed to handle your order and afterwards only for the period required by law (in particular accounting records). Your photo and order materials are used only to create your card and song.</p>
             <h3>Sharing with third parties</h3>
-            <p>We <strong>do not pass your data to third parties</strong> for their own purposes and we do not sell it. We only use services necessary to run the shop and handle your order — an e-mail provider and the Stripe payment gateway used for card payments.</p>
+            <p>We <strong>do not pass your data to third parties</strong> for their own purposes and we do not sell it. We only use services necessary to run the shop and handle your order — Forminit, which forwards your order including the photo to us by e-mail, an e-mail provider, and the Stripe payment gateway used for card payments.</p>
             <h3>Your rights</h3>
             <p>You have the right to access your data, to have it corrected or erased, to restrict its processing, to data portability, and to object to processing. Just write to <a href="mailto:mnokpisnicky@gmail.com">mnokpisnicky@gmail.com</a>. If you believe we handle your data in breach of the rules, you may complain to the Czech Office for Personal Data Protection (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</p>
             <h3>Technical storage in your browser</h3>
-            <p>The website stores only your language choice (CZ/EN) in your browser, so it displays correctly on your next visit. We do not use any tracking or advertising cookies.</p>
+            <p>The website stores your language choice (CZ/EN) in your browser, so it displays correctly on your next visit, and also the order you have just submitted, including your photo — only until its delivery to us is confirmed, so it can be sent again if the connection drops and no order is lost. We do not use any tracking or advertising cookies.</p>
           </div>
           </details>
         </div>
@@ -3373,7 +3373,7 @@ var TPL_GEO = {
           step1h: "Write what the song should be about",
           step1p: "Right at the start, tell me who the song is for, the occasion and your story — pick the style, language and length, and whether we should publish it for free on YouTube, Spotify and other platforms.",
           step2h: "Pick the card and upload your photo",
-          step2p: "In the gallery, click a card design and place your own photo into it in the editor — move it, zoom it and crop it right into the design's window, add a headline and dedication, and see right away what the card will look like.",
+          step2p: "In the gallery, click a card design and place your own photo into it in the editor — move it, zoom it and crop it right into the design's window, add a headline and dedication, and see right away what the card will look like. Your photo is sent with your order, so the finished card will carry exactly your photo.",
           step3h: "Order — and within 24 hours you get two versions to choose from",
           step3p: "After clicking \u201cPlace your order\u201d you only enter your name and e-mail, check the summary with the price and pay by card via Stripe. Within 24 hours of payment I will e-mail you a link to your private page, where you can play and download both versions — and the same page opens when the QR code on the card is scanned.",
           cardH2: "The gift card with a QR code",
@@ -3485,16 +3485,16 @@ var TPL_GEO = {
           var hintText = document.getElementById("f-card-text").parentElement.querySelector(".hint");
           if (hintText) hintText.textContent = en ? "A short text we print on the card in the free space by the photo — above it or below it, depending on the design, so it never covers anything. Leave empty if you don't want a dedication." : "Krátký text, který vytiskneme na kartičku do volného místa u fotky — podle motivu nad ni, nebo pod ni, vždy tak, aby nic nepřekrýval. Nechte prázdné, pokud věnování nechcete.";
           var consentSpan = document.getElementById("consent-data-text");
-          if (consentSpan) consentSpan.innerHTML = (en ? "I agree to the processing of the details in this form to handle my order." : "Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky.") + ' <span class="req" style="color:var(--coral)">*</span>';
+          if (consentSpan) consentSpan.innerHTML = (en ? "I agree to the processing of the details in this form to handle my order — including the photo I upload for the card: the photo is sent with my order so that you can make my card from it." : "Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky — včetně fotky, kterou nahraju do kartičky: fotka se odešle spolu s objednávkou, abychom z ní mohli vyrobit vaši kartičku.") + ' <span class="req" style="color:var(--coral)">*</span>';
           document.querySelector("#order-form .submit-row .btn").textContent = en ? "Submit order and go to payment" : "Odeslat objednávku a přejít k platbě";
           /* order section intro */
           var orderP = null;
           if (orderP) orderP.textContent = en ? "Fill in the form and submit — your order is sent straight to us, you will see its order number right away, and then you pay by card via Stripe." : "Vyplňte formulář a odešlete — objednávka se odešle rovnou k nám, hned uvidíte její číslo a pak zaplatíte kartou přes Stripe.";
           /* summary */
           document.querySelector(".summary h3").textContent = en ? "Order summary" : "Shrnutí objednávky";
-          var sumLabels = en ? ["Length","Language","Voice","What to make","Gift card","Card size","Card headline","Dedication","Text colour","Font style","Delivery","Publishing"] : ["Délka","Jazyk","Zpěv","Co vyrobit","Kartička","Velikost kartičky","Nadpis kartičky","Věnování","Barva písma","Styl písma","Dodání","Zveřejnění"];
+          var sumLabels = en ? ["Length","Language","Voice","What to make","Your photo","Gift card","Card size","Card headline","Dedication","Text colour","Font style","Delivery","Publishing"] : ["Délka","Jazyk","Zpěv","Co vyrobit","Vaše fotka","Kartička","Velikost kartičky","Nadpis kartičky","Věnování","Barva písma","Styl písma","Dodání","Zveřejnění"];
           document.querySelectorAll(".sum-row").forEach(function (row, i) { if (sumLabels[i]) row.querySelector("span:first-child").textContent = sumLabels[i]; });
-          var delRow = document.querySelectorAll(".sum-row")[10];
+          var delRow = document.querySelectorAll(".sum-row")[11];
           if (delRow) delRow.querySelector("span:last-child").textContent = en ? "within 24 hours of payment" : "do 2 hodin od zaplacení";
           document.querySelector(".summary .fineprint").textContent = en ? "Secure card payment via Stripe — Visa, Mastercard, Apple Pay and Google Pay. Your card details never reach us. From every sale we contribute through Stripe Climate to CO₂ removal." : "Bezpečná platba kartou přes Stripe — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. Z každého prodeje přispíváme přes Stripe Climate na odstraňování CO₂.";
           /* pricing cards + selects */
@@ -3566,6 +3566,8 @@ var TPL_GEO = {
           /* the file label is the button itself; the plain label above it: */
           var edPhotoFieldLabel = document.getElementById("ed-photo").parentElement.querySelector("label:not(.ed-photo-btn)");
           if (edPhotoFieldLabel) edPhotoFieldLabel.textContent = en ? "Your photo" : "Vaše fotka";
+          var edPhotoSendHint = document.getElementById("ed-photo-send-hint");
+          if (edPhotoSendHint) edPhotoSendHint.textContent = en ? "Your photo is sent with your order as its attachment — it reaches us so we can make your card from it. Without it we cannot make a card with a photo; by submitting the order you agree to sending it." : "Fotka se odešle spolu s objednávkou jako její příloha — dostane se k nám, abychom z ní mohli vyrobit vaši kartičku. Bez ní kartičku s fotkou vyrobit neumíme; odesláním objednávky s jejím odesláním souhlasíte.";
           if (!ed.photo) { edPhotoName.classList.remove("is-ok", "is-err", "is-info"); edPhotoName.textContent = en ? "No photo selected yet — the preview shows an empty white space." : "Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole."; }
           else if (ed.isSample) { edPhotoName.classList.remove("is-ok", "is-err", "is-info"); edPhotoName.textContent = en ? "The preview shows a sample photo matched to the chosen design — add your own photo with the big button by the preview and it will replace it." : "V náhledu je ukázková fotka podle zvoleného motivu — velkým tlačítkem u náhledu si přidáte vlastní fotku a ta ji nahradí."; }
           var apl = document.getElementById("ed-add-photo-label");
@@ -3712,16 +3714,17 @@ var TPL_GEO = {
             if (t.closest && t.closest("#krok-1")) openCheckout();
           }
         });
-        /* ---------- odeslání objednávky na pozadí (Web3Forms) ----------
-           Objednávka se do Web3Forms posílá přes fetch s keepalive, takže
-           prohlížeč požadavek dokončí, i když zákazník stránku hned opustí.
+        /* ---------- odeslání objednávky na pozadí (Forminit) ----------
+           Objednávka se do Forminitu posílá přes fetch, takže prohlížeč
+           požadavek dokončí, i když zákazník stránku hned opustí.
            Ještě před odesláním se objednávka zapíše do fronty v localStorage;
            z fronty se smaže až po potvrzené úspěšné odpovědi. Když odeslání
-           selže (výpadek Web3Forms, chyba sítě, offline), objednávka ve
+           selže (výpadek Forminitu, chyba sítě, offline), objednávka ve
            frontě zůstane a flushPendingOrders ji zkusí poslat znovu —
-           na potvrzovací stránce i při návratu sem. */
-        var WEB3FORMS_URL = "https://api.web3forms.com/submit";
-        var WEB3FORMS_ACCESS_KEY = "21b52ffe-4dfe-44a2-af0f-452fead1f60a";
+           na potvrzovací stránce i při návratu sem. Forminit žádný API
+           klíč nepoužívá — stačí veřejné ID formuláře v adrese. */
+        var FORMINIT_FORM_ID = "1dchpcfpwqr";
+        var FORMINIT_URL = "https://app.forminit.com/f/" + FORMINIT_FORM_ID;
         var QUEUE_KEY = "formsubmit_pending_orders_v1";
         /* čerstvě odeslanou objednávku znovu neposílat — její keepalive
            požadavek ještě může dobíhat; opakovaný pokus má smysl až po
@@ -3755,20 +3758,36 @@ var TPL_GEO = {
             return new Blob([arr], { type: mime });
           } catch (e) { return null; }
         }
-        function checkWeb3Response(res) {
+        function checkForminitResponse(res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json().catch(function () { return {}; }).then(function (data) {
             if (data && (data.success === false || data.success === "false")) {
-              throw new Error(data.message || "Web3Forms error");
+              throw new Error(data.message || "Forminit error");
             }
             return data;
           });
         }
-        function postToWeb3Forms(payload) {
-          /* payload přizpůsobit formátu Web3Forms: access_key a from_name
-             doplnit vždy (i u starších objednávek z fronty), případné
-             pozůstatky polí FormSubmitu (_subject/_replyto/_next apod.)
-             převést na subject/replyto, resp. zahodit */
+        function sendForminitRequest(body, photoBlob, photoName, useKeepalive) {
+          /* všechna pole objednávky jdou jako multipart/form-data ve
+             stejném pořadí a se stejnými názvy jako dosud; fotka jako
+             souborové pole Forminitu „fi-file-attachments[]" */
+          var fd = new FormData();
+          for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
+          if (photoBlob) fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+          var opts = {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: fd
+          };
+          if (useKeepalive) opts.keepalive = true;
+          return fetch(FORMINIT_URL, opts).then(checkForminitResponse);
+        }
+        function postToForminit(payload) {
+          /* payload přizpůsobit: from_name doplnit vždy (i u starších
+             objednávek z fronty), případné pozůstatky polí dřívějších
+             služeb (_subject/_replyto/_next apod., access_key) převést
+             na subject/replyto, resp. zahodit — Forminit žádný API klíč
+             nepoužívá */
           var body = {};
           for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
           if (body._subject && !body.subject) body.subject = body._subject;
@@ -3778,34 +3797,33 @@ var TPL_GEO = {
           delete body._template;
           delete body._captcha;
           delete body._next;
-          body.access_key = WEB3FORMS_ACCESS_KEY;
+          delete body.access_key;
           if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
           /* fotka zákazníka (interní pole _photo = JPEG jako data URL) se
-             posílá jako skutečná příloha e-mailu: Web3Forms přijímá přílohy
-             jen v multipart požadavku v poli „attachment", v JSON by fotka
-             nikdy nedorazila — přesně tak dřív objednávky chodily bez fotky.
-             Data URL se do těla požadavku nikdy nepíše. */
+             posílá jako skutečná příloha e-mailu v multipart poli
+             Forminitu „fi-file-attachments[]" — bezplatný tarif Forminitu
+             nahrávání souborů umí. Data URL se do těla požadavku nikdy
+             nepíše. */
           var photoData = body._photo;
           var photoName = body._photoName;
           delete body._photo;
           delete body._photoName;
           var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
           if (photoBlob) {
-            var fd = new FormData();
-            for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
-            fd.append("attachment", photoBlob, photoName || "fotka.jpg");
-            return fetch(WEB3FORMS_URL, {
-              method: "POST",
-              headers: { "Accept": "application/json" },
-              body: fd
-            }).then(checkWeb3Response);
+            return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
+              /* pojistka, aby se objednávka nikdy neztratila: když
+                 odeslání s fotkou selže, objednávka odejde aspoň bez
+                 fotky a s příznakem, že fotka nedorazila — vyžádá se
+                 od zákazníka e-mailem. Když selže i tento pokus, chyba
+                 se předá výš a objednávka zůstává ve frontě. */
+              var noPhotoBody = {};
+              for (var nk in body) { if (Object.prototype.hasOwnProperty.call(body, nk)) noPhotoBody[nk] = body[nk]; }
+              noPhotoBody["Fotka zákazníka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
+              noPhotoBody["Fotka — doručení"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
+              return sendForminitRequest(noPhotoBody, null, null, false);
+            });
           }
-          return fetch(WEB3FORMS_URL, {
-            method: "POST",
-            keepalive: true,
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(body)
-          }).then(checkWeb3Response);
+          return sendForminitRequest(body, null, null, true);
         }
         var flushingQueue = false;
         function flushPendingOrders() {
@@ -3825,7 +3843,7 @@ var TPL_GEO = {
                 if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
               }
               writeQueue(q);
-              return postToWeb3Forms(item.payload).then(function () {
+              return postToForminit(item.payload).then(function () {
                 removeFromQueue(item.orderCode);
               }).catch(function () { /* zůstává ve frontě pro další pokus */ });
             });
@@ -3884,16 +3902,16 @@ var TPL_GEO = {
           submitBtn.disabled = true;
           if (typeof fetch !== "function") {
             /* nouzový fallback: prohlížeč bez fetch — klasické odeslání
-               formuláře POSTem na Web3Forms (access_key je skryté pole
-               formuláře), který po přijetí přesměruje podle pole redirect
-               na potvrzovací stránku výše */
+               formuláře POSTem na Forminit (adresa je v atributu action
+               formuláře, ID formuláře je veřejné, žádný klíč se
+               nepoužívá) */
             submitBtn.textContent = en ? "Sending your order\u2026" : "Odes\u00edl\u00e1m objedn\u00e1vku\u2026";
             return;
           }
           /* Odeslání na pozadí: objednávka se nejdřív zapíše do fronty
-             v localStorage, pak se odešle přes fetch s keepalive (prohlížeč
-             požadavek dokončí i po odchodu ze stránky) a zákazník je
-             okamžitě — bez čekání na odpověď Web3Forms — přesměrován
+             v localStorage, pak se odešle přes fetch (prohlížeč požadavek
+             dokončí i po odchodu ze stránky) a zákazník je okamžitě —
+             bez čekání na odpověď Forminitu — přesměrován
              na potvrzovací stránku s platbou. Payload obsahuje všechna
              pole formuláře včetně skrytých fs-* polí, takže e-mail
              s objednávkou vypadá stejně jako při klasickém odeslání. */
@@ -3906,14 +3924,13 @@ var TPL_GEO = {
             if (typeof Blob !== "undefined" && value instanceof Blob) return;
             payload[key] = value;
           });
-          payload.access_key = WEB3FORMS_ACCESS_KEY;
           payload.from_name = "MNOK – Písnička na přání";
           payload.subject = document.getElementById("fs-subject").value;
           payload.replyto = email;
           var orderCode = currentOrder.code;
           /* fotka zákazníka jde S objednávkou: upravená fotka z editoru
              (otočení, zrcadlo, jas i kontrast už jsou v ní zapracované) se
-             uloží do payloadu jako JPEG data URL a postToWeb3Forms ji pošle
+             uloží do payloadu jako JPEG data URL a postToForminit ji pošle
              jako přílohu e-mailu s objednávkou. Je i ve frontě v localStorage,
              takže ji obsahují i opakované pokusy o odeslání. */
           if (!isQrOnly() && hasOwnPhoto && typeof edPhotoCanvas !== "undefined" && edPhotoCanvas) {
@@ -3953,14 +3970,14 @@ var TPL_GEO = {
               photoSent = true;
               window.location.assign(okUrl);
             };
-            postToWeb3Forms(payload).then(function () {
+            postToForminit(payload).then(function () {
               removeFromQueue(orderCode);
               goToPayment();
             }).catch(function () { goToPayment(); });
             setTimeout(goToPayment, 30000);
             return;
           }
-          postToWeb3Forms(payload).then(function () {
+          postToForminit(payload).then(function () {
             removeFromQueue(orderCode);
           }).catch(function () { /* zůstává ve frontě — flushPendingOrders ji odešle znovu */ });
           setTimeout(function () { window.location.assign(okUrl); }, 50);
