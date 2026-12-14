@@ -62,16 +62,17 @@
     </script>
     <script>
       /* Pojistka doručení objednávky: objednávka se z hlavní stránky odesílá
-         do Web3Forms na pozadí a před odesláním se zapíše do fronty
-         v localStorage. Kdyby odeslání selhalo (výpadek Web3Forms, chyba
+         do Forminitu na pozadí a před odesláním se zapíše do fronty
+         v localStorage. Kdyby odeslání selhalo (výpadek Forminitu, chyba
          sítě, offline), objednávka ve frontě zůstane a tady se zkusí
          odeslat znovu — při načtení stránky, při návratu na záložku
          a při obnovení připojení. Úspěšně odeslaná objednávka se z fronty
          maže. Čerstvě odeslaná objednávka se znovu neposílá — její původní
-         požadavek ještě může dobíhat, opakovaný pokus má smysl až po 120 s. */
+         požadavek ještě může dobíhat, opakovaný pokus má smysl až po 120 s.
+         Forminit žádný API klíč nepoužívá — stačí veřejné ID formuláře. */
       (function () {
-        var WEB3FORMS_URL = "https://api.web3forms.com/submit";
-        var WEB3FORMS_ACCESS_KEY = "21b52ffe-4dfe-44a2-af0f-452fead1f60a";
+        var FORMINIT_FORM_ID = "1dchpcfpwqr";
+        var FORMINIT_URL = "https://app.forminit.com/f/" + FORMINIT_FORM_ID;
         var QUEUE_KEY = "formsubmit_pending_orders_v1";
         var QUEUE_RETRY_AFTER_MS = 120000;
         function readQueue() {
@@ -83,7 +84,39 @@
         function removeFromQueue(orderCode) {
           writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
         }
-        function postToWeb3Forms(payload) {
+        function dataUrlToBlob(durl) {
+          try {
+            var parts = String(durl).split(",");
+            if (parts.length < 2) return null;
+            var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+            var bin = atob(parts.slice(1).join(","));
+            var arr = new Uint8Array(bin.length);
+            for (var di = 0; di < bin.length; di++) arr[di] = bin.charCodeAt(di);
+            return new Blob([arr], { type: mime });
+          } catch (e) { return null; }
+        }
+        function checkForminitResponse(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "Forminit error");
+            }
+            return data;
+          });
+        }
+        function sendForminitRequest(body, photoBlob, photoName, useKeepalive) {
+          var fd = new FormData();
+          for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
+          if (photoBlob) fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+          var opts = {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: fd
+          };
+          if (useKeepalive) opts.keepalive = true;
+          return fetch(FORMINIT_URL, opts).then(checkForminitResponse);
+        }
+        function postToForminit(payload) {
           var body = {};
           for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
           if (body._subject && !body.subject) body.subject = body._subject;
@@ -93,22 +126,31 @@
           delete body._template;
           delete body._captcha;
           delete body._next;
-          body.access_key = WEB3FORMS_ACCESS_KEY;
+          delete body.access_key;
           if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
-          return fetch(WEB3FORMS_URL, {
-            method: "POST",
-            keepalive: true,
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(body)
-          }).then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json().catch(function () { return {}; });
-          }).then(function (data) {
-            if (data && (data.success === false || data.success === "false")) {
-              throw new Error(data.message || "Web3Forms error");
-            }
-            return data;
-          });
+          /* fotka zákazníka z fronty (interní pole _photo = JPEG jako data
+             URL) se posílá jako skutečná příloha e-mailu v multipart poli
+             Forminitu „fi-file-attachments[]" — stejně jako z hlavní
+             stránky; data URL se do těla požadavku nikdy nepíše */
+          var photoData = body._photo;
+          var photoName = body._photoName;
+          delete body._photo;
+          delete body._photoName;
+          var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
+          if (photoBlob) {
+            return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
+              /* pojistka: když odeslání s fotkou selže, objednávka odejde
+                 aspoň bez fotky a s příznakem, že fotka nedorazila
+                 (vyžádá se od zákazníka e-mailem) — nikdy nesmí zmizet.
+                 Když selže i tohle, objednávka zůstává ve frontě. */
+              var noPhotoBody = {};
+              for (var nk in body) { if (Object.prototype.hasOwnProperty.call(body, nk)) noPhotoBody[nk] = body[nk]; }
+              noPhotoBody["Fotka zákazníka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
+              noPhotoBody["Fotka — doručení"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
+              return sendForminitRequest(noPhotoBody, null, null, false);
+            });
+          }
+          return sendForminitRequest(body, null, null, true);
         }
         var flushingQueue = false;
         function flushPendingOrders() {
@@ -128,7 +170,7 @@
                 if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
               }
               writeQueue(q);
-              return postToWeb3Forms(item.payload).then(function () {
+              return postToForminit(item.payload).then(function () {
                 removeFromQueue(item.orderCode);
               }).catch(function () { /* zůstává ve frontě pro další pokus */ });
             });
