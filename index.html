@@ -729,11 +729,14 @@
             <p data-i18n="orderP">Tři kroky: nejdřív všechno o písničce, pak kartička s vaší fotkou — a jméno s e-mailem vyplníte až v posledním kroku, kde uvidíte i shrnutí s cenou.</p>
           </div>
           <form id="order-form" method="POST" action="https://formsubmit.co/mnokpisnicky@gmail.com" novalidate>
-          <!-- Klasické odeslání formuláře (běžný POST na FormSubmit, bez AJAX):
+          <!-- Odeslání objednávky na pozadí (FormSubmit AJAX, fetch s keepalive):
                skrytá pole FormSubmit + vypočtené údaje objednávky. Hodnoty
                _subject, _next, čísla objednávky a souhrnných polí doplní
-               skript těsně před odesláním; _next vede na potvrzovací stránku
-               assets/order-ok.html s kódem objednávky, kde je platební box. -->
+               skript těsně před odesláním; všechna pole formuláře se odešlou
+               jako JSON na pozadí a zákazník je okamžitě přesměrován na
+               potvrzovací stránku assets/order-ok.html s kódem objednávky,
+               kde je platební box. Atributy method/action zůstávají jen jako
+               nouzový fallback pro prohlížeče bez fetch. -->
           <input type="hidden" name="_subject" id="fs-subject" value="Objednávka — písnička na přání" />
           <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="_captcha" value="false" />
@@ -3675,6 +3678,82 @@ var TPL_GEO = {
             if (t.closest && t.closest("#krok-1")) openCheckout();
           }
         });
+        /* ---------- odeslání objednávky na pozadí (FormSubmit AJAX) ----------
+           Objednávka se do FormSubmitu posílá přes fetch s keepalive, takže
+           prohlížeč požadavek dokončí, i když zákazník stránku hned opustí.
+           Ještě před odesláním se objednávka zapíše do fronty v localStorage;
+           z fronty se smaže až po potvrzené úspěšné odpovědi. Když odeslání
+           selže (výpadek FormSubmitu, chyba 522/525, offline), objednávka ve
+           frontě zůstane a flushPendingOrders ji zkusí poslat znovu —
+           na potvrzovací stránce i při návratu sem. */
+        var FORMSUBMIT_AJAX_URL = "https://formsubmit.co/ajax/mnokpisnicky@gmail.com";
+        var QUEUE_KEY = "formsubmit_pending_orders_v1";
+        /* čerstvě odeslanou objednávku znovu neposílat — její keepalive
+           požadavek ještě může dobíhat (FormSubmit umí odpovídat i 2 minuty);
+           opakovaný pokus má smysl až po této době */
+        var QUEUE_RETRY_AFTER_MS = 120000;
+        function readQueue() {
+          try { return JSON.parse(window.localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
+        }
+        function writeQueue(items) {
+          try { window.localStorage.setItem(QUEUE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+        function addToQueue(orderItem) {
+          var queue = readQueue();
+          for (var qi = 0; qi < queue.length; qi++) {
+            if (queue[qi].orderCode === orderItem.orderCode) return;
+          }
+          queue.push(orderItem);
+          writeQueue(queue);
+        }
+        function removeFromQueue(orderCode) {
+          writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
+        }
+        function postToFormSubmit(payload) {
+          return fetch(FORMSUBMIT_AJAX_URL, {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "FormSubmit error");
+            }
+            return data;
+          });
+        }
+        var flushingQueue = false;
+        function flushPendingOrders() {
+          if (flushingQueue || typeof fetch !== "function") return;
+          var queue = readQueue();
+          if (!queue.length) return;
+          flushingQueue = true;
+          var now = Date.now();
+          var chain = Promise.resolve();
+          queue.forEach(function (item) {
+            if (item.lastAttempt && now - item.lastAttempt < QUEUE_RETRY_AFTER_MS) return;
+            chain = chain.then(function () {
+              item.lastAttempt = Date.now();
+              item.attempts = (item.attempts || 0) + 1;
+              var q = readQueue();
+              for (var i = 0; i < q.length; i++) {
+                if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
+              }
+              writeQueue(q);
+              return postToFormSubmit(item.payload).then(function () {
+                removeFromQueue(item.orderCode);
+              }).catch(function () { /* zůstává ve frontě pro další pokus */ });
+            });
+          });
+          chain.then(function () { flushingQueue = false; }, function () { flushingQueue = false; });
+        }
+        window.addEventListener("online", flushPendingOrders);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) flushPendingOrders(); });
+        flushPendingOrders();
+
         form.addEventListener("submit", function (ev) {
           /* odeslat lze jen z otevreneho kroku 3 — cokoli jineho (napr. Enter
              na hlavni strance) jen krok 3 otevre */
@@ -3706,11 +3785,30 @@ var TPL_GEO = {
             + "&email=" + encodeURIComponent(email);
           document.getElementById("fs-next").value = okUrl;
           submitBtn.disabled = true;
-          submitBtn.textContent = en ? "Sending your order\u2026" : "Odes\u00edl\u00e1m objedn\u00e1vku\u2026";
-          /* zadne preventDefault: formular se ted odesle klasickym POSTem
-             prohlizece na FormSubmit (stejna cesta, ktera rano dorucila
-             objednavku MNOK-2612144045) a FormSubmit po prijeti presmeruje
-             na _next — potvrzovaci stranku s platebnim boxem Stripe. */
+          if (typeof fetch !== "function") {
+            /* nouzový fallback: prohlížeč bez fetch — dosavadní klasické
+               odeslání formuláře POSTem na FormSubmit, který po přijetí
+               přesměruje na _next (potvrzovací stránka výše) */
+            submitBtn.textContent = en ? "Sending your order\u2026" : "Odes\u00edl\u00e1m objedn\u00e1vku\u2026";
+            return;
+          }
+          /* Odeslání na pozadí: objednávka se nejdřív zapíše do fronty
+             v localStorage, pak se odešle přes fetch s keepalive (prohlížeč
+             požadavek dokončí i po odchodu ze stránky) a zákazník je
+             okamžitě — bez čekání na odpověď FormSubmitu — přesměrován
+             na potvrzovací stránku s platbou. Payload obsahuje všechna
+             pole formuláře včetně skrytých fs-* polí, takže e-mail
+             s objednávkou vypadá stejně jako při klasickém odeslání. */
+          ev.preventDefault();
+          submitBtn.textContent = en ? "Redirecting\u2026" : "P\u0159esm\u011brov\u00e1v\u00e1m\u2026";
+          var payload = {};
+          new FormData(form).forEach(function (value, key) { payload[key] = value; });
+          var orderCode = currentOrder.code;
+          addToQueue({ orderCode: orderCode, payload: payload, createdAt: Date.now(), lastAttempt: Date.now(), attempts: 1 });
+          postToFormSubmit(payload).then(function () {
+            removeFromQueue(orderCode);
+          }).catch(function () { /* zůstává ve frontě — flushPendingOrders ji odešle znovu */ });
+          setTimeout(function () { window.location.assign(okUrl); }, 50);
         });
         applyLang(currentLang);
       })();
