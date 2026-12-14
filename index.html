@@ -839,7 +839,7 @@
             <div class="editor-preview">
               <canvas id="ed-canvas" width="900" height="1350" aria-label="Živý náhled dárkové kartičky"></canvas>
               <label class="ed-add-photo" id="ed-add-photo-btn" for="ed-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span id="ed-add-photo-label">Přidat vlastní fotku</span></label>
-              <p class="editor-hint">Fotku posunete prstem přímo po ní: jedním prstem ji posouváte, dvěma přiblížíte nebo oddálíte. Mimo fotku — na ostatní ploše kartičky — jde stránka posouvat normálně.</p>
+              <p class="editor-hint">Fotku posunete prstem přímo po ní: jedním prstem ji posouváte, dvěma přiblížíte nebo oddálíte. Text věnování chytíte přímo za něj a přetáhnete, kam na kartičce potřebujete. Mimo fotku a text — na ostatní ploše kartičky — jde stránka posouvat normálně.</p>
             </div>
             <div class="editor-controls">
               <div class="field">
@@ -874,8 +874,13 @@
                 <span class="hint">Šablony mají nahoře prázdné místo — nadpis se do něj kreslí přímo, takže si ho napište podle sebe, třeba jméno oslavence.</span>
               </div>
               <div class="field">
-                <label for="ed-ded">Věnování na kartičku</label>
-                <input type="text" id="ed-ded" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+                <label for="ed-ded">Věnování na kartičku — 1. řádek</label>
+                <input type="text" id="ed-ded" maxlength="60" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+              </div>
+              <div class="field">
+                <label for="ed-ded2">Věnování na kartičku — 2. řádek</label>
+                <input type="text" id="ed-ded2" maxlength="60" placeholder="Třeba název písničky — nebo cokoliv chcete" />
+                <span class="hint" id="ed-ded2-hint">Oba řádky se na kartičce ukážou pod sebou jako jeden text. Celý text můžete na náhledu chytit přímo za něj prstem nebo myší a přetáhnout na jiné místo kartičky — třeba když by překrýval něco důležitého, nebo si prostě chcete sami určit, kde má být.</span>
               </div>
               <div class="two">
                 <div class="field">
@@ -951,9 +956,16 @@
                   <span class="hint">Nadpis nahoře na kartičce — šablony mají nahoře prázdné místo, kam váš text dokreslíme. Klidně si ho změňte, třeba na jméno oslavence. Můžete si ho i vyzkoušet v editoru kartičky výše.</span>
                 </div>
                 <div class="field full">
-                  <label for="f-card-text">Vlastní přání / věnování na kartičku</label>
-                  <input type="text" id="f-card-text" name="fi-text-venovani" maxlength="120" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+                  <label for="f-card-text">Vlastní přání / věnování na kartičku — 1. řádek</label>
+                  <input type="text" id="f-card-text" name="fi-text-venovani" maxlength="60" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
                   <span class="hint">Krátký text, který vytiskneme na kartičku do volného místa u fotky — podle motivu nad ni, nebo pod ni, vždy tak, aby nic nepřekrýval. Nechte prázdné, pokud věnování nechcete.</span>
+                </div>
+                <div class="field full">
+                  <label for="f-card-text2">Vlastní přání / věnování na kartičku — 2. řádek</label>
+                  <input type="text" id="f-card-text2" name="fi-text-venovani2" maxlength="60" placeholder="Třeba název písničky — nebo cokoliv chcete" />
+                  <span class="hint">Druhý řádek se vytiskne hned pod první. Celý text si v editoru kartičky výše můžete chytit přímo za něj a přetáhnout prstem na místo, které si sami vyberete — pozice se odešle spolu s objednávkou.</span>
+                  <input type="hidden" name="fi-text-textpozicex" id="f-card-textposx" value="" />
+                  <input type="hidden" name="fi-text-textpozicey" id="f-card-textposy" value="" />
                 </div>
                 <div class="field">
                   <label for="f-card-color">Barva písma přání</label>
@@ -2521,7 +2533,9 @@ var TPL_GEO = {
           var cardTitle = document.getElementById("f-card-title").value.trim();
           document.getElementById("sum-card-title").textContent = isNoCard() ? "—" : (cardTitle ? "\u201C" + cardTitle + "\u201D" : (currentLang==="en"?"\u201CA song just for you\u201D":"\u201EPísnička jen pro tebe\u201C"));
           var cardText = document.getElementById("f-card-text").value.trim();
-          document.getElementById("sum-card-text").textContent = cardText ? "\u201C" + cardText + "\u201D" : (currentLang==="en"?"no dedication":"bez věnování");
+          var cardText2 = document.getElementById("f-card-text2").value.trim();
+          var cardTextAll = cardText2 ? (cardText ? cardText + " / " + cardText2 : cardText2) : cardText;
+          document.getElementById("sum-card-text").textContent = cardTextAll ? "\u201C" + cardTextAll + "\u201D" : (currentLang==="en"?"no dedication":"bez věnování");
           document.getElementById("sum-card-color").textContent = document.getElementById("f-card-color").options[document.getElementById("f-card-color").selectedIndex].textContent;
           document.getElementById("sum-card-font").textContent = document.getElementById("f-card-font").options[document.getElementById("f-card-font").selectedIndex].textContent;
           document.getElementById("sum-stream").textContent = document.getElementById("f-stream").checked ? (currentLang === "en" ? "yes — publish for free" : "ano — zveřejnit zdarma") : (currentLang === "en" ? "no — just for you" : "ne — jen pro vás");
@@ -2539,6 +2553,7 @@ var TPL_GEO = {
            formuláři se hned kreslí i na kartičku v editoru výše */
         var formCardTitle = document.getElementById("f-card-title");
         var formCardText = document.getElementById("f-card-text");
+        var formCardText2 = document.getElementById("f-card-text2");
         var formCardColor = document.getElementById("f-card-color");
         var formCardFont = document.getElementById("f-card-font");
         formCardTitle.addEventListener("input", function () {
@@ -2552,6 +2567,13 @@ var TPL_GEO = {
           updateSummary();
           if (typeof edDed !== "undefined" && edDed && edDed.value !== formCardText.value) {
             edDed.value = formCardText.value;
+            if (typeof edDraw === "function") edDraw();
+          }
+        });
+        formCardText2.addEventListener("input", function () {
+          updateSummary();
+          if (typeof edDed2 !== "undefined" && edDed2 && edDed2.value !== formCardText2.value) {
+            edDed2.value = formCardText2.value;
             if (typeof edDraw === "function") edDraw();
           }
         });
@@ -2587,6 +2609,7 @@ var TPL_GEO = {
         var edMotif = document.getElementById("ed-motif");
         var edTitle = document.getElementById("ed-title");
         var edDed = document.getElementById("ed-ded");
+        var edDed2 = document.getElementById("ed-ded2");
         var edColor = document.getElementById("ed-color");
         var edFontSel = document.getElementById("ed-font");
         var edZoom = document.getElementById("ed-zoom");
@@ -2597,7 +2620,7 @@ var TPL_GEO = {
           o.textContent = tplLabel(i);
           edMotif.appendChild(o);
         });
-        var ed = { idx: 0, tpl: null, tplReady: false, titleInk: "#ffffff", titleShadow: "rgba(0,0,0,0.45)", photo: null, photoName: null, zoom: 1, ox: 0, oy: 0, rot: 0, flip: false, bright: 100, contrast: 100 };
+        var ed = { idx: 0, tpl: null, tplReady: false, titleInk: "#ffffff", titleShadow: "rgba(0,0,0,0.45)", photo: null, photoName: null, zoom: 1, ox: 0, oy: 0, rot: 0, flip: false, bright: 100, contrast: 100, textPos: null, textRect: null };
         var edBright = document.getElementById("ed-bright");
         var edContrast = document.getElementById("ed-contrast");
         var edToolBtns = [
@@ -2830,14 +2853,31 @@ var TPL_GEO = {
             edCtx.fillText(title, ED_W / 2, 0.115 * ED_H);
             edCtx.restore();
           }
-          /* věnování do volného pásu motivu: pás je ze změřené geometrie
+          /* věnování: dva řádky (dvě pole) se kreslí jako jeden textový
+             blok. Výchozí místo je volný pás motivu ze změřené geometrie
              (TPL_GEO) tak, aby text nikdy nepřekrýval vytištěná tlačítka
              přehrávače, posuvník ani QR rámeček pod oknem; když je pás
              nízký, písmo se zmenší, aby se do něj vešlo. Motivy bez
              změřené geometrie (živé fotky) nemají vytištěné prvky — pás je
-             pod oknem a končí nad dokreslovaným QR okénkem v rohu. */
-          var ded = edDed.value.trim();
-          if (ded) {
+             pod oknem a končí nad dokreslovaným QR okénkem v rohu.
+             Zákazník si ale blok může přímo na náhledu chytit za text
+             a přetáhnout kamkoli jinam (ed.textPos, střed bloku
+             v procentech kartičky) — pozice se odesílá s objednávkou jako
+             fi-text-textpozicex / fi-text-textpozicey, aby se hotová
+             kartička vytiskla přesně tak, jak si ji zákazník nastavil.
+             Velikost písma se odvozuje poměrově od velikosti kartičky:
+             základ je podíl šířky kartičky, násobený poměrem šířky
+             zvoleného fyzického formátu (A6 / A5 / A4) ke standardní A5,
+             takže na větším formátu kartičky je text úměrně velký. */
+          var dedLines = [];
+          var dedL1 = edDed.value.trim();
+          var dedL2 = edDed2 ? edDed2.value.trim() : "";
+          if (dedL1) dedLines.push(dedL1);
+          if (dedL2) dedLines.push(dedL2);
+          ed.textRect = null;
+          var posXEl = document.getElementById("f-card-textposx");
+          var posYEl = document.getElementById("f-card-textposy");
+          if (dedLines.length) {
             var colorHex = ED_COLORS[edColor.value] || "#c9920e";
             var bandTop, bandBottom;
             if (ed.dedBand) {
@@ -2851,24 +2891,61 @@ var TPL_GEO = {
               bandBottom = ED_H - 40 - 236 - 0.012 * ED_H; /* nad QR okénkem v pravém dolním rohu */
             }
             var bandH = Math.max(24, bandBottom - bandTop);
-            var dsize = 46;
+            var sizeSelEl = document.getElementById("f-card-size");
+            var sizeWidths = [14.8, 21, 10.5]; /* A5, A4, A6 — šířky v cm podle pořadí voleb */
+            var sizeFactor = 1;
+            if (sizeSelEl) { var selW = sizeWidths[sizeSelEl.selectedIndex]; if (selW) sizeFactor = selW / 14.8; }
+            var dsize = Math.max(15, Math.round(ED_W * 0.051 * sizeFactor));
+            var lineH = Math.round(dsize * 1.28);
+            var widestLine = function () {
+              var m = 0;
+              for (var lw = 0; lw < dedLines.length; lw++) m = Math.max(m, edCtx.measureText(dedLines[lw]).width);
+              return m;
+            };
             edCtx.font = edFont(edFontSel.value, dsize);
-            while (dsize > 15 && (edCtx.measureText(ded).width > ED_W * 0.88 || dsize + 16 > bandH)) {
+            /* zmenšit jen tak, aby se blok vešel na šířku kartičky a ve
+               výchozí pozici i do volného pásu; na místě, které si zákazník
+               sám přetáhl, rozhoduje jen šířka */
+            while (dsize > 15 && (widestLine() > ED_W * 0.88 || (!ed.textPos && lineH * dedLines.length + 16 > bandH))) {
               dsize -= 2;
+              lineH = Math.round(dsize * 1.28);
               edCtx.font = edFont(edFontSel.value, dsize);
             }
-            var tw = edCtx.measureText(ded).width;
-            var pw = tw + 52, ph = Math.min(dsize + 16, bandH);
-            var px = ED_W / 2 - pw / 2, py = bandTop + (bandH - ph) / 2;
+            var tw = widestLine();
+            var pw = tw + 52;
+            var ph = lineH * dedLines.length + 16;
+            if (!ed.textPos) ph = Math.min(ph, bandH);
+            var tcx, tcy;
+            if (ed.textPos) {
+              tcx = ed.textPos.x / 100 * ED_W;
+              tcy = ed.textPos.y / 100 * ED_H;
+            } else {
+              tcx = ED_W / 2;
+              tcy = bandTop + bandH / 2;
+            }
+            /* blok musí vždy zůstat celý na kartičce */
+            tcx = Math.min(Math.max(tcx, pw / 2 + 4), ED_W - pw / 2 - 4);
+            tcy = Math.min(Math.max(tcy, ph / 2 + 4), ED_H - ph / 2 - 4);
+            var px = tcx - pw / 2, py = tcy - ph / 2;
             edCtx.save();
-            edRoundRect(px, py, pw, ph, ph / 2);
+            edRoundRect(px, py, pw, ph, Math.min(ph / 2, 34));
             edCtx.fillStyle = edColor.value === "Černá" ? "rgba(255,255,255,0.62)" : "rgba(15,12,20,0.45)";
             edCtx.fill();
             edCtx.fillStyle = colorHex;
             edCtx.textAlign = "center";
             edCtx.textBaseline = "middle";
-            edCtx.fillText(ded, ED_W / 2, py + ph / 2 + 2);
+            for (var lt = 0; lt < dedLines.length; lt++) {
+              edCtx.fillText(dedLines[lt], tcx, tcy + (lt - (dedLines.length - 1) / 2) * lineH + 2);
+            }
             edCtx.restore();
+            /* obdélník bloku pro tažení prstem/myší přímo za text a skutečná
+               (ohraničená) pozice středu v procentech pro objednávku */
+            ed.textRect = { x: px, y: py, w: pw, h: ph };
+            if (posXEl) posXEl.value = (tcx / ED_W * 100).toFixed(1);
+            if (posYEl) posYEl.value = (tcy / ED_H * 100).toFixed(1);
+          } else {
+            if (posXEl) posXEl.value = "";
+            if (posYEl) posYEl.value = "";
           }
           /* vyhrazené okénko pro QR kód v pravém dolním rohu — stejné místo jako
              v náhledech galerie; u varianty bez fotky je QR kód už v okně místo fotky */
@@ -2994,6 +3071,11 @@ var TPL_GEO = {
           updateSummary();
           edDraw();
         });
+        edDed2.addEventListener("input", function () {
+          if (formCardText2.value !== edDed2.value) formCardText2.value = edDed2.value;
+          updateSummary();
+          edDraw();
+        });
         edColor.addEventListener("change", function () {
           if (formCardColor.selectedIndex !== edColor.selectedIndex) formCardColor.selectedIndex = edColor.selectedIndex;
           updateSummary();
@@ -3114,23 +3196,32 @@ var TPL_GEO = {
 
         /* Gesta prsty na náhledu kartičky — bez jakéhokoli režimu a tlačítek.
            Rozhoduje místo, kde dotyk ZAČNE:
+           (0) na textovém bloku věnování — tažení pohybuje textem po
+               kartičce (myší i prstem) a pozice se ukládá do objednávky;
            (1) uvnitř okna fotky (ED_WIN) — tažení jedním prstem posouvá
                fotku, sevření/rozevření dvou prstů (pinch) ji přibližuje
                a oddaluje; stránka se při takovém gestu neposouvá;
-           (2) kdekoli jinde na kartičce (plocha motivu mimo okno fotky) —
-               tažení posouvá stránku nahoru/dolů jako obvykle.
+           (2) kdekoli jinde na kartičce (plocha motivu mimo okno fotky
+               a mimo text) — tažení posouvá stránku nahoru/dolů jako obvykle.
            Plátno má touch-action: none, takže gesta prohlížeč sám
            nezpracuje; posun stránky pro dotyky mimo okno fotky proto
            obstarává ručně window.scrollBy podle pohybu prstu. */
         var edPtrs = new Map();
         var edGesture = null;
         var edScrollDrag = null;
+        var edTextDrag = null;
         function edPoint(ev) {
           var rect = edCanvas.getBoundingClientRect();
           return { x: (ev.clientX - rect.left) * (ED_W / rect.width), y: (ev.clientY - rect.top) * (ED_H / rect.height) };
         }
         function edInPhotoWin(p) {
           return p.x >= ED_WIN.x && p.x <= ED_WIN.x + ED_WIN.w && p.y >= ED_WIN.y && p.y <= ED_WIN.y + ED_WIN.h;
+        }
+        /* textový blok věnování (obdélník z posledního kreslení) — tažení
+           začíná přímo na textu a má přednost před fotkou i posunem stránky */
+        function edInTextRect(p) {
+          var r = ed.textRect;
+          return !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
         }
         function edCanGesture() { return !!ed.photo && !isQrOnly(); }
         function edPtrList() { var a = []; edPtrs.forEach(function (v) { a.push(v); }); return a; }
@@ -3173,6 +3264,21 @@ var TPL_GEO = {
           edDraw();
         }
         edCanvas.addEventListener("pointerdown", function (ev) {
+          /* text věnování se táhne přímo za text: dotyk/myš na textovém
+             bloku pohybuje blokem, ne fotkou ani stránkou. Funguje i bez
+             fotky a u varianty jen s QR kódem. */
+          if (edTextDrag) return;
+          if (edPtrs.size === 0 && !edScrollDrag) {
+            var pt = edPoint(ev);
+            if (edInTextRect(pt)) {
+              ev.preventDefault();
+              if (edCanvas.setPointerCapture) { try { edCanvas.setPointerCapture(ev.pointerId); } catch (e) {} }
+              var tr = ed.textRect;
+              edTextDrag = { id: ev.pointerId, dx: pt.x - (tr.x + tr.w / 2), dy: pt.y - (tr.y + tr.h / 2) };
+              edCanvas.classList.add("dragging");
+              return;
+            }
+          }
           /* druhý prst se přidává k už běžícímu gestu na fotce, ať začal kdekoli */
           if (edPtrs.size > 0 && edCanGesture()) {
             ev.preventDefault();
@@ -3195,6 +3301,19 @@ var TPL_GEO = {
           }
         });
         edCanvas.addEventListener("pointermove", function (ev) {
+          if (edTextDrag && ev.pointerId === edTextDrag.id) {
+            ev.preventDefault();
+            var pm = edPoint(ev);
+            var trm = ed.textRect;
+            if (trm) {
+              var ncx = pm.x - edTextDrag.dx, ncy = pm.y - edTextDrag.dy;
+              ncx = Math.min(Math.max(ncx, trm.w / 2 + 4), ED_W - trm.w / 2 - 4);
+              ncy = Math.min(Math.max(ncy, trm.h / 2 + 4), ED_H - trm.h / 2 - 4);
+              ed.textPos = { x: ncx / ED_W * 100, y: ncy / ED_H * 100 };
+              edDraw();
+            }
+            return;
+          }
           if (edScrollDrag && ev.pointerId === edScrollDrag.id) {
             var dy = ev.clientY - edScrollDrag.y;
             edScrollDrag.y = ev.clientY;
@@ -3207,6 +3326,7 @@ var TPL_GEO = {
           edApplyGesture();
         });
         function edPtrEnd(ev) {
+          if (edTextDrag && ev.pointerId === edTextDrag.id) { edTextDrag = null; edCanvas.classList.remove("dragging"); return; }
           if (edScrollDrag && ev.pointerId === edScrollDrag.id) { edScrollDrag = null; return; }
           if (edPtrs.delete(ev.pointerId)) {
             if (edPtrs.size === 0) { edGesture = null; edCanvas.classList.remove("dragging"); }
@@ -3278,6 +3398,7 @@ var TPL_GEO = {
           cardSel.value = tplLabel(ed.idx);
           document.getElementById("f-card-title").value = edTitle.value.trim() || "Písnička jen pro tebe";
           document.getElementById("f-card-text").value = edDed.value.trim();
+          document.getElementById("f-card-text2").value = edDed2.value.trim();
           document.getElementById("f-card-color").value = edColor.value;
           document.getElementById("f-card-font").value = edFontSel.value;
           syncGallery();
@@ -3287,6 +3408,10 @@ var TPL_GEO = {
 
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { edDraw(); });
         edLoadTemplate(0);
+        /* změna velikosti kartičky ve formuláři překreslí náhled — velikost
+           písma věnování se od zvoleného formátu odvozuje poměrově */
+        var edSizeSel = document.getElementById("f-card-size");
+        if (edSizeSel) edSizeSel.addEventListener("change", function () { edDraw(); });
 
         /* mobil: sticky náhled se lepí těsně pod hlavičku — její skutečná
            výška se změří (na mobilu se hlavička zalomí a je vyšší), aby
@@ -3299,7 +3424,7 @@ var TPL_GEO = {
         window.addEventListener("resize", edStickyTop);
         /* při psaní nadpisu/věnování na mobilu se náhled zmenší (třída
            ed-typing), aby zůstal vidět zároveň s polem a klávesnicí */
-        [edTitle, edDed].forEach(function (inp) {
+        [edTitle, edDed, edDed2].forEach(function (inp) {
           inp.addEventListener("focus", function () {
             if (window.innerWidth <= 900) document.body.classList.add("ed-typing");
           });
@@ -3469,13 +3594,15 @@ var TPL_GEO = {
           setLabel("f-card", "Dárková kartička s QR kódem — motiv", "Gift card with QR code — design");
           setLabel("f-card-size", "Velikost kartičky", "Card size");
           setLabel("f-card-title", "Nadpis na kartičce", "Headline on the card");
-          setLabel("f-card-text", "Vlastní přání / věnování na kartičku", "Your greeting / dedication on the card");
+          setLabel("f-card-text", "Vlastní přání / věnování na kartičku — 1. řádek", "Your greeting / dedication on the card — line 1");
+          setLabel("f-card-text2", "Vlastní přání / věnování na kartičku — 2. řádek", "Your greeting / dedication on the card — line 2");
           setLabel("f-card-color", "Barva písma přání", "Greeting text colour");
           setLabel("f-card-font", "Styl písma přání", "Greeting font style");
           document.getElementById("f-name").placeholder = en ? "e.g. Jane Smith" : "Např. Jana Nováková";
           document.getElementById("f-for").placeholder = en ? "e.g. for my husband Peter" : "Např. pro manžela Petra";
           document.getElementById("f-story").placeholder = en ? "How you met, shared memories, inside jokes only you two understand, nicknames, favourite places… The more specific, the better the song." : "Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička.";
           document.getElementById("f-card-text").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
+          document.getElementById("f-card-text2").placeholder = en ? "e.g. the song title — or anything you like" : "Třeba název písničky — nebo cokoliv chcete";
           var hintCard = document.querySelector("#f-card") ? document.getElementById("f-card").parentElement.querySelector(".hint") : null;
           if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery above. You upload the photo for the card yourself in the card editor above — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam, hned ji uvidíte v náhledu a odešle se spolu s objednávkou.";
           var hintSize = document.getElementById("f-card-size").parentElement.querySelector(".hint");
@@ -3484,6 +3611,8 @@ var TPL_GEO = {
           if (hintTitle) hintTitle.textContent = en ? "The headline at the top of the card — the templates have an empty space at the top where we add your text. Feel free to change it, e.g. to the birthday person's name. You can also try it in the card editor above." : "Nadpis nahoře na kartičce — šablony mají nahoře prázdné místo, kam váš text dokreslíme. Klidně si ho změňte, třeba na jméno oslavence. Můžete si ho i vyzkoušet v editoru kartičky výše.";
           var hintText = document.getElementById("f-card-text").parentElement.querySelector(".hint");
           if (hintText) hintText.textContent = en ? "A short text we print on the card in the free space by the photo — above it or below it, depending on the design, so it never covers anything. Leave empty if you don't want a dedication." : "Krátký text, který vytiskneme na kartičku do volného místa u fotky — podle motivu nad ni, nebo pod ni, vždy tak, aby nic nepřekrýval. Nechte prázdné, pokud věnování nechcete.";
+          var hintText2 = document.getElementById("f-card-text2").parentElement.querySelector(".hint");
+          if (hintText2) hintText2.textContent = en ? "The second line prints right below the first. In the card editor above you can grab the whole text right on it and drag it with your finger to a place you choose yourself — the position is sent with your order." : "Druhý řádek se vytiskne hned pod první. Celý text si v editoru kartičky výše můžete chytit přímo za něj a přetáhnout prstem na místo, které si sami vyberete — pozice se odešle spolu s objednávkou.";
           var consentSpan = document.getElementById("consent-data-text");
           if (consentSpan) consentSpan.innerHTML = (en ? "I agree to the processing of the details in this form to handle my order — including the photo I upload for the card: the photo is sent with my order so that you can make my card from it." : "Souhlasím se zpracováním údajů z tohoto formuláře pro vyřízení objednávky — včetně fotky, kterou nahraju do kartičky: fotka se odešle spolu s objednávkou, abychom z ní mohli vyrobit vaši kartičku.") + ' <span class="req" style="color:var(--coral)">*</span>';
           document.querySelector("#order-form .submit-row .btn").textContent = en ? "Submit order and go to payment" : "Odeslat objednávku a přejít k platbě";
@@ -3555,7 +3684,8 @@ var TPL_GEO = {
           setLabel("ed-bright", "Jas fotky", "Photo brightness");
           setLabel("ed-contrast", "Kontrast fotky", "Photo contrast");
           setLabel("ed-title", "Nadpis kartičky", "Card headline");
-          setLabel("ed-ded", "Věnování na kartičku", "Dedication on the card");
+          setLabel("ed-ded", "Věnování na kartičku — 1. řádek", "Dedication on the card — line 1");
+          setLabel("ed-ded2", "Věnování na kartičku — 2. řádek", "Dedication on the card — line 2");
           setLabel("ed-color", "Barva písma věnování", "Dedication text colour");
           setLabel("ed-font", "Styl písma věnování", "Dedication font style");
           var edMotifHint = document.getElementById("ed-motif").parentElement.querySelector(".hint");
@@ -3572,7 +3702,7 @@ var TPL_GEO = {
           else if (ed.isSample) { edPhotoName.classList.remove("is-ok", "is-err", "is-info"); edPhotoName.textContent = en ? "The preview shows a sample photo matched to the chosen design — add your own photo with the big button by the preview and it will replace it." : "V náhledu je ukázková fotka podle zvoleného motivu — velkým tlačítkem u náhledu si přidáte vlastní fotku a ta ji nahradí."; }
           var apl = document.getElementById("ed-add-photo-label");
           if (apl) apl.textContent = (ed.photo && !ed.isSample) ? (en ? "Change photo" : "Změnit fotku") : (en ? "Add your own photo" : "Přidat vlastní fotku");
-          document.querySelector(".editor-hint").textContent = en ? "Move the photo with your fingers right on it: one finger drags it, two fingers zoom in or out. Anywhere else on the card, the page scrolls as usual." : "Fotku posunete prstem přímo po ní: jedním prstem ji posouváte, dvěma přiblížíte nebo oddálíte. Mimo fotku — na ostatní ploše kartičky — jde stránka posouvat normálně.";
+          document.querySelector(".editor-hint").textContent = en ? "Move the photo with your fingers right on it: one finger drags it, two fingers zoom in or out. Grab the dedication text right on it and drag it wherever you need it on the card. Anywhere else on the card, the page scrolls as usual." : "Fotku posunete prstem přímo po ní: jedním prstem ji posouváte, dvěma přiblížíte nebo oddálíte. Text věnování chytíte přímo za něj a přetáhnete, kam na kartičce potřebujete. Mimo fotku a text — na ostatní ploše kartičky — jde stránka posouvat normálně.";
           var toolsLabel = document.getElementById("ed-rot-l").closest(".field").querySelector("label");
           if (toolsLabel) toolsLabel.textContent = en ? "Photo adjustments" : "Úpravy fotky";
           document.getElementById("ed-fit").textContent = en ? "Whole photo" : "Celá fotka";
@@ -3587,6 +3717,9 @@ var TPL_GEO = {
           var titleHint = document.getElementById("ed-title").parentElement.querySelector(".hint");
           if (titleHint) titleHint.textContent = en ? "The templates have an empty space at the top — your headline is drawn right into it, so write it your way, e.g. the birthday person's name." : "Šablony mají nahoře prázdné místo — nadpis se do něj kreslí přímo, takže si ho napište podle sebe, třeba jméno oslavence.";
           document.getElementById("ed-ded").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
+          document.getElementById("ed-ded2").placeholder = en ? "e.g. the song title — or anything you like" : "Třeba název písničky — nebo cokoliv chcete";
+          var edDed2Hint = document.getElementById("ed-ded2-hint");
+          if (edDed2Hint) edDed2Hint.textContent = en ? "Both lines appear on the card one under the other as a single text. You can grab the whole text right on the preview with your finger or mouse and drag it to another place on the card — for example if it would cover something important, or simply where you want it." : "Oba řádky se na kartičce ukážou pod sebou jako jeden text. Celý text můžete na náhledu chytit přímo za něj prstem nebo myší a přetáhnout na jiné místo kartičky — třeba když by překrýval něco důležitého, nebo si prostě chcete sami určit, kde má být.";
           document.querySelector(".editor-note").innerHTML = en ? "<strong>This is what your card will look like.</strong> The preview is just a sample with a watermark — we will send the finished card in full quality and without a watermark after your order is paid. You upload the photo yourself right here in the editor — just tap \u201cAdd your own photo\u201d. The photo you add is sent with your order, so the finished card will carry exactly your photo." : "<strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku si do ní nahrajete sami tady v editoru — stačí kliknout na \u201ePřidat vlastní fotku\u201c. Nahraná fotka se odešle spolu s objednávkou, takže na hotové kartičce bude přesně ta vaše.";
           document.getElementById("ed-view").textContent = en ? "View preview" : "Zobrazit náhled";
           document.getElementById("ed-download").textContent = en ? "Download preview" : "Stáhnout náhled";
