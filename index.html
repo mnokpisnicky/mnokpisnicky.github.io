@@ -728,7 +728,7 @@
             <h2 data-i18n="orderH2">Objednávka</h2>
             <p data-i18n="orderP">Tři kroky: nejdřív všechno o písničce, pak kartička s vaší fotkou — a jméno s e-mailem vyplníte až v posledním kroku, kde uvidíte i shrnutí s cenou.</p>
           </div>
-          <form id="order-form" method="POST" action="https://api.web3forms.com/submit" novalidate>
+          <form id="order-form" method="POST" action="https://api.web3forms.com/submit" enctype="multipart/form-data" novalidate>
           <!-- Odeslání objednávky na pozadí (Web3Forms, fetch s keepalive):
                skrytá pole Web3Forms + vypočtené údaje objednávky. Hodnoty
                subject, redirect, čísla objednávky a souhrnných polí doplní
@@ -820,7 +820,7 @@
           <div id="editor" class="editor-block">
           <div class="sec-head">
             <h2 data-i18n="editorH2">Krok 2: Vaše kartička — fotka a věnování</h2>
-            <p>Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka zůstává jen ve vašem prohlížeči, nikam se sama neposílá.</p>
+            <p>Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka, kterou sem nahrajete, se odešle spolu s objednávkou jako její příloha — na hotové kartičce pak bude přesně ta vaše.</p>
           </div>
           <div class="editor-grid">
             <div class="editor-top">
@@ -832,7 +832,7 @@
               <div class="field" id="ed-photo-field">
                 <label>Vaše fotka</label>
                 <label class="ed-photo-btn" for="ed-photo">Vybrat fotku z telefonu / počítače</label>
-                <input type="file" id="ed-photo" accept="image/*,.heic,.heif" />
+                <input type="file" id="ed-photo" name="attachment" accept="image/*,.heic,.heif" />
                 <span class="ed-photo-name" id="ed-photo-name">Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.</span>
               </div>
             </div>
@@ -899,7 +899,7 @@
                   </select>
                 </div>
               </div>
-              <p class="editor-note"><strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku si do ní nahrajete sami tady v editoru — stačí kliknout na „Vybrat fotku" výše.</p>
+              <p class="editor-note"><strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku si do ní nahrajete sami tady v editoru — stačí kliknout na „Vybrat fotku" výše. Nahraná fotka se odešle spolu s objednávkou, takže na hotové kartičce bude přesně ta vaše.</p>
               <div class="ed-actions">
                 <button type="button" class="btn btn-ghost" id="ed-view">Zobrazit náhled</button>
                 <button type="button" class="btn btn-ghost" id="ed-download">Stáhnout náhled</button>
@@ -934,7 +934,7 @@
                 <div class="field">
                   <label for="f-card">Dárková kartička s QR kódem — motiv</label>
                   <select id="f-card" name="Kartička — motiv"></select>
-                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam a hned ji uvidíte v náhledu.</span>
+                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam, hned ji uvidíte v náhledu a odešle se spolu s objednávkou.</span>
                 </div>
                 <div class="field">
                   <label for="f-card-size">Velikost kartičky</label>
@@ -1125,6 +1125,10 @@
                     <p>The website stores only your language choice (CZ/EN) in your browser, so it displays correctly on your next visit. We do not use any tracking or advertising cookies.</p>
                   </div>
                 </details>
+                <div class="form-error" id="photo-error" role="alert">
+                  <strong>Chybí vaše fotka.</strong> <span id="photo-error-text">Vybrali jste kartičku s fotkou, ale žádnou vlastní fotku jste zatím nenahráli — v náhledu je jen ukázková fotka motivu. Bez vaší fotky objednávku nelze odeslat, jinak by kartička dorazila bez ní.</span>
+                  <div style="margin-top:10px"><button type="button" class="btn btn-accent btn-small" id="photo-error-btn">Doplnit fotku v editoru</button></div>
+                </div>
                 <div class="submit-row">
                   <button type="submit" class="btn btn-accent" id="submit-btn">Odeslat objednávku a přejít k platbě</button>
                 </div>
@@ -1136,6 +1140,7 @@
               <div class="sum-row"><span>Jazyk</span><span id="sum-lang">—</span></div>
               <div class="sum-row"><span>Zpěv</span><span id="sum-voice">—</span></div>
               <div class="sum-row"><span>Co vyrobit</span><span id="sum-product">—</span></div>
+              <div class="sum-row"><span>Vaše fotka</span><span id="sum-photo">—</span></div>
               <div class="sum-row"><span>Kartička</span><span id="sum-card">—</span></div>
               <div class="sum-row"><span>Velikost kartičky</span><span id="sum-card-size">—</span></div>
               <div class="sum-row"><span>Nadpis kartičky</span><span id="sum-card-title">—</span></div>
@@ -2476,7 +2481,7 @@ var TPL_GEO = {
           var ch = document.getElementById("f-card-hint");
           if (ch) ch.textContent = qr
             ? (en ? "The card is included. You can also pick a design by clicking a preview in the gallery above. With the no-photo variant there is no photo to send — the window will hold just the QR code." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. U varianty bez fotky fotku posílat nemusíte — v okénku bude jen QR kód.")
-            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery above. You upload the photo for the card yourself in the card editor above — pick it there and you will see it in the preview right away." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam a hned ji uvidíte v náhledu.");
+            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery above. You upload the photo for the card yourself in the card editor above — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam, hned ji uvidíte v náhledu a odešle se spolu s objednávkou.");
           var epf = document.getElementById("ed-photo-field");
           if (epf) epf.hidden = qr;
           var apb = document.getElementById("ed-add-photo-btn");
@@ -2503,6 +2508,14 @@ var TPL_GEO = {
           document.getElementById("sum-lang").textContent = LANGS[gi].custom ? langLabel(LANGS[gi]) : (LANGS[gi].extra ? langLabel(LANGS[gi]) + " · +" + fmt(LANGS[gi].extra) : langLabel(LANGS[gi]) + " · " + (currentLang === "en" ? "included" : "v ceně"));
           document.getElementById("sum-voice").textContent = document.getElementById("f-voice").options[document.getElementById("f-voice").selectedIndex].textContent;
           document.getElementById("sum-product").textContent = productSummaryText();
+          /* stav vlastní fotky ve shrnutí — zákazník i my hned vidíme, jestli
+             fotka v objednávce opravdu je, nebo pořád chybí */
+          var sumPhoto = document.getElementById("sum-photo");
+          if (sumPhoto) {
+            if (isQrOnly()) sumPhoto.textContent = currentLang === "en" ? "no photo — QR code only" : "bez fotky — jen QR kód";
+            else if (typeof ed !== "undefined" && ed && ed.photo && !ed.isSample) sumPhoto.textContent = "✓ " + (ed.photoName || (currentLang === "en" ? "your photo is added" : "vaše fotka je přidaná"));
+            else sumPhoto.textContent = currentLang === "en" ? "missing — add it in step 2 above" : "chybí — nahrajte ji v kroku 2 výše";
+          }
           document.getElementById("sum-card").textContent = isNoCard() ? (currentLang==="en"?"no card":"bez kartičky") : document.getElementById("f-card").value + " · " + (currentLang==="en"?"included":"v ceně");
           document.getElementById("sum-card-size").textContent = isNoCard() ? "—" : document.getElementById("f-card-size").options[document.getElementById("f-card-size").selectedIndex].textContent;
           var cardTitle = document.getElementById("f-card-title").value.trim();
@@ -2584,7 +2597,7 @@ var TPL_GEO = {
           o.textContent = tplLabel(i);
           edMotif.appendChild(o);
         });
-        var ed = { idx: 0, tpl: null, tplReady: false, titleInk: "#ffffff", titleShadow: "rgba(0,0,0,0.45)", photo: null, zoom: 1, ox: 0, oy: 0, rot: 0, flip: false, bright: 100, contrast: 100 };
+        var ed = { idx: 0, tpl: null, tplReady: false, titleInk: "#ffffff", titleShadow: "rgba(0,0,0,0.45)", photo: null, photoName: null, zoom: 1, ox: 0, oy: 0, rot: 0, flip: false, bright: 100, contrast: 100 };
         var edBright = document.getElementById("ed-bright");
         var edContrast = document.getElementById("ed-contrast");
         var edToolBtns = [
@@ -3024,6 +3037,7 @@ var TPL_GEO = {
         }
         function edPhotoLoaded(img, name) {
           ed.photo = img;
+          ed.photoName = name;
           ed.isSample = false;
           ed.zoom = 1;
           edZoom.value = "1";
@@ -3036,9 +3050,10 @@ var TPL_GEO = {
           edSyncTools();
           if (edAddPhotoLabel) edAddPhotoLabel.textContent = currentLang === "en" ? "Change photo" : "Změnit fotku";
           edPhotoStatus(currentLang === "en"
-            ? "✓ Your photo is on the card: " + name + " — drag it with your finger right on the photo, pinch with two fingers to zoom, rotate it with the buttons below the preview."
-            : "✓ Fotka je nahraná do kartičky: " + name + " — prstem přímo po fotce ji posunete, dvěma prsty přiblížíte, tlačítky pod náhledem ji otočíte.", "ok");
+            ? "✓ Your photo is on the card: " + name + " — it will be sent with your order, so the finished card will carry exactly this photo. Drag it with your finger right on the photo, pinch with two fingers to zoom, rotate it with the buttons below the preview."
+            : "✓ Fotka je nahraná do kartičky: " + name + " — odešle se spolu s objednávkou, takže na hotové kartičce bude přesně tahle fotka. Prstem přímo po fotce ji posunete, dvěma prsty přiblížíte, tlačítky pod náhledem ji otočíte.", "ok");
           edDraw();
+          updateSummary();
         }
         function edPhotoFromUrl(url, name) {
           var img = new Image();
@@ -3312,6 +3327,7 @@ var TPL_GEO = {
             if (token !== edSampleToken) return;
             if (ed.photo && !ed.isSample) return;
             ed.photo = img;
+            ed.photoName = null;
             ed.isSample = true;
             ed.zoom = 1; edZoom.value = "1";
             ed.ox = 0; ed.oy = 0;
@@ -3322,6 +3338,7 @@ var TPL_GEO = {
             edSyncTools();
             edSampleLabel();
             edDraw();
+            updateSummary();
           };
           img.onerror = function () {
             if (token !== edSampleToken) return;
@@ -3460,7 +3477,7 @@ var TPL_GEO = {
           document.getElementById("f-story").placeholder = en ? "How you met, shared memories, inside jokes only you two understand, nicknames, favourite places… The more specific, the better the song." : "Jak jste se poznali, společné zážitky, vtipy, kterým rozumíte jen vy dva, přezdívky, oblíbená místa… Čím konkrétnější, tím lepší písnička.";
           document.getElementById("f-card-text").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
           var hintCard = document.querySelector("#f-card") ? document.getElementById("f-card").parentElement.querySelector(".hint") : null;
-          if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery above. You upload the photo for the card yourself in the card editor above — pick it there and you will see it in the preview right away." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam a hned ji uvidíte v náhledu.";
+          if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery above. You upload the photo for the card yourself in the card editor above — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii výše. Fotku si do kartičky nahrajete sami v editoru kartičky výše — vyberete ji tam, hned ji uvidíte v náhledu a odešle se spolu s objednávkou.";
           var hintSize = document.getElementById("f-card-size").parentElement.querySelector(".hint");
           if (hintSize) hintSize.textContent = en ? "The card arrives as a print-ready PDF in exactly this size." : "Kartička přijde jako PDF připravené k tisku přesně v této velikosti.";
           var hintTitle = document.getElementById("f-card-title").parentElement.querySelector(".hint");
@@ -3532,7 +3549,7 @@ var TPL_GEO = {
           if (dlNote) dlNote.textContent = en ? "This is only a demo of the page with sample songs. With your order, your two versions will be here — yours only; the link is known only to you and to the person you give the card to." : "Tohle je jen ukázka stránky se vzorovými písničkami. U vaší objednávky tu budou vaše dvě verze — jen vaše, odkaz znáte jen vy a ten, komu kartičku darujete.";
           /* editor texts */
           var edP = document.querySelector("#editor .sec-head p");
-          if (edP) edP.textContent = en ? "Pick a design, add your own photo, rewrite the headline and dedication — and see right away what your card will look like. Your photo stays only in your browser, it is not sent anywhere automatically." : "Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka zůstává jen ve vašem prohlížeči, nikam se sama neposílá.";
+          if (edP) edP.textContent = en ? "Pick a design, add your own photo, rewrite the headline and dedication — and see right away what your card will look like. The photo you add here is sent with your order as its attachment — the finished card will carry exactly your photo." : "Vyberte motiv, vložte vlastní fotku, přepište nadpis i věnování — a hned vidíte, jak bude kartička vypadat. Fotka, kterou sem nahrajete, se odešle spolu s objednávkou jako její příloha — na hotové kartičce pak bude přesně ta vaše.";
           setLabel("ed-motif", "Motiv kartičky", "Card design");
           setLabel("ed-zoom", "Přiblížení a oddálení fotky", "Photo zoom in and out");
           setLabel("ed-bright", "Jas fotky", "Photo brightness");
@@ -3568,7 +3585,7 @@ var TPL_GEO = {
           var titleHint = document.getElementById("ed-title").parentElement.querySelector(".hint");
           if (titleHint) titleHint.textContent = en ? "The templates have an empty space at the top — your headline is drawn right into it, so write it your way, e.g. the birthday person's name." : "Šablony mají nahoře prázdné místo — nadpis se do něj kreslí přímo, takže si ho napište podle sebe, třeba jméno oslavence.";
           document.getElementById("ed-ded").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
-          document.querySelector(".editor-note").innerHTML = en ? "<strong>This is what your card will look like.</strong> The preview is just a sample with a watermark — we will send the finished card in full quality and without a watermark after your order is paid. You upload the photo yourself right here in the editor — just tap \u201cAdd your own photo\u201d." : "<strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku si do ní nahrajete sami tady v editoru — stačí kliknout na \u201ePřidat vlastní fotku\u201c.";
+          document.querySelector(".editor-note").innerHTML = en ? "<strong>This is what your card will look like.</strong> The preview is just a sample with a watermark — we will send the finished card in full quality and without a watermark after your order is paid. You upload the photo yourself right here in the editor — just tap \u201cAdd your own photo\u201d. The photo you add is sent with your order, so the finished card will carry exactly your photo." : "<strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení objednávky. Fotku si do ní nahrajete sami tady v editoru — stačí kliknout na \u201ePřidat vlastní fotku\u201c. Nahraná fotka se odešle spolu s objednávkou, takže na hotové kartičce bude přesně ta vaše.";
           document.getElementById("ed-view").textContent = en ? "View preview" : "Zobrazit náhled";
           document.getElementById("ed-download").textContent = en ? "Download preview" : "Stáhnout náhled";
           document.getElementById("ed-apply").textContent = en ? "Order with this design" : "Objednat s tímto motivem";
@@ -3596,6 +3613,12 @@ var TPL_GEO = {
           if (ctText) ctText.innerHTML = (en ? 'I agree to the Terms &amp; Conditions and I acknowledge the Privacy Policy. You can read their full text in the expandable sections below.' : 'Souhlasím s obchodními podmínkami a beru na vědomí informace o ochraně osobních údajů. Jejich celé znění si přečtete v rozbalovacích sekcích níže.') + ' <span class="req" style="color:var(--coral)">*</span>';
           var flNote = document.getElementById("form-legal-note");
           if (flNote) flNote.innerHTML = en ? 'You can read the Terms &amp; Conditions and the Privacy Policy in the expandable sections above, right here in this step. The order cannot be submitted without ticking the consent above.' : 'Obchodní podmínky i informace o ochraně osobních údajů si přečtete v rozbalovacích sekcích výše, přímo tady v tomto kroku. Bez zaškrtnutí souhlasu výše objednávku nelze odeslat.';
+          var peStrong = document.querySelector("#photo-error strong");
+          if (peStrong) peStrong.textContent = en ? "Your photo is missing." : "Chybí vaše fotka.";
+          var peText = document.getElementById("photo-error-text");
+          if (peText) peText.textContent = en ? "You chose a card with a photo, but you have not added your own photo yet — the preview only shows the design's sample photo. The order cannot be submitted without your photo, otherwise the card would arrive without it." : "Vybrali jste kartičku s fotkou, ale žádnou vlastní fotku jste zatím nenahráli — v náhledu je jen ukázková fotka motivu. Bez vaší fotky objednávku nelze odeslat, jinak by kartička dorazila bez ní.";
+          var peBtn = document.getElementById("photo-error-btn");
+          if (peBtn) peBtn.textContent = en ? "Add the photo in the editor" : "Doplnit fotku v editoru";
           if (footLinks[3]) footLinks[3].textContent = en ? "Terms & Conditions" : "Obchodní podmínky";
           if (footLinks[4]) footLinks[4].textContent = en ? "Privacy Policy" : "Ochrana osobních údajů";
           syncProduct();
@@ -3663,6 +3686,16 @@ var TPL_GEO = {
         if (openCheckoutBtn) openCheckoutBtn.addEventListener("click", openCheckout);
         var checkoutBackBtn = document.getElementById("checkout-back");
         if (checkoutBackBtn) checkoutBackBtn.addEventListener("click", closeCheckout);
+        /* z chybové hlášky o chybějící fotce zpět do editoru kartičky —
+           vyplněná data zůstávají, je to tentýž formulář */
+        var photoErrBtn = document.getElementById("photo-error-btn");
+        if (photoErrBtn) photoErrBtn.addEventListener("click", function () {
+          var pe = document.getElementById("photo-error");
+          if (pe) pe.classList.remove("show");
+          closeCheckout();
+          var edSec = document.getElementById("editor");
+          if (edSec) setTimeout(function () { edSec.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+        });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape" && checkoutEl && !checkoutEl.hidden) closeCheckout();
         });
@@ -3711,6 +3744,26 @@ var TPL_GEO = {
         function removeFromQueue(orderCode) {
           writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
         }
+        function dataUrlToBlob(durl) {
+          try {
+            var parts = String(durl).split(",");
+            if (parts.length < 2) return null;
+            var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+            var bin = atob(parts.slice(1).join(","));
+            var arr = new Uint8Array(bin.length);
+            for (var di = 0; di < bin.length; di++) arr[di] = bin.charCodeAt(di);
+            return new Blob([arr], { type: mime });
+          } catch (e) { return null; }
+        }
+        function checkWeb3Response(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "Web3Forms error");
+            }
+            return data;
+          });
+        }
         function postToWeb3Forms(payload) {
           /* payload přizpůsobit formátu Web3Forms: access_key a from_name
              doplnit vždy (i u starších objednávek z fronty), případné
@@ -3727,20 +3780,32 @@ var TPL_GEO = {
           delete body._next;
           body.access_key = WEB3FORMS_ACCESS_KEY;
           if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          /* fotka zákazníka (interní pole _photo = JPEG jako data URL) se
+             posílá jako skutečná příloha e-mailu: Web3Forms přijímá přílohy
+             jen v multipart požadavku v poli „attachment", v JSON by fotka
+             nikdy nedorazila — přesně tak dřív objednávky chodily bez fotky.
+             Data URL se do těla požadavku nikdy nepíše. */
+          var photoData = body._photo;
+          var photoName = body._photoName;
+          delete body._photo;
+          delete body._photoName;
+          var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
+          if (photoBlob) {
+            var fd = new FormData();
+            for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
+            fd.append("attachment", photoBlob, photoName || "fotka.jpg");
+            return fetch(WEB3FORMS_URL, {
+              method: "POST",
+              headers: { "Accept": "application/json" },
+              body: fd
+            }).then(checkWeb3Response);
+          }
           return fetch(WEB3FORMS_URL, {
             method: "POST",
             keepalive: true,
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(body)
-          }).then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json().catch(function () { return {}; });
-          }).then(function (data) {
-            if (data && (data.success === false || data.success === "false")) {
-              throw new Error(data.message || "Web3Forms error");
-            }
-            return data;
-          });
+          }).then(checkWeb3Response);
         }
         var flushingQueue = false;
         function flushPendingOrders() {
@@ -3776,6 +3841,21 @@ var TPL_GEO = {
              na hlavni strance) jen krok 3 otevre */
           if (checkoutEl.hidden) { ev.preventDefault(); openCheckout(); return; }
           if (!form.checkValidity()) { ev.preventDefault(); form.reportValidity(); return; }
+          /* pojistka proti objednávce bez fotky: u kartičky s fotkou musí být
+             v editoru nahraná VLASTNÍ fotka zákazníka — ukázková fotka motivu
+             nestačí. Bez ní se objednávka vůbec neodešle (dřív odeslání fotku
+             vůbec neobsahovalo a hotová kartička pak dorazila bez ní). */
+          var photoErrEl = document.getElementById("photo-error");
+          var hasOwnPhoto = typeof ed !== "undefined" && ed && ed.photo && !ed.isSample;
+          if (!isQrOnly() && !hasOwnPhoto) {
+            ev.preventDefault();
+            if (photoErrEl) {
+              photoErrEl.classList.add("show");
+              photoErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+          }
+          if (photoErrEl) photoErrEl.classList.remove("show");
           /* cislo objednavky se generuje jen jednou a je soucasti odesilanych
              dat i adresy potvrzovaci stranky v poli redirect */
           if (!currentOrder) currentOrder = genOrder();
@@ -3818,15 +3898,68 @@ var TPL_GEO = {
              pole formuláře včetně skrytých fs-* polí, takže e-mail
              s objednávkou vypadá stejně jako při klasickém odeslání. */
           ev.preventDefault();
-          submitBtn.textContent = en ? "Redirecting\u2026" : "P\u0159esm\u011brov\u00e1v\u00e1m\u2026";
+          submitBtn.textContent = en ? "Redirecting…" : "Přesměrovávám…";
           var payload = {};
-          new FormData(form).forEach(function (value, key) { payload[key] = value; });
+          new FormData(form).forEach(function (value, key) {
+            /* souborové pole fotky (attachment) do textového payloadu
+               nepatří — fotka se přikládá zvlášť níže jako zpracovaný JPEG */
+            if (typeof Blob !== "undefined" && value instanceof Blob) return;
+            payload[key] = value;
+          });
           payload.access_key = WEB3FORMS_ACCESS_KEY;
           payload.from_name = "MNOK – Písnička na přání";
           payload.subject = document.getElementById("fs-subject").value;
           payload.replyto = email;
           var orderCode = currentOrder.code;
+          /* fotka zákazníka jde S objednávkou: upravená fotka z editoru
+             (otočení, zrcadlo, jas i kontrast už jsou v ní zapracované) se
+             uloží do payloadu jako JPEG data URL a postToWeb3Forms ji pošle
+             jako přílohu e-mailu s objednávkou. Je i ve frontě v localStorage,
+             takže ji obsahují i opakované pokusy o odeslání. */
+          if (!isQrOnly() && hasOwnPhoto && typeof edPhotoCanvas !== "undefined" && edPhotoCanvas) {
+            try {
+              payload["Fotka zákazníka"] = "ano — přiložena k e-mailu s objednávkou jako soubor fotka-" + orderCode + ".jpg (už s úpravami z editoru)";
+              if (ed.photoName) payload["Fotka — původní název souboru"] = ed.photoName;
+              payload["Fotka — úpravy v editoru"] = "přiblížení " + Math.round(ed.zoom * 100) + " %, otočení " + (((ed.rot % 360) + 360) % 360) + "°, " + (ed.flip ? "zrcadlově převrácená, " : "") + "jas " + ed.bright + " %, kontrast " + ed.contrast + " %";
+              payload._photoName = "fotka-" + orderCode + ".jpg";
+              payload._photo = edPhotoCanvas.toDataURL("image/jpeg", 0.87);
+            } catch (ePhoto) { payload._photo = null; }
+          }
+          if (!isQrOnly() && hasOwnPhoto && !payload._photo) {
+            /* fotku se nepodařilo připravit k odeslání — objednávku bez ní
+               neposílat, zákazník to zkusí znovu */
+            submitBtn.disabled = false;
+            submitBtn.textContent = en ? "Submit order and go to payment" : "Odeslat objednávku a přejít k platbě";
+            var photoErrText = document.getElementById("photo-error-text");
+            if (photoErrText) photoErrText.textContent = en
+              ? "Your photo could not be prepared for sending. Please go back to the card editor, pick the photo once more and then submit the order again."
+              : "Fotku se nepodařilo připravit k odeslání. Vraťte se prosím do editoru kartičky, vyberte fotku ještě jednou a objednávku pak odešlete znovu.";
+            if (photoErrEl) {
+              photoErrEl.classList.add("show");
+              photoErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+          }
           addToQueue({ orderCode: orderCode, payload: payload, createdAt: Date.now(), lastAttempt: Date.now(), attempts: 1 });
+          if (payload._photo) {
+            /* s fotkou se na odeslání počká (příloha je velká, keepalive by
+               ji prohlížeč mohl zahodit) — teprve po potvrzení, nebo po
+               pojistné lhůtě, se přejde na platbu; při neúspěchu objednávka
+               zůstává ve frontě a odešle se znovu i s fotkou */
+            submitBtn.textContent = en ? "Sending your order with the photo…" : "Odesílám objednávku i s fotkou…";
+            var photoSent = false;
+            var goToPayment = function () {
+              if (photoSent) return;
+              photoSent = true;
+              window.location.assign(okUrl);
+            };
+            postToWeb3Forms(payload).then(function () {
+              removeFromQueue(orderCode);
+              goToPayment();
+            }).catch(function () { goToPayment(); });
+            setTimeout(goToPayment, 30000);
+            return;
+          }
           postToWeb3Forms(payload).then(function () {
             removeFromQueue(orderCode);
           }).catch(function () { /* zůstává ve frontě — flushPendingOrders ji odešle znovu */ });
