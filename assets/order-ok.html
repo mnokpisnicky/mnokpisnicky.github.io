@@ -117,16 +117,16 @@
     </script>
     <script>
       /* Pojistka doručení objednávky: objednávka se z hlavní stránky odesílá
-         do FormSubmitu na pozadí a před odesláním se zapíše do fronty
-         v localStorage. Kdyby odeslání selhalo (výpadek FormSubmitu, chyba
-         522/525, offline), objednávka ve frontě zůstane a tady se zkusí
+         do Web3Forms na pozadí a před odesláním se zapíše do fronty
+         v localStorage. Kdyby odeslání selhalo (výpadek Web3Forms, chyba
+         sítě, offline), objednávka ve frontě zůstane a tady se zkusí
          odeslat znovu — při načtení stránky, při návratu na záložku
          a při obnovení připojení. Úspěšně odeslaná objednávka se z fronty
          maže. Čerstvě odeslaná objednávka se znovu neposílá — její původní
-         požadavek ještě může dobíhat (FormSubmit umí odpovídat i 2 minuty),
-         opakovaný pokus má smysl až po 120 s. */
+         požadavek ještě může dobíhat, opakovaný pokus má smysl až po 120 s. */
       (function () {
-        var FORMSUBMIT_AJAX_URL = "https://formsubmit.co/ajax/mnokpisnicky@gmail.com";
+        var WEB3FORMS_URL = "https://api.web3forms.com/submit";
+        var WEB3FORMS_ACCESS_KEY = "21b52ffe-4dfe-44a2-af0f-452fead1f60a";
         var QUEUE_KEY = "formsubmit_pending_orders_v1";
         var QUEUE_RETRY_AFTER_MS = 120000;
         function readQueue() {
@@ -138,18 +138,29 @@
         function removeFromQueue(orderCode) {
           writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
         }
-        function postToFormSubmit(payload) {
-          return fetch(FORMSUBMIT_AJAX_URL, {
+        function postToWeb3Forms(payload) {
+          var body = {};
+          for (var bk in payload) { if (Object.prototype.hasOwnProperty.call(payload, bk)) body[bk] = payload[bk]; }
+          if (body._subject && !body.subject) body.subject = body._subject;
+          if (body._replyto && !body.replyto) body.replyto = body._replyto;
+          delete body._subject;
+          delete body._replyto;
+          delete body._template;
+          delete body._captcha;
+          delete body._next;
+          body.access_key = WEB3FORMS_ACCESS_KEY;
+          if (!body.from_name) body.from_name = "MNOK – Písnička na přání";
+          return fetch(WEB3FORMS_URL, {
             method: "POST",
             keepalive: true,
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(body)
           }).then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json().catch(function () { return {}; });
           }).then(function (data) {
             if (data && (data.success === false || data.success === "false")) {
-              throw new Error(data.message || "FormSubmit error");
+              throw new Error(data.message || "Web3Forms error");
             }
             return data;
           });
@@ -172,7 +183,7 @@
                 if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
               }
               writeQueue(q);
-              return postToFormSubmit(item.payload).then(function () {
+              return postToWeb3Forms(item.payload).then(function () {
                 removeFromQueue(item.orderCode);
               }).catch(function () { /* zůstává ve frontě pro další pokus */ });
             });
