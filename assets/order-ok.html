@@ -115,5 +115,74 @@
           : "Jakmile platba projde, pošleme vám do 2 hodin na e-mail odkaz na vaši soukromou stránku, kde si obě verze písničky pustíte i stáhnete jako MP3 — a k tomu kartičku v PDF.";
       })();
     </script>
+    <script>
+      /* Pojistka doručení objednávky: objednávka se z hlavní stránky odesílá
+         do FormSubmitu na pozadí a před odesláním se zapíše do fronty
+         v localStorage. Kdyby odeslání selhalo (výpadek FormSubmitu, chyba
+         522/525, offline), objednávka ve frontě zůstane a tady se zkusí
+         odeslat znovu — při načtení stránky, při návratu na záložku
+         a při obnovení připojení. Úspěšně odeslaná objednávka se z fronty
+         maže. Čerstvě odeslaná objednávka se znovu neposílá — její původní
+         požadavek ještě může dobíhat (FormSubmit umí odpovídat i 2 minuty),
+         opakovaný pokus má smysl až po 120 s. */
+      (function () {
+        var FORMSUBMIT_AJAX_URL = "https://formsubmit.co/ajax/mnokpisnicky@gmail.com";
+        var QUEUE_KEY = "formsubmit_pending_orders_v1";
+        var QUEUE_RETRY_AFTER_MS = 120000;
+        function readQueue() {
+          try { return JSON.parse(window.localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
+        }
+        function writeQueue(items) {
+          try { window.localStorage.setItem(QUEUE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+        function removeFromQueue(orderCode) {
+          writeQueue(readQueue().filter(function (x) { return x.orderCode !== orderCode; }));
+        }
+        function postToFormSubmit(payload) {
+          return fetch(FORMSUBMIT_AJAX_URL, {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json().catch(function () { return {}; });
+          }).then(function (data) {
+            if (data && (data.success === false || data.success === "false")) {
+              throw new Error(data.message || "FormSubmit error");
+            }
+            return data;
+          });
+        }
+        var flushingQueue = false;
+        function flushPendingOrders() {
+          if (flushingQueue || typeof fetch !== "function") return;
+          var queue = readQueue();
+          if (!queue.length) return;
+          flushingQueue = true;
+          var now = Date.now();
+          var chain = Promise.resolve();
+          queue.forEach(function (item) {
+            if (item.lastAttempt && now - item.lastAttempt < QUEUE_RETRY_AFTER_MS) return;
+            chain = chain.then(function () {
+              item.lastAttempt = Date.now();
+              item.attempts = (item.attempts || 0) + 1;
+              var q = readQueue();
+              for (var i = 0; i < q.length; i++) {
+                if (q[i].orderCode === item.orderCode) { q[i].lastAttempt = item.lastAttempt; q[i].attempts = item.attempts; }
+              }
+              writeQueue(q);
+              return postToFormSubmit(item.payload).then(function () {
+                removeFromQueue(item.orderCode);
+              }).catch(function () { /* zůstává ve frontě pro další pokus */ });
+            });
+          });
+          chain.then(function () { flushingQueue = false; }, function () { flushingQueue = false; });
+        }
+        flushPendingOrders();
+        window.addEventListener("online", flushPendingOrders);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) flushPendingOrders(); });
+      })();
+    </script>
   </body>
 </html>
