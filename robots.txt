@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /zakaznik/
+Disallow: /assets/zaplaceno.html
+Disallow: /assets/order-ok.html
+Disallow: /ukazka.html
+
+Sitemap: https://mnokmusic.com/sitemap.xml
