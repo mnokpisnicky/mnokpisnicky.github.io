@@ -40,8 +40,13 @@
         padding: 15px 26px; border-radius: 999px; text-align: center; width: 100%;
       }
       .note { margin-top: 16px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+      .ref-block { margin-top: 22px; border-top: 1px dashed var(--line); padding-top: 18px; }
+      .ref-block h2 { font-family: var(--font-display); font-weight: 800; font-size: 20px; margin: 0; }
+      .ref-block p { margin-top: 8px; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+      .ref-block p strong { color: var(--ink); }
       .plain { max-width: 34em; text-align: center; font-size: 18px; line-height: 1.55; color: var(--muted); }
       .plain strong { color: var(--ink); }
+      .seller-line { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
     </style>
   </head>
   <body>
@@ -56,8 +61,13 @@
       <a class="btn" id="pay-btn" href="#" rel="noopener">Zaplatit kartou přes Stripe</a>
       <p class="note" id="pay-note-secure"></p>
       <p class="note" id="pay-note-delivery"></p>
+      <div class="ref-block">
+        <h2 id="ref-h">Sdílejte a získejte odměnu</h2>
+        <p id="ref-p">Přes svůj <strong>osobní doporučovací odkaz</strong> — najdete ho na své zákaznické stránce — dáte kamarádovi nebo známému <strong>slevu 100 Kč</strong> na jeho první písničku. Až přes něj nakoupí, dostanete vy zdarma <strong>karaoke video (v hodnotě 129 Kč)</strong> a <strong>text písničky v PDF (v hodnotě 59 Kč)</strong> — dohromady <strong>v hodnotě 188 Kč</strong> — a k tomu <strong>100 Kč na další písničku</strong> — <strong>celkem v hodnotě 288 Kč</strong>.</p>
+      </div>
     </div>
     <p class="plain" id="plain-note" hidden></p>
+    <p class="seller-line" id="seller-line">Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno</p>
     <script>
       (function () {
         var STRIPE_LINKS = [
@@ -66,16 +76,21 @@
           { czk: "https://buy.stripe.com/bJecMY3Fd1Z13cm9nQ3gk04", eur: "https://buy.stripe.com/8x2aEQfnV479eV46bE3gk05" }
         ];
         var LENGTHS = [
-          { cs: "1:30–2 minuty", en: "1:30–2 min", czk: "299 Kč", eur: "€12" },
-          { cs: "2:30–3 minuty", en: "2:30–3 min", czk: "499 Kč", eur: "€20" },
-          { cs: "3:30–4 minuty", en: "3:30–4 min", czk: "599 Kč", eur: "€24" }
+          { cs: "1:30–2 minuty", en: "1:30–2 min", czk: "299 Kč", eur: "€12", czkR: "299 Kč", eurR: "€12" },
+          { cs: "2:30–3 minuty", en: "2:30–3 min", czk: "499 Kč", eur: "€20", czkR: "499 Kč", eurR: "€20" },
+          { cs: "3:30–4 minuty", en: "3:30–4 min", czk: "599 Kč", eur: "€24", czkR: "599 Kč", eurR: "€24" }
         ];
         var q = new URLSearchParams(window.location.search);
         var kod = (q.get("kod") || "").trim();
         var li = parseInt(q.get("delka"), 10);
         var en = q.get("jazyk") === "en";
+        /* režim „rovnou" (czkR / eurR) má stejné ceny jako režim s ukázkou */
+        var rovnou = q.get("rezim") === "rovnou";
         var email = (q.get("email") || "").trim();
-        if (en) document.documentElement.lang = "en";
+        if (en) {
+          document.documentElement.lang = "en";
+          document.getElementById("seller-line").textContent = "Milan Kocmánek, Business ID (IČO): 29598613, registered address: Nové sady 988/2, 602 00 Brno, Czech Republic";
+        }
         if (!kod || !(li >= 0 && li < LENGTHS.length)) {
           var plain = document.getElementById("plain-note");
           plain.hidden = false;
@@ -100,8 +115,17 @@
         document.getElementById("lbl-length").textContent = en ? "Song length" : "Délka písničky";
         document.getElementById("lbl-total").textContent = en ? "Total to pay" : "Celkem k úhradě";
         document.getElementById("pay-order").textContent = kod;
-        document.getElementById("pay-length").textContent = (en ? L.en : L.cs) + " · " + (en ? L.eur : L.czk);
-        document.getElementById("pay-amount").textContent = en ? L.eur : L.czk;
+        document.getElementById("pay-length").textContent = (en ? L.en : L.cs) + " · " + (rovnou ? (en ? L.eurR : L.czkR) : (en ? L.eur : L.czk));
+        document.getElementById("pay-amount").textContent = rovnou ? (en ? L.eurR : L.czkR) : (en ? L.eur : L.czk);
+        /* objednávka z košíku: platí se součet části „teď" za celý košík —
+           počet písniček a částku přebíráme z parametrů hlavní stránky */
+        var polozek = parseInt(q.get("polozek"), 10);
+        var celkem = (q.get("celkem") || "").trim();
+        if (polozek >= 1 && celkem) {
+          document.getElementById("lbl-length").textContent = en ? "Items in the cart" : "Položky v košíku";
+          document.getElementById("pay-length").textContent = polozek + (en ? (polozek === 1 ? " item" : " items") : (polozek === 1 ? " položka" : (polozek < 5 ? " položky" : " položek")));
+          document.getElementById("pay-amount").textContent = celkem;
+        }
         var url = STRIPE_LINKS[li][en ? "eur" : "czk"] + "?client_reference_id=" + encodeURIComponent(kod);
         if (email) url += "&prefilled_email=" + encodeURIComponent(email);
         var btn = document.getElementById("pay-btn");
@@ -113,6 +137,10 @@
         document.getElementById("pay-note-delivery").textContent = en
           ? "Once the payment goes through, within 24 hours we will e-mail you a link to your private page, where you can play and download both versions of your song as MP3 files — plus the gift card as a PDF."
           : "Jakmile platba projde, pošleme vám do 4 hodin na e-mail odkaz na vaši soukromou stránku, kde si obě verze písničky pustíte i stáhnete jako MP3 — a k tomu kartičku v PDF.";
+        if (en) {
+          document.getElementById("ref-h").textContent = "Share and earn a reward";
+          document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>€4 off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> and the <strong>lyrics PDF</strong> (together <strong>worth €7.50</strong>), plus <strong>€4 towards your next song</strong> — <strong>€11.50 in total</strong>.";
+        }
       })();
     </script>
     <script>
@@ -239,7 +267,13 @@
         function sendForminitRequest(body, photoBlob, photoName, useKeepalive) {
           var fd = new FormData();
           for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
-          if (photoBlob) fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+          if (photoBlob) {
+            if (Object.prototype.toString.call(photoBlob) === "[object Array]") {
+              photoBlob.forEach(function (p) { if (p && p.blob) fd.append("fi-file-attachments[]", p.blob, p.name || "fotka.jpg"); });
+            } else {
+              fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+            }
+          }
           var opts = {
             method: "POST",
             headers: { "Accept": "application/json" },
@@ -264,9 +298,16 @@
              stránky; data URL se do těla požadavku nikdy nepíše */
           var photoData = payload._photo;
           var photoName = payload._photoName;
-          var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
-          if (photoBlob) {
-            return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
+          var photoList = [];
+          if (payload._photos && payload._photos.length) {
+            payload._photos.forEach(function (p) { var b = dataUrlToBlob(p.data); if (b) photoList.push({ blob: b, name: p.name }); });
+          }
+          if (!photoList.length && photoData) {
+            var singleBlob = dataUrlToBlob(photoData);
+            if (singleBlob) photoList.push({ blob: singleBlob, name: photoName });
+          }
+          if (photoList.length) {
+            return sendForminitRequest(body, photoList, null, false).catch(function () {
               /* pojistka: když odeslání s fotkou selže, objednávka odejde
                  aspoň bez fotky a s příznakem, že fotka nedorazila
                  (vyžádá se od zákazníka e-mailem) — nikdy nesmí zmizet.

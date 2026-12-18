@@ -1,22 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=AW-18052410761"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-    <!-- Event snippet for Nákup na webu conversion page -->
-    <script>
-      gtag('event', 'conversion', {
-        'send_to': 'AW-18052410761/r-jwCIrx4s0dEInbh6BD',
-        'value': 1.0,
-        'currency': 'CZK',
-        'transaction_id': ''
-      });
-    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Zaplaceno – děkujeme! | MNOK</title>
@@ -47,6 +31,10 @@
       .lead strong { color: var(--ink); }
       .note { margin-top: 16px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
       .note strong { color: var(--ink); }
+      .ref-block { margin-top: 22px; border-top: 1px dashed var(--line); padding-top: 18px; }
+      .ref-block h2 { font-family: var(--font-display); font-weight: 800; font-size: 20px; margin: 0; }
+      .ref-block p { margin-top: 8px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+      .ref-block p strong { color: var(--ink); }
       .check {
         width: 56px; height: 56px; border-radius: 50%;
         background: var(--accent); color: var(--accent-ink);
@@ -61,6 +49,7 @@
         border-radius: 999px; text-decoration: none;
       }
       .home-btn:hover { filter: brightness(1.07); }
+      .seller-line { margin: 20px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
     </style>
   </head>
   <body>
@@ -70,8 +59,13 @@
       <p class="lead" id="paid-lead">Vaše objednávka je zaplacená a už na ní pracujeme. Hotovou písničku i dárkovou kartičku vám pošleme e-mailem do 4 hodin od zaplacení.</p>
       <p class="note" id="paid-stream">Pokud jste si zvolili zveřejnění na streamovacích platformách (Spotify, YouTube, Apple Music a další), odkaz na písničku na platformách vám pošleme, jakmile ji platformy schválí – trvá to obvykle 1–10 dní.</p>
       <p class="note" id="paid-link">V dodacím e-mailu najdete i <strong>odkaz na svou soukromou stránku</strong>. Právě tam si vyberete, kterou ze dvou verzí písničky chcete zveřejnit na platformách — a na stejné stránce si můžete i <strong>změnit fotku (obal) singlu</strong> pro platformy.</p>
+      <div class="ref-block">
+        <h2 id="ref-h">Sdílejte a získejte odměnu</h2>
+        <p id="ref-p">Přes svůj <strong>osobní doporučovací odkaz</strong> — najdete ho na své zákaznické stránce — dáte kamarádovi nebo známému <strong>slevu 100 Kč</strong> na jeho první písničku. Až přes něj nakoupí, dostanete vy zdarma <strong>karaoke video (v hodnotě 129 Kč)</strong> a <strong>text písničky v PDF (v hodnotě 59 Kč)</strong> — dohromady <strong>v hodnotě 188 Kč</strong> — a k tomu <strong>100 Kč na další písničku</strong> — <strong>celkem v hodnotě 288 Kč</strong>.</p>
+      </div>
       <p class="note" id="paid-contact">Kdyby vám e-mail nedorazil, napište nám prosím na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.</p>
       <a class="home-btn" id="paid-home" href="../index.html">Zpět na hlavní stránku</a>
+      <p class="seller-line" id="paid-seller">Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno</p>
     </div>
     <script>
       (function () {
@@ -84,8 +78,26 @@
         document.getElementById("paid-lead").textContent = "Your order is paid and we are already working on it. We will e-mail you the finished song and the gift card within 24 hours.";
         document.getElementById("paid-stream").textContent = "If you chose publishing on streaming platforms (Spotify, YouTube, Apple Music and others), we will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days.";
         document.getElementById("paid-link").innerHTML = "The delivery e-mail also includes a <strong>link to your private page</strong>. That is where you choose which of the two song versions you want published on the platforms — and on the same page you can also <strong>change the single's cover photo</strong> for the platforms.";
+        document.getElementById("ref-h").textContent = "Share and earn a reward";
+        document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>€4 off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> and the <strong>lyrics PDF</strong> (together <strong>worth €7.50</strong>), plus <strong>€4 towards your next song</strong> — <strong>€11.50 in total</strong>.";
         document.getElementById("paid-home").textContent = "Back to homepage";
+        document.getElementById("paid-seller").textContent = "Milan Kocmánek, Business ID (IČO): 29598613, registered address: Nové sady 988/2, 602 00 Brno, Czech Republic";
         document.getElementById("paid-contact").innerHTML = 'If the e-mail does not arrive, please write to us at <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.';
+      })();
+    </script>
+    <script>
+      /* objednávka jen z písniček s ukázkou: teď se nic neplatilo, proto
+         jiný nadpis i text — každá ukázka se platí až po poslechu na své
+         zákaznické stránce, jen když se zákazníkovi líbí */
+      (function () {
+        var q = new URLSearchParams(window.location.search);
+        if (q.get("ukazka") !== "1") return;
+        var en = q.get("lang") === "en" || q.get("jazyk") === "en";
+        document.title = en ? "Order received — thank you! | MNOK" : "Objednávka přijata — děkujeme! | MNOK";
+        document.getElementById("paid-h").textContent = en ? "Order received — thank you!" : "Objednávka přijata — děkujeme!";
+        document.getElementById("paid-lead").textContent = en
+          ? "Nothing has been paid now — your songs are free previews. For each one we will first e-mail you the lyrics to approve, then a link to its own customer page, where you can listen to both versions in full. You pay only if you like the song, right there on its page."
+          : "Teď se nic neplatilo — vaše písničky jsou ukázky zdarma. Ke každé vám nejdřív e-mailem pošleme text ke schválení a potom odkaz na její vlastní zákaznickou stránku, kde si obě verze celé poslechnete. Zaplatíte jen tehdy, když se vám písnička bude líbit, a to až tam na její stránce.";
       })();
     </script>
     <script>
@@ -212,7 +224,13 @@
         function sendForminitRequest(body, photoBlob, photoName, useKeepalive) {
           var fd = new FormData();
           for (var fk in body) { if (Object.prototype.hasOwnProperty.call(body, fk)) fd.append(fk, body[fk]); }
-          if (photoBlob) fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+          if (photoBlob) {
+            if (Object.prototype.toString.call(photoBlob) === "[object Array]") {
+              photoBlob.forEach(function (p) { if (p && p.blob) fd.append("fi-file-attachments[]", p.blob, p.name || "fotka.jpg"); });
+            } else {
+              fd.append("fi-file-attachments[]", photoBlob, photoName || "fotka.jpg");
+            }
+          }
           var opts = {
             method: "POST",
             headers: { "Accept": "application/json" },
@@ -237,9 +255,16 @@
              stránky; data URL se do těla požadavku nikdy nepíše */
           var photoData = payload._photo;
           var photoName = payload._photoName;
-          var photoBlob = photoData ? dataUrlToBlob(photoData) : null;
-          if (photoBlob) {
-            return sendForminitRequest(body, photoBlob, photoName, false).catch(function () {
+          var photoList = [];
+          if (payload._photos && payload._photos.length) {
+            payload._photos.forEach(function (p) { var b = dataUrlToBlob(p.data); if (b) photoList.push({ blob: b, name: p.name }); });
+          }
+          if (!photoList.length && photoData) {
+            var singleBlob = dataUrlToBlob(photoData);
+            if (singleBlob) photoList.push({ blob: singleBlob, name: photoName });
+          }
+          if (photoList.length) {
+            return sendForminitRequest(body, photoList, null, false).catch(function () {
               /* pojistka: když odeslání s fotkou selže, objednávka odejde
                  aspoň bez fotky a s příznakem, že fotka nedorazila
                  (vyžádá se od zákazníka e-mailem) — nikdy nesmí zmizet.
