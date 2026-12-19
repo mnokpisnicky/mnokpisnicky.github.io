@@ -593,6 +593,7 @@
         text-align: center; color: var(--ink); background: var(--panel);
         border: 1.5px solid var(--line); border-radius: 14px; padding: 18px 12px; min-height: 58px;
         cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+        overflow-wrap: break-word;
       }
       .occ-tile:hover { border-color: var(--accent); background: var(--panel-2); }
       .occ-tile .occ-emo { display: block; margin-top: 5px; font-family: var(--font-body); font-weight: 600; font-size: 13px; line-height: 1.3; color: var(--muted); }
@@ -1444,8 +1445,8 @@
             <button type="button" class="occ-tile" data-occ="Pro tatínka"><span data-i18n="occT2">Pro tatínka</span><span class="occ-emo" data-i18n="occE2">dojemná a vděčná</span></button>
             <button type="button" class="occ-tile" data-occ="Pro babičku"><span data-i18n="occT3">Pro babičku</span><span class="occ-emo" data-i18n="occE3">dojemná a vděčná</span></button>
             <button type="button" class="occ-tile" data-occ="Pro dědečka"><span data-i18n="occT4">Pro dědečka</span><span class="occ-emo" data-i18n="occE4">dojemná a vděčná</span></button>
-            <button type="button" class="occ-tile" data-occ="Pro manžela/manželku"><span data-i18n="occT5">Pro manžela/manželku</span><span class="occ-emo" data-i18n="occE5">romantická</span></button>
-            <button type="button" class="occ-tile" data-occ="Pro partnera/partnerku"><span data-i18n="occT6">Pro partnera/partnerku</span><span class="occ-emo" data-i18n="occE6">romantická</span></button>
+            <button type="button" class="occ-tile" data-occ="Pro manžela/manželku"><span data-i18n="occT5">Pro manžela/<wbr>manželku</span><span class="occ-emo" data-i18n="occE5">romantická</span></button>
+            <button type="button" class="occ-tile" data-occ="Pro partnera/partnerku"><span data-i18n="occT6">Pro partnera/<wbr>partnerku</span><span class="occ-emo" data-i18n="occE6">romantická</span></button>
             <button type="button" class="occ-tile" data-occ="Pro bráchu"><span data-i18n="occT7">Pro bráchu</span><span class="occ-emo" data-i18n="occE7">vtipná a veselá</span></button>
             <button type="button" class="occ-tile" data-occ="Pro ségru"><span data-i18n="occT8">Pro ségru</span><span class="occ-emo" data-i18n="occE8">vtipná a veselá</span></button>
             <button type="button" class="occ-tile" data-occ="Pro kamaráda"><span data-i18n="occT9">Pro kamaráda</span><span class="occ-emo" data-i18n="occE9">vtipná a veselá</span></button>
@@ -6152,7 +6153,7 @@ var TPL_GEO = {
           controlNote: "Every lyric passes our check — we don't do profanity or hateful content. And if a song breaks the rules, we reserve the right to remove it.",
           occH2: "Who is the song for?",
           occT1: "For Mum", occT2: "For Dad", occT3: "For Grandma", occT4: "For Grandpa",
-          occT5: "For my husband/wife", occT6: "For my partner", occT7: "For my brother", occT8: "For my sister",
+          occT5: "For my husband/​wife", occT6: "For my partner", occT7: "For my brother", occT8: "For my sister",
           occT9: "For a friend", occT10: "As a punishment", occT11: "For a birthday", occT12: "Wedding",
           occT13: "Christmas", occT14: "Another occasion", occT15: "Funny",
           occE1: "touching and grateful", occE2: "touching and grateful", occE3: "touching and grateful", occE4: "touching and grateful",
