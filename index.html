@@ -4097,7 +4097,18 @@ var TPL_GEO = {
           /* poukaz: první písnička své délky v košíku — sleva jde do té
              části, kde se ta písnička platí */
           var vAmt = 0, vIdx = -1, vNow = 0, vLater = 0;
-          if (appliedVoucher) {
+          if (appliedVoucher && appliedVoucher.lenIdx === -1) {
+            /* rozdávací promo poukaz: pevná sleva (100 Kč / €4) z cen
+               písniček v košíku — ne víc, než písničky celkem stojí.
+               Částka jde do části placené později (režim ukázky), je-li
+               v košíku, jinak do části placené teď; součty totalNow /
+               totalLater se tím sníží stejně jako u poukazu na délku. */
+            var songSum = 0;
+            cartItems.forEach(function (it) { if (it.type !== "voucher") songSum += priceOf(it) * qtyOf(it); });
+            vAmt = Math.min(eur ? (appliedVoucher.discEur || 0) : (appliedVoucher.disc || 0), songSum);
+            vLater = Math.min(vAmt, subLater);
+            vNow = vAmt - vLater;
+          } else if (appliedVoucher) {
             for (var i = 0; i < cartItems.length; i++) {
               if (cartItems[i].type === "voucher") continue; /* uplatněný poukaz platí písničku, ne další poukaz v košíku */
               if (cartItems[i].lenIdx === appliedVoucher.lenIdx) { vIdx = i; vAmt = priceOf(cartItems[i]); break; }
@@ -4305,7 +4316,7 @@ var TPL_GEO = {
           if (disc) {
             var dh = "";
             if (calc.subNow > 0 && calc.subLater > 0) dh += cartSrow(en ? "Subtotal" : "Mezisoučet", cartFmt(calc.subNow + calc.subLater, calc.eur));
-            if (calc.vAmt > 0 && appliedVoucher) dh += cartSrow((en ? "Voucher " : "Poukaz ") + cartEsc(appliedVoucher.code) + (en ? " (song no. " : " (písnička č. ") + (calc.vIdx + 1) + ")", "−" + cartFmt(calc.vAmt, calc.eur));
+            if (calc.vAmt > 0 && appliedVoucher) dh += cartSrow((en ? "Voucher " : "Poukaz ") + cartEsc(appliedVoucher.code) + (calc.vIdx >= 0 ? (en ? " (song no. " : " (písnička č. ") + (calc.vIdx + 1) + ")" : ""), "−" + cartFmt(calc.vAmt, calc.eur));
             if (calc.refNow > 0) dh += cartSrow(en ? "Referral discount — part paid now" : "Sleva za doporučení — část placená teď", "−" + cartFmt(calc.refNow, calc.eur));
             if (calc.refLater > 0) dh += cartSrow(en ? "Referral discount — song no. " + (calc.refIdx + 1) + ", after listening" : "Sleva za doporučení — písnička č. " + (calc.refIdx + 1) + ", po poslechu", "−" + cartFmt(calc.refLater, calc.eur));
             disc.innerHTML = dh;
@@ -4801,7 +4812,7 @@ var TPL_GEO = {
           var vRow = document.getElementById("sum-voucher-row");
           if (vRow) {
             vRow.hidden = !voucherOn;
-            if (voucherOn) document.getElementById("sum-voucher").textContent = appliedVoucher.code + " · −" + fSave(calc.vAmt) + " (" + (currentLang === "en" ? "paid by voucher" : "hrazeno poukazem") + ")";
+            if (voucherOn) document.getElementById("sum-voucher").textContent = appliedVoucher.code + " · −" + fSave(calc.vAmt) + " (" + (appliedVoucher.lenIdx === -1 ? (currentLang === "en" ? "voucher discount" : "sleva z poukazu") : (currentLang === "en" ? "paid by voucher" : "hrazeno poukazem")) + ")";
           }
           var rRow = document.getElementById("sum-ref-row");
           if (rRow) {
@@ -7083,6 +7094,15 @@ var TPL_GEO = {
            byl koupený.
            ================================================================ */
         var VCH_KEY = "mnok-vouchers-v1";
+        /* rozdávací promo poukazy (rozdávané zdarma, např. ve facebookových
+           skupinách a na TikToku): pevná sleva 100 Kč / €4 na jakoukoli
+           písničku, jeden kód = jedna objednávka. Web je pozná podle tohoto
+           vestavěného seznamu; skutečnou platnost (první použití) hlídá
+           evidence u příjmu objednávky — kód použité objednávky odchází
+           v poli fs-voucher. Platnost do 31. 12. 2026 23:59 (Europe/Prague). */
+        var VCH_PROMO = {
+          "DAR-VANOCE": { disc: 100, discEur: 4, expiresAt: 1798757940000 }
+        };
         var VCH_STRIPE = {
           0: { czk: "https://buy.stripe.com/5kQ9ASfPz2qB1wD2OD7Re02", eur: "https://buy.stripe.com/eVq3cu9n7f1v4IP8cX7Re03" },
           1: { czk: "https://buy.stripe.com/00w00i9n71mx6QXeph7Re04", eur: "https://buy.stripe.com/9B614m8j33uF6QX4Wz7Re05" },
@@ -7105,7 +7125,8 @@ var TPL_GEO = {
             errUnknown: "Tento kód jsme nenašli. Zkontrolujte ho prosím — kód má tvar DAR-XXXXXX a funguje v prohlížeči, ve kterém byl zakoupený.",
             errUsed: "Tento poukaz už byl použitý — jeden poukaz platí na jednu písničku.",
             errExpired: "Platnost tohoto poukazu už vypršela (platí 12 měsíců od zakoupení).",
-            okApplied: "Poukaz použitý — cena písničky, na kterou platí, se odečetla v košíku."
+            okApplied: "Poukaz použitý — cena písničky, na kterou platí, se odečetla v košíku.",
+            okPromo: "Poukaz použitý — sleva 100 Kč se odečetla v košíku."
           },
           en: {
             emailLabel: "Your e-mail — we will send the voucher code here after payment",
@@ -7123,7 +7144,8 @@ var TPL_GEO = {
             errUnknown: "We could not find this code. Please check it — the code looks like DAR-XXXXXX and works in the browser where it was purchased.",
             errUsed: "This voucher has already been used — one voucher covers one song.",
             errExpired: "This voucher has expired (valid for 12 months from purchase).",
-            okApplied: "Voucher applied — the price of the song it covers has been deducted in the cart."
+            okApplied: "Voucher applied — the price of the song it covers has been deducted in the cart.",
+            okPromo: "Voucher applied — a €4 discount has been deducted in your cart."
           }
         };
         function vchT() { return currentLang === "en" ? VCH_T.en : VCH_T.cs; }
@@ -7236,6 +7258,25 @@ var TPL_GEO = {
           var code = document.getElementById("f-voucher-code").value.trim().toUpperCase().replace(/\s+/g, "");
           if (!code) { vchMsg(t.errEmpty, false); return; }
           var rec = vchLoad()[code];
+          if (!rec && typeof VCH_PROMO !== "undefined" && VCH_PROMO[code]) {
+            /* univerzální rozdávací kód DAR-VANOCE: jeden kód pro všechny,
+               platnost hlídá expiresAt (do 31. 12. 2026), použití se neblokuje
+               – veřejná vánoční sleva 100 Kč na objednávku. */
+            var promo = VCH_PROMO[code];
+            if (Date.now() > promo.expiresAt) { vchMsg(t.errExpired, false); return; }
+            var hasSong = false;
+            cartItems.forEach(function (it) { if (it.type !== "voucher") hasSong = true; });
+            if (!hasSong) {
+              vchMsg(currentLang === "en"
+                ? "First add a song to your cart — this voucher takes €4 off its price."
+                : "Nejdřív si do košíku přidejte písničku — poukaz vám z její ceny odečte 100 Kč.", false);
+              return;
+            }
+            appliedVoucher = { code: code, lenIdx: -1, disc: promo.disc, discEur: promo.discEur };
+            vchMsg(t.okPromo, true);
+            updateSummary();
+            return;
+          }
           if (!rec) { vchMsg(t.errUnknown, false); return; }
           if (rec.used) { vchMsg(t.errUsed, false); return; }
           if (Date.now() > rec.expiresAt) { vchMsg(t.errExpired, false); return; }
