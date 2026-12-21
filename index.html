@@ -1357,6 +1357,7 @@
       .cart-empty { color: var(--muted); font-size: 16.5px; padding: 18px 0 6px; }
       .cart-totals { margin-top: 22px; background: var(--panel-2); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 22px; }
       .cart-totals .sum-row { font-size: 15.5px; }
+      .cart-vch-field { margin-bottom: 18px; }
       .cart-grand { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-top: 14px; }
       .cart-grand span:first-child { font-weight: 800; font-size: 17px; }
       .cart-grand .total { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--accent); white-space: nowrap; }
@@ -2286,6 +2287,14 @@
               <div id="cart-items"></div>
               <p class="cart-empty" id="cart-empty" data-i18n="cartEmpty">Košík je zatím prázdný. Složte si písničku ve formuláři výše a klepněte na „Přidat do košíku".</p>
               <div class="cart-totals" id="cart-totals" hidden>
+                <div class="field cart-vch-field">
+                  <label for="cart-voucher-code" id="cart-voucher-label">Mám poukaz — kód</label>
+                  <div class="vch-apply-row">
+                    <input type="text" id="cart-voucher-code" placeholder="Např. DAR-XXXXXX" autocomplete="off" />
+                    <button type="button" class="btn btn-ghost btn-small" id="cart-voucher-apply">Použít poukaz</button>
+                  </div>
+                  <p class="vch-msg" id="cart-voucher-msg" hidden></p>
+                </div>
                 <div id="cart-disc-rows"></div>
                 <p class="cart-info-note" id="cart-ref-rule" hidden></p>
                 <div class="cart-grand"><span id="cart-now-label" data-i18n="cartNowLabel">K zaplacení teď</span><span class="total" id="cart-now">0 Kč</span></div>
@@ -4321,6 +4330,11 @@ var TPL_GEO = {
             if (calc.refLater > 0) dh += cartSrow(en ? "Referral discount — song no. " + (calc.refIdx + 1) + ", after listening" : "Sleva za doporučení — písnička č. " + (calc.refIdx + 1) + ", po poslechu", "−" + cartFmt(calc.refLater, calc.eur));
             disc.innerHTML = dh;
           }
+          /* pole poukazu v košíku ukazuje tentýž uplatněný kód jako
+             pokladna — při překreslení se hodnota sjednotí, pokud do pole
+             zákazník právě nepíše */
+          var cvInp = document.getElementById("cart-voucher-code");
+          if (cvInp && appliedVoucher && document.activeElement !== cvInp) cvInp.value = appliedVoucher.code;
           /* pravidlo kreditu u košíku: max. jeden kredit (100 Kč) na jednu
              písničku, zbytek kreditů zůstává na další; balíček karaoke +
              PDF zdarma taky jen jednou na jednu písničku */
@@ -7099,7 +7113,7 @@ var TPL_GEO = {
            písničku, jeden kód = jedna objednávka. Web je pozná podle tohoto
            vestavěného seznamu; skutečnou platnost (první použití) hlídá
            evidence u příjmu objednávky — kód použité objednávky odchází
-           v poli fs-voucher. Platnost do 31. 12. 2026 23:59 (Europe/Prague). */
+           v poli fs-voucher. Platnost do 31. 12. 2027 23:59 (Europe/Prague). */
         var VCH_PROMO = {
           "DAR-VANOCE": { disc: 100, discEur: 4, expiresAt: 1830293999000 }
         };
@@ -7181,6 +7195,8 @@ var TPL_GEO = {
           set("voucher-label", t.redeemLabel);
           set("voucher-hint", t.redeemHint);
           set("voucher-apply", t.redeemBtn);
+          set("cart-voucher-label", t.redeemLabel);
+          set("cart-voucher-apply", t.redeemBtn);
           set("sum-voucher-label", t.sumVoucher);
         }
         function vchCreate() {
@@ -7252,47 +7268,76 @@ var TPL_GEO = {
         }
         var vchAddCartBtn = document.getElementById("vch-add-cart");
         if (vchAddCartBtn) vchAddCartBtn.addEventListener("click", vchAddToCart);
-        var vchApplyBtn = document.getElementById("voucher-apply");
-        if (vchApplyBtn) vchApplyBtn.addEventListener("click", function () {
+        /* hláška o výsledku uplatnění v košíku (stejný vzhled jako
+           vchMsg v pokladně, jen vlastní prvek) */
+        function cartVchMsg(text, ok) { var el = document.getElementById("cart-voucher-msg"); if (!el) return; el.hidden = !text; el.textContent = text || ""; el.className = "vch-msg " + (ok ? "ok" : "err"); }
+        /* po uplatnění se kód ukáže v obou polích (košík i pokladna),
+           ať je vidět, že platí všude */
+        function vchSyncInputs() {
+          var v = appliedVoucher ? appliedVoucher.code : "";
+          var a = document.getElementById("f-voucher-code");
+          if (a) a.value = v;
+          var b = document.getElementById("cart-voucher-code");
+          if (b) b.value = v;
+        }
+        /* společná logika uplatnění poukazu — stejná pro pole v pokladně
+           i v košíku; liší se jen zdrojový input a cílová hláška */
+        function vchDoApply(rawCode, msg) {
           var t = vchT();
-          var code = document.getElementById("f-voucher-code").value.trim().toUpperCase().replace(/\s+/g, "");
-          if (!code) { vchMsg(t.errEmpty, false); return; }
+          var code = (rawCode || "").trim().toUpperCase().replace(/\s+/g, "");
+          if (!code) { msg(t.errEmpty, false); return; }
           var rec = vchLoad()[code];
           if (!rec && typeof VCH_PROMO !== "undefined" && VCH_PROMO[code]) {
             /* univerzální rozdávací kód DAR-VANOCE: jeden kód pro všechny,
-               platnost hlídá expiresAt (do 31. 12. 2026), použití se neblokuje
+               platnost hlídá expiresAt (do 31. 12. 2027), použití se neblokuje
                – veřejná vánoční sleva 100 Kč na objednávku. */
             var promo = VCH_PROMO[code];
-            if (Date.now() > promo.expiresAt) { vchMsg(t.errExpired, false); return; }
+            if (Date.now() > promo.expiresAt) { msg(t.errExpired, false); return; }
             var hasSong = false;
             cartItems.forEach(function (it) { if (it.type !== "voucher") hasSong = true; });
             if (!hasSong) {
-              vchMsg(currentLang === "en"
+              msg(currentLang === "en"
                 ? "First add a song to your cart — this voucher takes €4 off its price."
                 : "Nejdřív si do košíku přidejte písničku — poukaz vám z její ceny odečte 100 Kč.", false);
               return;
             }
             appliedVoucher = { code: code, lenIdx: -1, disc: promo.disc, discEur: promo.discEur };
-            vchMsg(t.okPromo, true);
+            msg(t.okPromo, true);
+            vchSyncInputs();
             updateSummary();
             return;
           }
-          if (!rec) { vchMsg(t.errUnknown, false); return; }
-          if (rec.used) { vchMsg(t.errUsed, false); return; }
-          if (Date.now() > rec.expiresAt) { vchMsg(t.errExpired, false); return; }
+          if (!rec) { msg(t.errUnknown, false); return; }
+          if (rec.used) { msg(t.errUsed, false); return; }
+          if (Date.now() > rec.expiresAt) { msg(t.errExpired, false); return; }
           /* poukaz se váže na písničku své délky v košíku — bez ní v košíku
              se neuplatní */
           var hasMatch = false;
           cartItems.forEach(function (it) { if (it.type !== "voucher" && it.lenIdx === rec.lenIdx) hasMatch = true; });
           if (!hasMatch) {
-            vchMsg(currentLang === "en"
+            msg(currentLang === "en"
               ? "This voucher is for a " + lenLabel(LENGTHS[rec.lenIdx]) + " song, but there is no such song in your cart. Add one first, or use a different voucher."
               : "Poukaz je na délku " + lenLabel(LENGTHS[rec.lenIdx]) + ", ale v košíku takovou písničku nemáte. Nejdřív ji do košíku přidejte, nebo použijte jiný poukaz.", false);
             return;
           }
           appliedVoucher = { code: code, lenIdx: rec.lenIdx };
-          vchMsg(t.okApplied, true);
+          msg(t.okApplied, true);
+          vchSyncInputs();
           updateSummary();
+        }
+        var vchApplyBtn = document.getElementById("voucher-apply");
+        if (vchApplyBtn) vchApplyBtn.addEventListener("click", function () {
+          var inp = document.getElementById("f-voucher-code");
+          vchDoApply(inp ? inp.value : "", vchMsg);
+        });
+        var cartVchApplyBtn = document.getElementById("cart-voucher-apply");
+        if (cartVchApplyBtn) cartVchApplyBtn.addEventListener("click", function () {
+          var inp = document.getElementById("cart-voucher-code");
+          vchDoApply(inp ? inp.value : "", cartVchMsg);
+        });
+        var cartVchInput = document.getElementById("cart-voucher-code");
+        if (cartVchInput) cartVchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); if (cartVchApplyBtn) cartVchApplyBtn.click(); }
         });
         vchRender();
         document.getElementById("lang-cs").addEventListener("click", vchRender);
