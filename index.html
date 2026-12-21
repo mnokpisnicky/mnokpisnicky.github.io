@@ -6991,6 +6991,16 @@ var TPL_GEO = {
           /* odeslat lze jen z otevreneho kroku 3 — cokoli jineho (napr. Enter
              na hlavni strance) jen krok 3 otevre */
           if (checkoutEl.hidden) { ev.preventDefault(); openCheckout(); return; }
+          /* písnička už je v košíku a formulář kroku 1 je vyprázdněný pro
+             další písničku — jeho povinná pole nesmí blokovat odeslání
+             objednávky z košíku (údaje písničky jsou uložené v položce
+             košíku a při přidání další písničky je hlídá addToCart) */
+          if (cartItems.some(function (it) { return it.type !== "voucher"; })) {
+            ["f-for", "f-story", "f-lang-custom"].forEach(function (fid) {
+              var fel4 = document.getElementById(fid);
+              if (fel4) fel4.required = false;
+            });
+          }
           if (!form.checkValidity()) { ev.preventDefault(); form.reportValidity(); return; }
           /* objednává se košík: bez položek se objednávka neodešle. Fotka
              každé písničky se kontrolovala už při jejím přidání do košíku
