@@ -7730,7 +7730,7 @@ var TPL_GEO = {
             lockH1: "Poslechové okno vypršelo",
             lockP1: "Dvě hodiny na poslech obou verzí uplynuly a stránka se zamkla. Písnička je pořád vaše — klikněte na „Obnovit písničku“: vrátí se vám na poslední hodinu, ve které si ji můžete znovu celou poslechnout a zaplatit.",
             activateBtn: "Obnovit písničku",
-            restoreNote: "Odemkne se po vypršení 2 hodin — pak vám dá poslední 1 hodinu poslechu a 1 přehrání každé verze navíc.",
+            restoreNote: "Odemkne se po vypršení 2 hodin — pak vám dá poslední 1 hodinu, ve které si písničku můžete znovu celou poslechnout a zaplatit.",
             lockPriceNote: "cena vaší písničky včetně kartičky i zveřejnění",
             lockH2: "Poslechový náhled skončil",
             lockP2: "Dvouhodinové okno i poslední hodina už uběhly, takže písničku už tady nejde přehrát. Pokud ji přesto chcete, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
@@ -7859,7 +7859,7 @@ var TPL_GEO = {
             lockH1: "The listening window has expired",
             lockP1: "The two hours for listening to both versions are over and the page has locked. The song is still yours — click “Restore my song”: it comes back for one last hour, in which you can listen to it in full again and pay.",
             activateBtn: "Restore my song",
-            restoreNote: "Unlocks when the 2 hours run out — then it gives you one last hour of listening and 1 extra play of each version.",
+            restoreNote: "Unlocks when the 2 hours run out — then it gives you one last hour in which you can listen to the whole song again and pay.",
             lockPriceNote: "the price of your song, including the card and publishing",
             lockH2: "The listening preview has ended",
             lockP2: "The two-hour window and the last hour have both passed, so the song can no longer be played here. If you would still like it, write to us at mnokpisnicky@gmail.com and we will sort it out.",
@@ -8167,16 +8167,22 @@ var TPL_GEO = {
         }
 
         /* ochrana ukázek: každá verze jde zdarma celá přehrát jen
-           PV_FREE_PLAYS× — počítadlo je u každé verze zvlášť a zákazník
-           vidí, kolik volných přehrání mu zbývá. „Obnovit písničku"
+           PV_FREE_PLAYS× — počítadlo je u každé verze zvlášť, ale zákazník
+           počet zbývajících přehrání NEVIDÍ (pravidlo 21. 12. 2026).
+           „Obnovit písničku"
            (poslední hodina) přidá 1 přehrání navíc, po zaplacení se
            nepočítá nic a přehrávání je bez omezení. Přehrání se započítá
            při spuštění od začátku skladby; pauza a pokračování uprostřed
            další přehrání neubírá. Žádný zvukový vodoznak se nepřidává. */
         var PV_FREE_PLAYS = 2;
         function pvPlaysLeftText(n) {
-          if (currentLang === "en") return n + (n === 1 ? " free full play left" : " free full plays left");
-          return (n >= 2 ? "Zbývají " : "Zbývá ") + n + " přehrání zdarma";
+          /* Počet zbývajících volných přehrání se zákazníkovi NEUKAZUJE
+             (pravidlo 21. 12. 2026 — kdyby počet znal předem, mohl by si
+             poslech nahrát na jiné zařízení). Pod přehrávačem je jen
+             neutrální hláška; limit běží dál beze změny a po vyčerpání
+             se ukáže playsOut. Parametr n se proto nepoužívá. */
+          if (currentLang === "en") return "Free listening — after payment you can listen without limits and download.";
+          return "Poslech zdarma — po zaplacení můžete poslouchat bez omezení a stahovat.";
         }
         function pvLimitPlayer(pl, leftFn, consumeFn) {
           var t = pvT();
