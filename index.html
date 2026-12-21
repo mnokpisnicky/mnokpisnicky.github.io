@@ -1342,6 +1342,16 @@
       .qty-hint { color: var(--faint); font-size: 13px; line-height: 1.45; flex: 1 1 150px; }
       .cart-del { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255, 130, 130, 0.45); background: none; color: var(--coral); font-family: var(--font-body); font-size: 21px; font-weight: 700; line-height: 1; cursor: pointer; flex: none; }
       .cart-del:hover { background: rgba(255, 130, 130, 0.13); }
+      /* přepínač režimu u položky košíku: poslech zdarma × zaplatím hned —
+         dvě velká tlačítka vedle sebe, ať jdou na mobilu dobře klepnout */
+      .cart-mode { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; }
+      .cart-mode-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+      .cart-mode-seg { display: flex; gap: 8px; }
+      .cart-mode-btn { flex: 1 1 0; min-height: 48px; padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 700; line-height: 1.25; cursor: pointer; }
+      .cart-mode-btn.selected { border-color: var(--accent); background: rgba(56, 225, 255, 0.12); color: var(--accent); }
+      .cart-mode-btn:not(.selected):hover { border-color: var(--faint); }
+      .cart-mode-now { margin-top: 9px; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+      .cart-mode-now strong { color: var(--ink); white-space: nowrap; }
       /* hláška u formuláře po přidání písničky do košíku */
       .added-note { margin-top: 12px; padding: 11px 14px; border: 1.5px solid rgba(94, 200, 255, 0.5); background: rgba(56, 225, 255, 0.09); border-radius: 10px; color: var(--ink); font-weight: 700; font-size: 15px; line-height: 1.5; }
       .added-note[hidden] { display: none !important; }
@@ -4247,12 +4257,29 @@ var TPL_GEO = {
           rows += cartSrow(en ? "Card" : "Kartička", it.noCard
             ? (en ? "no card" : "bez kartičky")
             : cartEsc(it.motif) + (it.qrOnly ? (en ? " · QR code only, no photo" : " · jen QR kód, bez fotky") : (en ? " · with your photo" : " · s vaší fotkou")));
-          rows += cartSrow(en ? "Mode" : "Režim", it.mode === "rovnou"
-            ? (en ? "straight away — paid now" : "rovnou — platí se teď")
-            : (en ? "free preview — paid only after listening, if you like it" : "ukázka zdarma — platí se až po poslechu, jen když se líbí"));
           ADDON_DEFS.forEach(function (a) {
             if (it.addons[a.id]) rows += '<div class="sum-row addon-line"><span>' + cartEsc(addonName(a.id)) + '</span><span>+' + a.price + ' Kč</span></div>';
           });
+          /* přepínač režimu přímo v kartě položky: „Poslech zdarma"
+             (k zaplacení teď 0, cena se ukáže jako po poslechu) ×
+             „Zaplatím hned" (plná cena teď). Statický řádek „Režim"
+             přepínač nahrazuje — stav ukazuje sám (vybrané tlačítko
+             + řádek s částkou teď). Přepnutí mění jen it.mode; souhrn
+             košíku, pokladna i data objednávky se z něj kreslí znovu,
+             takže se nikde nerozejdou. */
+          var isFree = it.mode !== "rovnou";
+          var modeToggle = '<div class="cart-mode" role="group" aria-label="' + (en ? "Song mode" : "Režim písničky") + '">'
+            + '<span class="cart-mode-label">' + (en ? "Free preview, or pay right away?" : "Poslech zdarma, nebo zaplatit hned?") + '</span>'
+            + '<div class="cart-mode-seg">'
+            + '<button type="button" class="cart-mode-btn' + (isFree ? " selected" : "") + '" data-mode-set="ukazka" data-idx="' + i + '" aria-pressed="' + (isFree ? "true" : "false") + '">' + (en ? "Free preview" : "Poslech zdarma") + '</button>'
+            + '<button type="button" class="cart-mode-btn' + (!isFree ? " selected" : "") + '" data-mode-set="rovnou" data-idx="' + i + '" aria-pressed="' + (!isFree ? "true" : "false") + '">' + (en ? "Pay now" : "Zaplatím hned") + '</button>'
+            + '</div>'
+            + '<p class="cart-mode-now">' + (isFree
+              ? (en ? "To pay now: <strong>" + cartFmt(0, calc.eur) + "</strong> — you pay " + lineTotal + " only after listening, and only if you like the song."
+                    : "K zaplacení teď: <strong>" + cartFmt(0, calc.eur) + "</strong> — " + lineTotal + " zaplatíte až po poslechu, a jen když se vám písnička bude líbit.")
+              : (en ? "To pay now: <strong>" + lineTotal + "</strong> — we make the whole song for you right away."
+                    : "K zaplacení teď: <strong>" + lineTotal + "</strong> — celou písničku uděláme rovnou za vás.")) + '</p>'
+            + '</div>';
           var title = (en ? "Song no. " : "Písnička č. ") + (i + 1) + (it.forWhom ? " — " + cartEsc(it.forWhom) : "");
           /* malý náhled motivu kartičky u položky — ať je vidět, která
              kartička patří ke které písničce */
@@ -4260,6 +4287,7 @@ var TPL_GEO = {
             ? '<img class="cart-thumb" src="' + tplSrc(it.motifIdx) + '" alt="" loading="lazy" />' : "";
           return '<div class="cart-item"><div class="cart-item-head">' + thumb + '<h3>' + title + '</h3><span class="cart-item-price">' + lineTotal + '</span></div>'
             + '<div class="cart-item-rows">' + rows + '</div>'
+            + modeToggle
             + (!it.noCard && !it.qrOnly && !it.photoData && !it.photoLost ? '<p class="cart-info-note warn">' + (en ? "You have not added your own photo for this card yet — we will write to you by e-mail about it after your order." : "Ke kartičce zatím nemáte přidanou vlastní fotku — po objednávce vám kvůli ní napíšeme e-mailem.") + '</p>' : '')
             + foot + '</div>';
         }
@@ -4309,6 +4337,9 @@ var TPL_GEO = {
             });
             list.querySelectorAll("[data-del]").forEach(function (b) {
               b.addEventListener("click", function () { askRemoveConfirm(parseInt(b.getAttribute("data-del"), 10)); });
+            });
+            list.querySelectorAll("[data-mode-set]").forEach(function (b) {
+              b.addEventListener("click", function () { setCartItemMode(parseInt(b.getAttribute("data-idx"), 10), b.getAttribute("data-mode-set")); });
             });
           }
           var emptyEl = document.getElementById("cart-empty");
@@ -4511,6 +4542,24 @@ var TPL_GEO = {
             return;
           }
           it.qty = q + 1;
+          cartSave();
+          updateSummary();
+        }
+        /* přepnutí režimu položky přímo v košíku: „ukazka" = poslech
+           zdarma (k zaplacení teď 0, cena jde do části po poslechu),
+           „rovnou" = platí se hned plná cena. Režim žije jen v cartItems
+           a všechno ostatní (souhrn košíku, rekapitulace v pokladně
+           v kroku 3, skrytá data objednávky pro Forminit) se z něj
+           kreslí v renderCart — po přepnutí se proto celý košík i
+           pokladna překreslí z téhož stavu a nikde se nerozejdou.
+           Poukaz se dál odečítá stejně: cartCalc ho po přepnutí sám
+           započítá do části, kde se daná písnička platí. */
+        function setCartItemMode(i, mode) {
+          var it = cartItems[i];
+          if (!it || it.type === "voucher") return;
+          if (mode !== "ukazka" && mode !== "rovnou") return;
+          if (it.mode === mode) return;
+          it.mode = mode;
           cartSave();
           updateSummary();
         }
