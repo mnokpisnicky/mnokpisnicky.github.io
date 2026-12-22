@@ -4116,7 +4116,22 @@ var TPL_GEO = {
           /* poukaz: první písnička své délky v košíku — sleva jde do té
              části, kde se ta písnička platí */
           var vAmt = 0, vIdx = -1, vNow = 0, vLater = 0;
-          if (appliedVoucher && appliedVoucher.lenIdx === -1) {
+          if (appliedVoucher && appliedVoucher.lenIdx === -2) {
+            /* dárková kartička ZDARMA-…: kryje plnou cenu NEJDRAŽŠÍ
+               písničky v košíku (jen cenu písničky, ne její příplatky);
+               sleva jde do té části, kde se ta písnička platí — při
+               uplatnění se přepnula na „rovnou", takže do části
+               placené teď; po případném přepnutí zákazníkem se přesune
+               s ní, stejně jako zakoupený poukaz. */
+            for (var fi2 = 0; fi2 < cartItems.length; fi2++) {
+              if (cartItems[fi2].type === "voucher") continue;
+              if (vIdx < 0 || priceOf(cartItems[fi2]) > priceOf(cartItems[vIdx])) vIdx = fi2;
+            }
+            if (vIdx >= 0) {
+              vAmt = priceOf(cartItems[vIdx]);
+              if (cartItems[vIdx].mode === "rovnou") vNow = vAmt; else vLater = vAmt;
+            }
+          } else if (appliedVoucher && appliedVoucher.lenIdx === -1) {
             /* rozdávací promo poukaz: pevná sleva (100 Kč / €4) z cen
                písniček v košíku — ne víc, než písničky celkem stojí.
                Částka jde do části placené později (režim ukázky), je-li
@@ -7166,6 +7181,28 @@ var TPL_GEO = {
         var VCH_PROMO = {
           "DAR-VANOCE": { disc: 100, discEur: 4, expiresAt: 1830293999000 }
         };
+        /* tištěné dárkové kartičky „písnička zdarma": každý kód kryje
+           PLNOU cenu jedné písničky v košíku (té nejdražší), v jakékoli
+           délce — příplatky (karaoke, PDF, další jazyk) kód nehradí.
+           Kód se váže na část „Zaplatím hned": písnička, kterou kryje,
+           se při uplatnění přepne do režimu „rovnou". Skutečné jedno
+           použití hlídá evidence u příjmu objednávky stejně jako
+           u DAR-VANOCE — kód použité objednávky odchází v poli
+           fs-voucher a objednávka s celkovou částkou 0 se odesílá bez
+           Stripe platby (jako hrazená poukazem). Platnost do
+           31. 12. 2027 23:59 (Europe/Prague). */
+        var VCH_FREE = {
+          "ZDARMA-4K7X": { expiresAt: 1830293999000 },
+          "ZDARMA-9T2M": { expiresAt: 1830293999000 },
+          "ZDARMA-W5Q8": { expiresAt: 1830293999000 },
+          "ZDARMA-7H3D": { expiresAt: 1830293999000 },
+          "ZDARMA-N6RZ": { expiresAt: 1830293999000 },
+          "ZDARMA-B4T9": { expiresAt: 1830293999000 },
+          "ZDARMA-X8KQ": { expiresAt: 1830293999000 },
+          "ZDARMA-3M7P": { expiresAt: 1830293999000 },
+          "ZDARMA-D9W2": { expiresAt: 1830293999000 },
+          "ZDARMA-H5ZN": { expiresAt: 1830293999000 }
+        };
         var VCH_STRIPE = {
           0: { czk: "https://buy.stripe.com/5kQ9ASfPz2qB1wD2OD7Re02", eur: "https://buy.stripe.com/eVq3cu9n7f1v4IP8cX7Re03" },
           1: { czk: "https://buy.stripe.com/00w00i9n71mx6QXeph7Re04", eur: "https://buy.stripe.com/9B614m8j33uF6QX4Wz7Re05" },
@@ -7189,7 +7226,8 @@ var TPL_GEO = {
             errUsed: "Tento poukaz už byl použitý — jeden poukaz platí na jednu písničku.",
             errExpired: "Platnost tohoto poukazu už vypršela (platí 12 měsíců od zakoupení).",
             okApplied: "Poukaz použitý — cena písničky, na kterou platí, se odečetla v košíku.",
-            okPromo: "Poukaz použitý — sleva 100 Kč se odečetla v košíku."
+            okPromo: "Poukaz použitý — sleva 100 Kč se odečetla v košíku.",
+            okFree: "Kód přijat — písničku máte zdarma."
           },
           en: {
             emailLabel: "Your e-mail — we will send the voucher code here after payment",
@@ -7208,7 +7246,8 @@ var TPL_GEO = {
             errUsed: "This voucher has already been used — one voucher covers one song.",
             errExpired: "This voucher has expired (valid for 12 months from purchase).",
             okApplied: "Voucher applied — the price of the song it covers has been deducted in the cart.",
-            okPromo: "Voucher applied — a €4 discount has been deducted in your cart."
+            okPromo: "Voucher applied — a €4 discount has been deducted in your cart.",
+            okFree: "Code accepted — your song is free."
           }
         };
         function vchT() { return currentLang === "en" ? VCH_T.en : VCH_T.cs; }
@@ -7352,6 +7391,36 @@ var TPL_GEO = {
             }
             appliedVoucher = { code: code, lenIdx: -1, disc: promo.disc, discEur: promo.discEur };
             msg(t.okPromo, true);
+            vchSyncInputs();
+            updateSummary();
+            return;
+          }
+          if (!rec && typeof VCH_FREE !== "undefined" && VCH_FREE[code]) {
+            /* tištěná dárková kartička ZDARMA-…: kryje plnou cenu
+               nejdražší písničky v košíku v jakékoli délce (příplatky
+               ne). Písnička, kterou kryje, se přepne do režimu
+               „rovnou" (část „Zaplatím hned") — kartička ji platí teď,
+               ne až po poslechu. Jedno použití hlídá evidence u příjmu
+               objednávky (kód odchází v poli fs-voucher). */
+            var free = VCH_FREE[code];
+            if (Date.now() > free.expiresAt) { msg(t.errExpired, false); return; }
+            var fIdx = -1;
+            cartItems.forEach(function (it, ix) {
+              if (it.type === "voucher") return;
+              if (fIdx < 0 || (it.priceCzk || 0) > (cartItems[fIdx].priceCzk || 0)) fIdx = ix;
+            });
+            if (fIdx < 0) {
+              msg(currentLang === "en"
+                ? "First add a song to your cart — this card covers its full price."
+                : "Nejdřív si do košíku přidejte písničku — kartička vám zaplatí celou její cenu.", false);
+              return;
+            }
+            if (cartItems[fIdx].mode !== "rovnou") {
+              cartItems[fIdx].mode = "rovnou";
+              if (typeof cartSave === "function") cartSave();
+            }
+            appliedVoucher = { code: code, lenIdx: -2 };
+            msg(t.okFree, true);
             vchSyncInputs();
             updateSummary();
             return;
