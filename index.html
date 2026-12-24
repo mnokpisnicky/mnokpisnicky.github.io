@@ -450,6 +450,7 @@
       .price-card .amt { margin-top: 8px; font-size: 21px; font-weight: 700; color: var(--accent); }
       .price-card .pick { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--faint); }
       .price-card.selected .pick { color: var(--accent); }
+      .len-fixed { margin: 4px 0 0; font-size: 16.5px; font-weight: 700; color: var(--ink); }
       .lang-note { margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; }
       .lang-note .amt { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--accent); white-space: nowrap; }
       .lang-note p { color: var(--muted); max-width: 30em; }
@@ -1569,8 +1570,8 @@
       <section class="alt" id="cenik">
         <div class="wrap">
           <div class="sec-head">
-            <h2 data-i18n="pricingH2">Ceník podle délky</h2>
-            <p data-i18n="pricingP">Cena podle délky písničky — kartička i zveřejnění na YouTube jsou v ceně. Dodání do 4 hodin kvůli lidské kontrole. Kliknutím si délku vyberete do objednávky.</p>
+            <h2 data-i18n="pricingH2">Ceník — jedna cena</h2>
+            <p data-i18n="pricingP">Jedna cena pro každou písničku: 299 Kč — délka písničky cca 1:30–4 minuty. Kartička i zveřejnění na YouTube jsou v ceně. Dodání do 4 hodin kvůli lidské kontrole.</p>
           </div>
           <div class="price-list" id="price-list"></div>
           <p class="addons-strip"><span data-i18n="addonsStrip"><strong>Ještě si můžete přiobjednat:</strong> karaoke video <strong>+129 Kč</strong> · text písně v PDF <strong>+59 Kč</strong> · další jazyk se stejnou melodií <strong>+199 Kč</strong></span> <a href="#priplatky" data-i18n="addonsStripLink">Podrobnosti níže</a></p>
@@ -1639,7 +1640,7 @@
         <div class="wrap">
           <div class="dl-demo">
             <h3 data-i18n="voucherH2" style="font-size: clamp(26px, 3.8vw, 34px);">Nevíte, co dát? Darujte písničku.</h3>
-            <p data-i18n="voucherP">Poukaz na písničku na přání podle délky: 299 / 499 / 599 Kč. Platnost 12 měsíců od zakoupení. Po zaplacení vám kód poukazu pošleme e-mailem ihned — obdarovaný si pak písničku objedná s kódem z jakéhokoli zařízení a už nic neplatí.</p>
+            <p data-i18n="voucherP">Poukaz na písničku na přání: 299 Kč — délka písničky cca 1:30–4 minuty. Platnost 12 měsíců od zakoupení. Po zaplacení vám kód poukazu pošleme e-mailem ihned — obdarovaný si pak písničku objedná s kódem z jakéhokoli zařízení a už nic neplatí.</p>
             <div class="vch-buy" id="vch-buy">
               <div class="vch-lens" id="vch-lens" role="group" aria-label="Délka písničky poukazu"></div>
               <div class="vch-row">
@@ -1715,9 +1716,7 @@
                   <strong id="mode-1-t">Nejdřív ukázka zdarma</strong>
                   <span id="mode-1-p">Pošleme vám text ke schválení a obě verze si celé zdarma poslechnete. Platíte, až když se vám písnička líbí.</span>
                   <span class="mode-len-list" id="mode-1-prices">
-                    <button type="button" class="mode-len-row selected" data-mode="ukazka" data-len="0" aria-pressed="true"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">1:30–2 min</span><span class="mlen-price">299 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
-                    <button type="button" class="mode-len-row" data-mode="ukazka" data-len="1" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">2:30–3 min</span><span class="mlen-price">499 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
-                    <button type="button" class="mode-len-row" data-mode="ukazka" data-len="2" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">3:30–4 min</span><span class="mlen-price">599 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="mode-len-row selected" data-mode="ukazka" data-len="0" aria-pressed="true"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">1:30–4 min</span><span class="mlen-price">299 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
                   </span>
                 </span>
               </label>
@@ -1727,9 +1726,7 @@
                   <strong id="mode-2-t">Udělejte mi ji rovnou celou vy — zaplatím hned</strong>
                   <span id="mode-2-p">Celou písničku uděláme za vás a zaplatíte hned — bez schvalování textu a bez poslechu předem.</span>
                   <span class="mode-len-list" id="mode-2-prices">
-                    <button type="button" class="mode-len-row" data-mode="rovnou" data-len="0" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">1:30–2 min</span><span class="mlen-price">299 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
-                    <button type="button" class="mode-len-row" data-mode="rovnou" data-len="1" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">2:30–3 min</span><span class="mlen-price">499 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
-                    <button type="button" class="mode-len-row" data-mode="rovnou" data-len="2" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">3:30–4 min</span><span class="mlen-price">599 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
+                    <button type="button" class="mode-len-row" data-mode="rovnou" data-len="0" aria-pressed="false"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">1:30–4 min</span><span class="mlen-price">299 Kč</span><span class="mlen-check" aria-hidden="true">✓</span></button>
                   </span>
                 </span>
               </label>
@@ -1787,9 +1784,13 @@
                 <input type="text" id="f-songtitle" name="fi-text-nazevpisnicky" maxlength="80" placeholder="Např. Naše píseň" />
                 <span class="hint" id="f-songtitle-hint">Nepovinné — písničku si můžete pojmenovat sami. Když pole necháte prázdné, název vymyslíme my.</span>
               </div>
-              <div class="field">
+              <div class="field" hidden>
                 <label for="f-length">Délka písničky</label>
                 <select id="f-length"></select>
+              </div>
+              <div class="field">
+                <span class="genre-label" id="f-length-fixed-label">Délka písničky</span>
+                <p class="len-fixed" id="f-length-fixed">cca 1:30–4 minuty — jedna cena 299 Kč za každou písničku</p>
               </div>
               <div class="field">
                 <label for="f-lang">Jazyk písničky</label>
@@ -2113,7 +2114,7 @@
                     </ul>
                     <p>Vše dodáváme elektronicky e-mailem — písničku jako odkaz na stránku ke stažení a kartičku jako PDF k vytištění.</p>
                     <h3>3. Ceny</h3>
-                    <p>Cena se řídí aktuálním ceníkem na tomto webu podle zvolené délky písničky: 1:30–2 minuty 299 Kč, 2:30–3 minuty 499 Kč, 3:30–4 minuty 599 Kč. Všechny ceny jsou konečné a jsou uvedeny včetně DPH; <strong>prodávající není plátce DPH</strong>. Dárková kartička i písnička v kterémkoli nabízeném jazyce jsou v ceně, bez příplatku.</p>
+                    <p>Cena písničky je jednotná — 299 Kč. Délka písničky je cca 1:30–4 minuty. Všechny ceny jsou konečné a jsou uvedeny včetně DPH; <strong>prodávající není plátce DPH</strong>. Dárková kartička i písnička v kterémkoli nabízeném jazyce jsou v ceně, bez příplatku.</p>
                     <h3>4. Objednávka a uzavření smlouvy</h3>
                     <p>Objednávka vzniká odesláním objednávkového formuláře na tomto webu (případně e-mailem). <strong>Smlouva je uzavřena okamžikem, kdy prodávající objednávku potvrdí a zákazník uhradí cenu.</strong> Každá objednávka má své číslo, které se při platbě předává platební bráně jako reference platby.</p>
                     <h3>5. Platba</h3>
@@ -2150,7 +2151,7 @@
                     </ul>
                     <p>Everything is delivered electronically by e-mail — the song as a link to a download page and the card as a print-ready PDF.</p>
                     <h3>3. Prices</h3>
-                    <p>Prices follow the current price list on this website, according to the chosen song length: 1:30–2 min €12, 2:30–3 min €20, 3:30–4 min €24. All prices are final and include VAT; <strong>the Seller is not a VAT payer</strong>. The gift card and a song in any offered language are included in the price, with no surcharge.</p>
+                    <p>The song price is flat — €12. Song length is approx. 1:30–4 minutes. All prices are final and include VAT; <strong>the Seller is not a VAT payer</strong>. The gift card and a song in any offered language are included in the price, with no surcharge.</p>
                     <h3>4. Order and conclusion of the contract</h3>
                     <p>An order is created by submitting the order form on this website (or by e-mail). <strong>The contract is concluded when the Seller confirms the order and the customer pays the price.</strong> Every order has its own number, which is passed to the payment gateway as the payment reference.</p>
                     <h3>5. Payment</h3>
@@ -2228,7 +2229,7 @@
                     <input type="text" id="f-voucher-code" placeholder="Např. DAR-XXXX-XXXX-XXXX" autocomplete="off" />
                     <button type="button" class="btn btn-ghost btn-small" id="voucher-apply">Použít poukaz</button>
                   </div>
-                  <span class="hint" id="voucher-hint">Poukaz platí 12 měsíců od zakoupení a jen na délku písničky, na kterou byl koupený. Kód můžete zadat z jakéhokoli zařízení. Po použití se cena té písničky v košíku odečte.</span>
+                  <span class="hint" id="voucher-hint">Poukaz platí 12 měsíců od zakoupení a platí na jednu písničku — délka je cca 1:30–4 minuty. Kód můžete zadat z jakéhokoli zařízení. Po použití se cena té písničky v košíku odečte.</span>
                   <p class="vch-msg" id="voucher-msg" hidden></p>
                 </div>
                 <div class="form-error" id="photo-error" role="alert">
@@ -2405,7 +2406,7 @@
             </ul>
             <p>Vše dodáváme elektronicky e-mailem — písničku jako odkaz na stránku ke stažení a kartičku jako PDF k vytištění.</p>
             <h3>3. Ceny</h3>
-            <p>Cena se řídí aktuálním ceníkem na tomto webu podle zvolené délky písničky: 1:30–2 minuty 299 Kč, 2:30–3 minuty 499 Kč, 3:30–4 minuty 599 Kč. Všechny ceny jsou konečné a jsou uvedeny včetně DPH; <strong>prodávající není plátce DPH</strong>. Dárková kartička i písnička v kterémkoli nabízeném jazyce jsou v ceně, bez příplatku.</p>
+            <p>Cena písničky je jednotná — 299 Kč. Délka písničky je cca 1:30–4 minuty. Všechny ceny jsou konečné a jsou uvedeny včetně DPH; <strong>prodávající není plátce DPH</strong>. Dárková kartička i písnička v kterémkoli nabízeném jazyce jsou v ceně, bez příplatku.</p>
             <h3>4. Objednávka a uzavření smlouvy</h3>
             <p>Objednávka vzniká odesláním objednávkového formuláře na tomto webu (případně e-mailem). <strong>Smlouva je uzavřena okamžikem, kdy prodávající objednávku potvrdí a zákazník uhradí cenu.</strong> Každá objednávka má své číslo, které se při platbě předává platební bráně jako reference platby.</p>
             <h3>5. Platba</h3>
@@ -2446,7 +2447,7 @@
             </ul>
             <p>Everything is delivered electronically by e-mail — the song as a link to a download page and the card as a print-ready PDF.</p>
             <h3>3. Prices</h3>
-            <p>Prices follow the current price list on this website, according to the chosen song length: 1:30–2 min €12, 2:30–3 min €20, 3:30–4 min €24. All prices are final and include VAT; <strong>the Seller is not a VAT payer</strong>. The gift card and a song in any offered language are included in the price, with no surcharge.</p>
+            <p>The song price is flat — €12. Song length is approx. 1:30–4 minutes. All prices are final and include VAT; <strong>the Seller is not a VAT payer</strong>. The gift card and a song in any offered language are included in the price, with no surcharge.</p>
             <h3>4. Order and conclusion of the contract</h3>
             <p>An order is created by submitting the order form on this website (or by e-mail). <strong>The contract is concluded when the Seller confirms the order and the customer pays the price.</strong> Every order has its own number, which is passed to the payment gateway as the payment reference.</p>
             <h3>5. Payment</h3>
@@ -2592,10 +2593,15 @@
           { title: "Tahle noc je naše", hook: "Jedna noc, která patří jen nám dvěma", style: "Romantická", img: "assets/ukazky/ukazka-noc.jpg", audio: "assets/ukazka-noc.mp3", tpl: "assets/sablony/sablona-02.webp", tplName: "Měsíc a hvězdy", win: { l: 11.1, t: 29.9, w: 77.6, h: 32.5 }, alt: "Fotografie páru tančícího večer venku pod řetězem světel" },
           { title: "This Night Is Ours", hook: "Jedna noc, která patří jen nám dvěma", style: "Romantická", en: true, img: "assets/ukazky/ukazka-noc.jpg", audio: "assets/ukazka-noc-en.mp3", tpl: "assets/sablony/sablona-02.webp", tplName: "Měsíc a hvězdy", win: { l: 11.1, t: 29.9, w: 77.6, h: 32.5 }, alt: "Fotografie páru tančícího večer venku pod řetězem světel" }
         ];
+        /* JEDNA CENA + JEDNA DÉLKA (rozhodnutí Milana 25. 12. 2026):
+           299 Kč / €12 za písničku, délka cca 1:30–4 minuty — délka se
+           nikde nevybírá, zákazník vidí jen položku 0. Položky 1 a 2
+           zůstávají v poli jen kvůli zobrazení starších objednávek
+           a uložených košíků (mají stejnou cenu 299 Kč / €12). */
         var LENGTHS = [
-          { label: "1:30–2 minuty", labelEn: "1:30–2 min", price: 299, eur: 12, priceR: 299, eurR: 12 },
-          { label: "2:30–3 minuty", labelEn: "2:30–3 min", price: 499, eur: 20, priceR: 499, eurR: 20 },
-          { label: "3:30–4 minuty", labelEn: "3:30–4 min", price: 599, eur: 24, priceR: 599, eurR: 24 }
+          { label: "1:30–4 minuty", labelEn: "1:30–4 min", price: 299, eur: 12, priceR: 299, eurR: 12 },
+          { label: "2:30–3 minuty", labelEn: "2:30–3 min", price: 299, eur: 12, priceR: 299, eurR: 12 },
+          { label: "3:30–4 minuty", labelEn: "3:30–4 min", price: 299, eur: 12, priceR: 299, eurR: 12 }
         ];
         var currentLang = "cs";
         try { var savedLang = localStorage.getItem("mnok-lang"); if (savedLang === "en" || savedLang === "cs") currentLang = savedLang; else if ((navigator.language || "").toLowerCase().indexOf("en") === 0) currentLang = "en"; } catch (e) {}
@@ -3753,7 +3759,7 @@ var TPL_GEO = {
         /* ---------- pricing + form ---------- */
         var lengthSel = document.getElementById("f-length");
         var langSel = document.getElementById("f-lang");
-        LENGTHS.forEach(function (l, i) {
+        LENGTHS.slice(0, 1).forEach(function (l, i) {
           var o = document.createElement("option");
           o.value = i; o.textContent = lenLabel(l) + " — " + fmt(lenPriceMode(l));
           lengthSel.appendChild(o);
@@ -3763,7 +3769,7 @@ var TPL_GEO = {
           o.value = i; o.textContent = l.custom ? langLabel(l) : (l.extra ? langLabel(l) + " — " + (currentLang==="en"?"surcharge ":"příplatek ") + fmt(l.extra) : langLabel(l) + " — " + (currentLang==="en"?"included":"v ceně"));
           langSel.appendChild(o);
         });
-        lengthSel.value = "0"; /* 1:30–2 minuty jako výchozí */
+        lengthSel.value = "0"; /* jediná délka: cca 1:30–4 minuty */
 
         /* ---------- styly/žánry: zaškrtávací pilulky, 1 až 3 najednou ----------
            Hodnoty (value) jsou natrvalo české názvy žánrů — stejně jako
@@ -3859,11 +3865,12 @@ var TPL_GEO = {
 
         var priceList = document.getElementById("price-list");
         var priceCards = [];
-        LENGTHS.forEach(function (l, i) {
-          var b = document.createElement("button");
+        LENGTHS.slice(0, 1).forEach(function (l, i) {
+          var b = document.createElement("div");
           b.type = "button";
           b.className = "price-card";
-          b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (currentLang === "en" ? "Choose this length" : "Vybrat tuto délku") + '</div>';
+          b.style.gridColumn = "1 / -1";
+          b.innerHTML = '<div class="len">' + (currentLang === "en" ? "approx. " : "cca ") + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (currentLang === "en" ? "One price for every song" : "Jedna cena za každou písničku") + '</div>';
           b.addEventListener("click", function () {
             /* jen označit výběr a přepočítat cenu (updateSummary zvýrazní
                kartu, sladí řádky délek v kartách režimů i živou pilulku
@@ -3880,7 +3887,7 @@ var TPL_GEO = {
            režimem — po přepnutí režimu (nebo jazyka) se překreslí */
         function refreshModePrices() {
           var en = currentLang === "en";
-          priceCards.forEach(function (b, i) { var l = LENGTHS[i]; if (!l) return; b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (en ? "Choose this length" : "Vybrat tuto délku") + '</div>'; });
+          priceCards.forEach(function (b, i) { var l = LENGTHS[i]; if (!l) return; b.innerHTML = '<div class="len">' + (currentLang === "en" ? "approx. " : "cca ") + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (en ? "One price for every song" : "Jedna cena za každou písničku") + '</div>'; });
           for (var li3 = 0; li3 < lengthSel.options.length; li3++) { if (LENGTHS[li3]) lengthSel.options[li3].textContent = lenLabel(LENGTHS[li3]) + " — " + fmt(lenPriceMode(LENGTHS[li3])); }
           renderModeLenRows();
         }
@@ -3901,7 +3908,7 @@ var TPL_GEO = {
             var box = document.getElementById(pair[1]);
             if (!box) return;
             box.innerHTML = "";
-            modeLenRows[pair[0]] = LENGTHS.map(function (L, i) {
+            modeLenRows[pair[0]] = LENGTHS.slice(0, 1).map(function (L, i) {
               var b = document.createElement("button");
               b.type = "button";
               b.className = "mode-len-row";
@@ -4118,8 +4125,9 @@ var TPL_GEO = {
           function totalOf(it) { return priceOf(it) + (eur ? 0 : it.addonsTotal); }
           var subNow = 0, subLater = 0;
           cartItems.forEach(function (it) { var line = totalOf(it) * qtyOf(it); if (it.mode === "rovnou") subNow += line; else subLater += line; });
-          /* poukaz: první písnička své délky v košíku — sleva jde do té
-             části, kde se ta písnička platí */
+          /* poukaz: první písnička v košíku (při jednotné ceně platí
+             koupený poukaz na jakoukoli délku) — sleva jde do té části,
+             kde se ta písnička platí */
           var vAmt = 0, vIdx = -1, vNow = 0, vLater = 0;
           if (appliedVoucher && appliedVoucher.lenIdx === -2) {
             /* dárková kartička ZDARMA-…: kryje plnou cenu NEJDRAŽŠÍ
@@ -4150,7 +4158,7 @@ var TPL_GEO = {
           } else if (appliedVoucher) {
             for (var i = 0; i < cartItems.length; i++) {
               if (cartItems[i].type === "voucher") continue; /* uplatněný poukaz platí písničku, ne další poukaz v košíku */
-              if (cartItems[i].lenIdx === appliedVoucher.lenIdx) { vIdx = i; vAmt = priceOf(cartItems[i]); break; }
+              vIdx = i; vAmt = priceOf(cartItems[i]); break;
             }
             if (vIdx >= 0) { if (cartItems[vIdx].mode === "rovnou") vNow = vAmt; else vLater = vAmt; }
           }
@@ -4211,7 +4219,7 @@ var TPL_GEO = {
             vl.push("Dárkový poukaz č. " + n + " z " + cartItems.length);
             vl.push("Typ položky: dárkový poukaz na písničku na přání (nákup v košíku)");
             vl.push("Délka písničky: " + it.lenLabelCs + " — " + fmtCzk(it.priceCzk));
-            vl.push("Množství: " + qtyOf(it) + "× — každý poukaz dostane vlastní kód z předgenerované zásoby správné délky; kód kupujícímu odešle automaticky systém e-mailem ihned po zaplacení (jeden kód na jeden poukaz), platnost 12 měsíců od zakoupení.");
+            vl.push("Množství: " + qtyOf(it) + "× — každý poukaz dostane vlastní kód z předgenerované zásoby; kód kupujícímu odešle automaticky systém e-mailem ihned po zaplacení (jeden kód na jeden poukaz), platnost 12 měsíců od zakoupení.");
             vl.push("Cena položky celkem: " + fmtCzk(it.priceCzk * qtyOf(it)));
             return vl.join("\n");
           }
@@ -4264,7 +4272,7 @@ var TPL_GEO = {
               : (en ? "Each one is made separately — with its own card and its own customer page." : "Každý kus vyrobíme zvlášť — s vlastní kartičkou i zákaznickou stránkou.")) + '</span>'
             + '<button type="button" class="cart-del" data-del="' + i + '" aria-label="' + (en ? "Remove this item" : "Smazat položku") + '" title="' + (en ? "Remove this item" : "Smazat položku") + '">×</button></div>';
           if (it.type === "voucher") {
-            var vrows = cartSrow(en ? "Song length" : "Délka písničky", cartEsc(lenLabel(LENGTHS[it.lenIdx] || LENGTHS[0])) + " · " + cartFmt(calc.priceOf(it), calc.eur))
+            var vrows = cartSrow(en ? "Song length" : "Délka písničky", (en ? "any length (approx. 1:30–4 min)" : "jakákoli délka (cca 1:30–4 minuty)") + " · " + cartFmt(calc.priceOf(it), calc.eur))
               + cartSrow(en ? "Validity" : "Platnost", en ? "12 months from purchase — the code is e-mailed right after payment" : "12 měsíců od zakoupení — kód pošleme e-mailem ihned po zaplacení");
             return '<div class="cart-item"><div class="cart-item-head"><h3>' + (en ? "Gift voucher" : "Dárkový poukaz") + '</h3><span class="cart-item-price">' + lineTotal + '</span></div>'
               + '<div class="cart-item-rows">' + vrows + '</div>' + foot + '</div>';
@@ -4420,7 +4428,7 @@ var TPL_GEO = {
             sci.innerHTML = cartItems.map(function (it, i) {
               var q = qtyOf(it);
               if (it.type === "voucher") {
-                return '<div class="sum-cart-item"><div class="sci-head"><strong>' + (en ? "Gift voucher" : "Dárkový poukaz") + (q > 1 ? " × " + q : "") + '</strong><span>' + cartFmt(calc.totalOf(it) * q, calc.eur) + '</span></div><div class="sci-sub">' + cartEsc(lenLabel(LENGTHS[it.lenIdx] || LENGTHS[0])) + " · " + (en ? "paid now" : "platí se teď") + '</div></div>';
+                return '<div class="sum-cart-item"><div class="sci-head"><strong>' + (en ? "Gift voucher" : "Dárkový poukaz") + (q > 1 ? " × " + q : "") + '</strong><span>' + cartFmt(calc.totalOf(it) * q, calc.eur) + '</span></div><div class="sci-sub">' + (en ? "any length" : "jakákoli délka") + " · " + (en ? "paid now" : "platí se teď") + '</div></div>';
               }
               var subs = [cartEsc(lenLabel(LENGTHS[it.lenIdx])), cartEsc(itemLangText(it))];
               if (!it.noCard) subs.push(cartEsc(it.motif) + (it.qrOnly ? (en ? " · QR only" : " · jen QR") : ""));
@@ -6201,8 +6209,8 @@ var TPL_GEO = {
           samplesH2: "Listen to the samples",
           samplesP: "The best 30 seconds from each song — listen right here, in Czech and in English. <strong style=\"color:var(--ink)\">This is what your gift card will look like too — with your photo and your song.</strong>",
           samplesNote: "You can find the full songs on the MNOK YouTube channel.",
-          pricingH2: "Pricing by length",
-          pricingP: "Price by song length — the gift card and publishing on YouTube are included. Most languages delivered within 4 hours thanks to a human check (Hungarian, Turkish, Greek and Vietnamese within 24 hours). Click to carry your choice into the order.",
+          pricingH2: "Pricing — one price",
+          pricingP: "One price for every song: €12 — song length approx. 1:30–4 min. The gift card and publishing on YouTube are included. Most languages delivered within 4 hours thanks to a human check (Hungarian, Turkish, Greek and Vietnamese within 24 hours).",
           langFree: "No surcharge",
           langNoteP: "<strong style=\"color:var(--ink)\">A song in a foreign language too — for the same price.</strong> I will translate and adapt the lyrics so they sound natural and singable in that language. All offered languages are included, with no surcharge.",
           langHead: "18 languages included",
@@ -6228,7 +6236,7 @@ var TPL_GEO = {
           cartNowLabel: "To pay now",
           cartLaterLabel: "To pay after listening to the preview",
           voucherH2: "Don't know what to give? Give a song.",
-          voucherP: "Gift voucher for a song by length: €12 / €20 / €24. Valid for 12 months from purchase. After payment we will e-mail you the voucher code right after payment — the recipient then orders their song with the code from any device and pays nothing more.",
+          voucherP: "Gift voucher for a custom song: €12 — song length approx. 1:30–4 min. Valid for 12 months from purchase. After payment we will e-mail you the voucher code right after payment — the recipient then orders their song with the code from any device and pays nothing more.",
           voucherBtn: "Buy a voucher",
           howH2: "How it works",
           step1h: "Choose the occasion",
@@ -6412,6 +6420,10 @@ var TPL_GEO = {
           var stHint = document.getElementById("f-songtitle-hint");
           if (stHint) stHint.textContent = en ? "Optional — you can name the song yourself. If you leave it empty, we'll come up with a title for you." : "Nepovinné — písničku si můžete pojmenovat sami. Když pole necháte prázdné, název vymyslíme my.";
           setLabel("f-length", "Délka písničky", "Song length");
+          var lenFixedLbl = document.getElementById("f-length-fixed-label");
+          if (lenFixedLbl) lenFixedLbl.textContent = en ? "Song length" : "Délka písničky";
+          var lenFixed = document.getElementById("f-length-fixed");
+          if (lenFixed) lenFixed.textContent = en ? "approx. 1:30–4 minutes — one price €12 for every song" : "cca 1:30–4 minuty — jedna cena 299 Kč za každou písničku";
           setLabel("f-lang", "Jazyk písničky", "Song language");
           setLabel("f-voice", "Kdo bude zpívat", "Who will sing");
           setLabel("f-product", "Co chcete vyrobit", "What should we make");
@@ -6462,7 +6474,7 @@ var TPL_GEO = {
           if (delRow) delRow.querySelector("span:last-child").textContent = (langSel && LANGS[langSel.selectedIndex] && LANGS[langSel.selectedIndex].slow) ? (en ? "within 24 hours of payment" : "do 24 hodin od zaplacení") : (en ? "within 4 hours of payment" : "do 4 hodin od zaplacení");
           document.querySelector(".summary .fineprint").textContent = en ? "Secure card payment via Stripe — Visa, Mastercard, Apple Pay and Google Pay. Your card details never reach us. From every sale we contribute through Stripe Climate to CO₂ removal." : "Bezpečná platba kartou přes Stripe — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. Z každého prodeje přispíváme přes Stripe Climate na odstraňování CO₂.";
           /* pricing cards + selects */
-          priceCards.forEach(function (b, i) { var l = LENGTHS[i]; b.innerHTML = '<div class="len">' + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (en ? "Choose this length" : "Vybrat tuto délku") + '</div>'; });
+          priceCards.forEach(function (b, i) { var l = LENGTHS[i]; b.innerHTML = '<div class="len">' + (currentLang === "en" ? "approx. " : "cca ") + lenLabel(l).replace(" minuty", ' <small>minuty</small>').replace(" minutes", ' <small>minutes</small>').replace(" min", ' <small>min</small>') + '</div><div class="amt">' + fmt(lenPriceMode(l)) + '</div><div class="pick">' + (en ? "One price for every song" : "Jedna cena za každou písničku") + '</div>'; });
           for (var li2 = 0; li2 < lengthSel.options.length; li2++) lengthSel.options[li2].textContent = lenLabel(LENGTHS[li2]) + " — " + fmt(lenPriceMode(LENGTHS[li2]));
           for (var gi2 = 0; gi2 < langSel.options.length; gi2++) langSel.options[gi2].textContent = LANGS[gi2].custom ? langLabel(LANGS[gi2]) : langLabel(LANGS[gi2]) + " — " + (en ? "included" : "v ceně");
           /* chips — u každého jazyka i jeho dodací lhůta: většina do 4 hodin,
@@ -6984,7 +6996,7 @@ var TPL_GEO = {
             o.classList.toggle("selected", !!(inp && inp.checked));
           });
           /* shrnutí v režimu „rovnou": stejné ceny jako u ukázky
-             (299/499/599 Kč, EN €12/€20/€24), kartička i lidská kontrola
+             (jednotná cena 299 Kč / €12), kartička i lidská kontrola
              v ceně, ale bez schvalování textu a poslechu předem; sleva za
              doporučení platí stejně jako u ukázky */
           var modeNote = document.getElementById("sum-mode-note");
@@ -7221,8 +7233,8 @@ var TPL_GEO = {
         };
         var VCH_STRIPE = {
           0: { czk: "https://buy.stripe.com/5kQ9ASfPz2qB1wD2OD7Re02", eur: "https://buy.stripe.com/eVq3cu9n7f1v4IP8cX7Re03" },
-          1: { czk: "https://buy.stripe.com/00w00i9n71mx6QXeph7Re04", eur: "https://buy.stripe.com/9B614m8j33uF6QX4Wz7Re05" },
-          2: { czk: "https://buy.stripe.com/4gM9ASdHr9H92AH9h17Re06", eur: "https://buy.stripe.com/3cI9AS0MV7zVgFvcxL7Re07" }
+          1: { czk: "https://buy.stripe.com/5kQ9ASfPz2qB1wD2OD7Re02", eur: "https://buy.stripe.com/eVq3cu9n7f1v4IP8cX7Re03" },
+          2: { czk: "https://buy.stripe.com/5kQ9ASfPz2qB1wD2OD7Re02", eur: "https://buy.stripe.com/eVq3cu9n7f1v4IP8cX7Re03" }
         };
         var VCH_T = {
           cs: {
@@ -7234,7 +7246,7 @@ var TPL_GEO = {
             codeLabel: "Další krok: zaplaťte poukaz",
             payBtn: "Zaplatit kartou přes Stripe",
             redeemLabel: "Mám poukaz — kód",
-            redeemHint: "Poukaz platí 12 měsíců od zakoupení a jen na délku písničky, na kterou byl koupený. Kód můžete zadat z jakéhokoli zařízení. Po použití se cena té písničky v košíku odečte.",
+            redeemHint: "Poukaz platí 12 měsíců od zakoupení a platí na jednu písničku — délka je cca 1:30–4 minuty. Kód můžete zadat z jakéhokoli zařízení. Po použití se cena té písničky v košíku odečte.",
             redeemBtn: "Použít poukaz",
             sumVoucher: "Poukaz",
             errEmpty: "Zadejte kód poukazu.",
@@ -7253,7 +7265,7 @@ var TPL_GEO = {
             codeLabel: "Next step: pay for the voucher",
             payBtn: "Pay by card via Stripe",
             redeemLabel: "I have a voucher — code",
-            redeemHint: "The voucher is valid for 12 months from purchase and only for the song length it was bought for. You can enter the code from any device. Once applied, that song's price is deducted in the cart.",
+            redeemHint: "The voucher is valid for 12 months from purchase and covers one song — length approx. 1:30–4 min. You can enter the code from any device. Once applied, that song's price is deducted in the cart.",
             redeemBtn: "Apply voucher",
             sumVoucher: "Voucher",
             errEmpty: "Enter the voucher code.",
@@ -7323,7 +7335,8 @@ var TPL_GEO = {
         }
         /* hashe předgenerované zásoby prodávaných poukazů:
            SHA-256 kódu bez pomlček (DAR + 12 znaků) -> index délky
-           (0 = 1:30–2 min, 1 = 2:30–3 min, 2 = 3:30–4 min).
+           (index zásoby kódu; od 25. 12. 2026 mají všechny poukazy
+           hodnotu 299 Kč a platí na jakoukoli délku).
            Čitelné kódy jsou jen v interní evidenci zásoby mimo web;
            po vyčerpání zásoby se vygeneruje nová várka a hashe se
            do webu doplní nasazením. */
@@ -7637,17 +7650,13 @@ var TPL_GEO = {
           var li = VCH_HASHES[vchSha256(canon)];
           return (typeof li === "number") ? li : -1;
         }
-        var vchLenIdx = 1;
+        var vchLenIdx = 0;
         function vchRender() {
           var t = vchT();
           var lensEl = document.getElementById("vch-lens");
           if (lensEl) {
-            lensEl.innerHTML = LENGTHS.map(function (L, i) {
-              return '<button type="button" class="vch-len' + (i === vchLenIdx ? " selected" : "") + '" data-vch-len="' + i + '">' + fmt(lenPrice(L)) + "<small>" + lenLabel(L) + "</small></button>";
-            }).join("");
-            lensEl.querySelectorAll(".vch-len").forEach(function (b) {
-              b.addEventListener("click", function () { vchLenIdx = parseInt(b.getAttribute("data-vch-len"), 10); vchRender(); });
-            });
+            /* jediná varianta poukazu: 299 Kč / €12, délka cca 1:30–4 minuty */
+            lensEl.innerHTML = '<span class="vch-len selected">' + fmt(lenPrice(LENGTHS[0])) + "<small>" + lenLabel(LENGTHS[0]) + "</small></span>";
           }
           var set = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
           set("vch-email-label", t.emailLabel);
@@ -7807,14 +7816,14 @@ var TPL_GEO = {
              uplatněný kód odchází v poli fs-voucher. */
           var paidLenIdx = vchPaidLenIdx(code);
           if (paidLenIdx < 0) { msg(t.errUnknown, false); return; }
-          /* poukaz se váže na písničku své délky v košíku — bez ní v košíku
-             se neuplatní */
-          var hasMatch = false;
-          cartItems.forEach(function (it) { if (it.type !== "voucher" && it.lenIdx === paidLenIdx) hasMatch = true; });
-          if (!hasMatch) {
+          /* poukaz platí na první písničku v košíku (jednotná cena,
+             jakákoli délka) — bez písničky v košíku se neuplatní */
+          var hasSongV = false;
+          cartItems.forEach(function (it) { if (it.type !== "voucher") hasSongV = true; });
+          if (!hasSongV) {
             msg(currentLang === "en"
-              ? "This voucher is for a " + lenLabel(LENGTHS[paidLenIdx]) + " song, but there is no such song in your cart. Add one first, or use a different voucher."
-              : "Poukaz je na délku " + lenLabel(LENGTHS[paidLenIdx]) + ", ale v košíku takovou písničku nemáte. Nejdřív ji do košíku přidejte, nebo použijte jiný poukaz.", false);
+              ? "First add a song to your cart — this voucher covers its price."
+              : "Nejdřív si do košíku přidejte písničku — poukaz vám odečte její cenu.", false);
             return;
           }
           appliedVoucher = { code: code, lenIdx: paidLenIdx };
@@ -8984,12 +8993,12 @@ var TPL_GEO = {
             '<h4 style="margin-top:20px;font-family:var(--font-display)">' + t.refBonusH + "</h4>" + bonus + "</div>";
         }
         var pvVch = null;
-        var pvVchLen = 1;
+        var pvVchLen = 0;
         var pvReviewStars = 0;
         function pvVoucherHtml(rec) {
           var t = pvT();
           var lens = "";
-          for (var i = 0; i < LENGTHS.length; i++) {
+          for (var i = 0; i < 1; i++) {
             lens += '<button type="button" class="vch-len' + (pvVchLen === i ? " selected" : "") + '" data-pv-vch-len="' + i + '">' + fmt(lenPrice(LENGTHS[i])) + "<small>" + pvEsc(lenLabel(LENGTHS[i])) + "</small></button>";
           }
           var done = "";
