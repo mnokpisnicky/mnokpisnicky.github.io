@@ -131,6 +131,14 @@
         </div>
         <p class="msg" id="activate-msg" hidden></p>
       </form>
+      <p style="margin:14px 0 0">
+        <button type="button" class="btn btn-ghost" id="scan-btn">Naskenovat QR kód fotoaparátem</button>
+      </p>
+      <div id="scan-box" hidden style="margin-top:12px">
+        <video id="scan-video" playsinline muted style="width:100%;max-width:420px;border-radius:12px;background:#000"></video>
+        <p class="hint" id="scan-hint">Namiřte fotoaparát na QR kód „Objednejte“ na kartičce.</p>
+        <p style="margin:8px 0 0"><button type="button" class="btn btn-ghost btn-small" id="scan-stop">Zavřít fotoaparát</button></p>
+      </div>
     </div>
 
     <div class="card">
@@ -302,6 +310,96 @@
     var zUrl = new URLSearchParams(location.search).get("kod");
     if (zUrl && token) { $("ak-kod").value = zUrl.trim().toUpperCase(); }
   } catch (e) {}
+
+        /* skenování QR kódu fotoaparátem přímo na stránce (vedle ručního opsání):
+     QR „Objednejte“ na kartičce obsahuje odkaz mnokmusic.com/?kod=MNOK-…,
+     kód z něj vytáhneme a rovnou aktivujeme */
+  var scanStream = null, scanTimer = null, scanDetector = null, scanBusy = false;
+  function scanZastav() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; }
+    $("scan-box").hidden = true;
+  }
+  function kodZTextu(text) {
+    if (!text) return null;
+    var t = String(text).trim();
+    var m = t.match(/[?&]kod=([A-Za-z0-9-]+)/);
+    if (m) return m[1].toUpperCase();
+    m = t.toUpperCase().match(/MNOK-\d{3}-[A-Z0-9]{4}/);
+    if (m) return m[0];
+    return null;
+  }
+  function scanNalezen(text) {
+    var kod = kodZTextu(text);
+    if (kod) {
+      scanZastav();
+      $("ak-kod").value = kod;
+      var f = $("activate-form");
+      if (f.requestSubmit) f.requestSubmit();
+      else f.dispatchEvent(new Event("submit", { cancelable: true }));
+      return;
+    }
+    if (/^SPD/i.test(String(text || ""))) {
+      $("scan-hint").textContent = "Tohle je platební QR kód pro zákazníka. Naskenujte prosím QR kód s nápisem „Objednejte“.";
+    }
+  }
+  function scanKrok(video, canvas) {
+    if (!scanStream || scanBusy) return;
+    scanBusy = true;
+    var hotovo = function () { scanBusy = false; };
+    if (scanDetector) {
+      scanDetector.detect(video).then(function (codes) {
+        if (codes && codes.length) scanNalezen(codes[0].rawValue);
+        hotovo();
+      }).catch(hotovo);
+      return;
+    }
+    if (typeof jsQR === "function" && video.readyState === video.HAVE_ENOUGH_DATA) {
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var res = jsQR(img.data, img.width, img.height);
+      if (res && res.data) scanNalezen(res.data);
+    }
+    hotovo();
+  }
+  $("scan-btn").addEventListener("click", function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      zprava($("activate-msg"), "Tento prohlížeč fotoaparát nepodporuje. Kód prosím opište ručně.", false);
+      return;
+    }
+    var start = function () {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(function (stream) {
+          scanStream = stream;
+          var video = $("scan-video");
+          video.srcObject = stream;
+          $("scan-box").hidden = false;
+          $("scan-hint").textContent = "Namiřte fotoaparát na QR kód „Objednejte“ na kartičce.";
+          return video.play();
+        })
+        .then(function () {
+          var canvas = document.createElement("canvas");
+          scanTimer = setInterval(function () { scanKrok($("scan-video"), canvas); }, 250);
+        })
+        .catch(function () {
+          zprava($("activate-msg"), "Fotoaparát se nepodařilo otevřít. Povolte prosím přístup k fotoaparátu, nebo kód opište ručně.", false);
+        });
+    };
+    if ("BarcodeDetector" in window) {
+      try { scanDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { scanDetector = null; }
+      start();
+    } else {
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js";
+      s.onload = start;
+      s.onerror = function () { zprava($("activate-msg"), "Skenování se nepodařilo načíst. Kód prosím opište ručně.", false); };
+      document.head.appendChild(s);
+    }
+  });
+  $("scan-stop").addEventListener("click", scanZastav);
+
 
   nactiPrehled();
 })();
