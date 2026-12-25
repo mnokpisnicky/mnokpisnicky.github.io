@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Partnerský program – MNOK Písnička na přání</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0b10; --panel: #181420; --panel-2: #1f1a2b; --line: #2c2539;
+    --ink: #f6f1e7; --muted: #b3a898; --accent: #ffb03a; --accent-ink: #1c1206;
+    --ok: #7dd87d; --bad: #ff9a7a; --radius: 18px;
+    --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: 34px; margin: 8px 0 4px; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 16px; font-family: var(--font-body); }
+  input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: 700; font-family: var(--font-body); }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn-small { padding: 9px 16px; font-size: 15px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row .grow { flex: 1 1 220px; }
+  .msg { margin: 12px 0 0; font-weight: 600; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 14.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .stav { font-weight: 700; }
+  .stav-novy { color: var(--muted); } .stav-aktivovany { color: var(--accent); }
+  .stav-zaplaceny { color: var(--ok); } .stav-pouzity { color: #9ecbff; }
+  .sumcards { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sumcard { flex: 1 1 180px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .sumcard .cislo { font-family: var(--font-display); font-size: 28px; font-weight: 800; }
+  .sumcard .popisek { color: var(--muted); font-size: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logo { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  .prepinac { margin-top: 14px; }
+  .prepinac button { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 15.5px; font-weight: 700; padding: 0; text-decoration: underline; }
+  .scrollx { overflow-x: auto; }
+  @media (max-width: 560px) { h1 { font-size: 28px; } th, td { padding: 7px 5px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">MNOK <span>– Písnička na přání</span></div>
+    <button type="button" class="btn btn-ghost btn-small" id="logout-btn" hidden>Odhlásit se</button>
+  </div>
+  <h1>Partnerský program pro prodejny</h1>
+  <p class="sub">Prodávejte ve své prodejně písničku na přání s hrací kartičkou za 250 Kč a získávejte provizi z každého prodeje. Peníze od zákazníků jdou vždy přímo nám — vy jen vydáte kartičku a aktivujete její kód.</p>
+
+  <div class="card">
+    <h2>Provize</h2>
+    <p class="hint" style="margin-top:0">Provize se počítá z pořadí zaplacených objednávek vaší prodejny v kalendářním měsíci. O každé provizi vám hned po zaplacení přijde e-mail.</p>
+    <table>
+      <tr><th>Zaplacené objednávky v měsíci</th><th>Provize</th><th>Z ceny 250 Kč</th></tr>
+      <tr><td>1.–9.</td><td>15&nbsp;%</td><td>37,50&nbsp;Kč</td></tr>
+      <tr><td>10.–19.</td><td>20&nbsp;%</td><td>50&nbsp;Kč</td></tr>
+      <tr><td>20.–49.</td><td>25&nbsp;%</td><td>62,50&nbsp;Kč</td></tr>
+      <tr><td>50. a další</td><td>30&nbsp;%</td><td>75&nbsp;Kč</td></tr>
+    </table>
+  </div>
+
+  <!-- přihlášení / registrace -->
+  <div class="card" id="auth-card">
+    <div id="login-box">
+      <h2>Přihlášení prodejny</h2>
+      <form id="login-form">
+        <label for="li-email">E-mail</label>
+        <input type="email" id="li-email" required autocomplete="username" />
+        <label for="li-heslo">Heslo</label>
+        <input type="password" id="li-heslo" required autocomplete="current-password" />
+        <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent">Přihlásit se</button></p>
+        <p class="msg" id="login-msg" hidden></p>
+      </form>
+      <p class="prepinac">Ještě nemáte partnerský účet? <button type="button" id="show-register">Zaregistrovat prodejnu</button></p>
+    </div>
+    <div id="register-box" hidden>
+      <h2>Registrace prodejny</h2>
+      <form id="register-form">
+        <label for="rg-nazev">Název prodejny</label>
+        <input type="text" id="rg-nazev" required placeholder="Např. Květinářství U růže, Brno" />
+        <label for="rg-email">E-mail prodejny</label>
+        <input type="email" id="rg-email" required autocomplete="username" placeholder="Sem budou chodit zprávy o provizích" />
+        <label for="rg-heslo">Heslo (aspoň 8 znaků)</label>
+        <input type="password" id="rg-heslo" required minlength="8" autocomplete="new-password" />
+        <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent">Vytvořit účet</button></p>
+        <p class="msg" id="register-msg" hidden></p>
+      </form>
+      <p class="hint">Po registraci vám přidělíme číslo prodejny. Kartičky s kódy vám pošleme e-mailem jako PDF k vytištění — sami si je pak aktivujete při vydání zákazníkovi.</p>
+      <p class="prepinac">Už máte účet? <button type="button" id="show-login">Přihlásit se</button></p>
+    </div>
+  </div>
+
+  <!-- přehled po přihlášení -->
+  <div id="dash" hidden>
+    <div class="card">
+      <h2 id="dash-title">Moje prodejna</h2>
+      <div class="sumcards">
+        <div class="sumcard"><div class="cislo" id="sum-mesic-pocet">–</div><div class="popisek">zaplacených tento měsíc</div></div>
+        <div class="sumcard"><div class="cislo" id="sum-mesic-provize">–</div><div class="popisek">provize tento měsíc</div></div>
+        <div class="sumcard"><div class="cislo" id="sum-celkem">–</div><div class="popisek">celková provize k vyplacení</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aktivace kódu z kartičky</h2>
+      <p class="hint" style="margin-top:0">Když kartičku vydáte zákazníkovi, její kód hned aktivujte — naskenováním QR kódu „Objednejte“ svým přihlášeným telefonem, nebo opsáním kódu sem. Neaktivní kartička zákazníkovi nefunguje.</p>
+      <form id="activate-form">
+        <div class="row">
+          <div class="grow">
+            <label for="ak-kod" style="margin-top:0">Kód z kartičky</label>
+            <input type="text" id="ak-kod" placeholder="Např. MNOK-001-7X4Q" autocomplete="off" style="text-transform:uppercase" />
+          </div>
+          <button type="submit" class="btn btn-accent">Aktivovat kód</button>
+        </div>
+        <p class="msg" id="activate-msg" hidden></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Moje kódy</h2>
+      <div class="scrollx">
+        <table>
+          <thead><tr><th>Kód</th><th>Variabilní symbol</th><th>Stav</th><th>Provize</th><th>Zaplaceno</th></tr></thead>
+          <tbody id="kody-body"><tr><td colspan="5" class="hint">Načítám…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="hint">Stavy: <strong>nový</strong> = kartička ještě nebyla vydaná, <strong>aktivovaný</strong> = vydaná zákazníkovi, čeká se na platbu, <strong>zaplacený</strong> = platba dorazila a provize je vaše, <strong>použitý</strong> = zákazník si písničku objednal. Osobní údaje zákazníků tu z důvodu ochrany soukromí nevidíte.</p>
+    </div>
+
+    <div class="card">
+      <h2>Měsíční součty</h2>
+      <div class="scrollx">
+        <table>
+          <thead><tr><th>Měsíc</th><th>Zaplacených objednávek</th><th>Provize</th></tr></thead>
+          <tbody id="mesice-body"><tr><td colspan="3" class="hint">Zatím žádné zaplacené objednávky.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="hint">Provizi vyplácíme měsíčně na základě vašeho přehledu výše a faktury, kterou nám za provizi vystavíte.</p>
+    </div>
+  </div>
+
+  <p class="hint">Potřebujete pomoct? Napište nám na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.</p>
+</div>
+
+<script>
+(function () {
+  var API = "https://mnok-partner.mnokpisnicky.workers.dev";
+  var LS = "mnokPartnerToken";
+  var token = null;
+  try { token = localStorage.getItem(LS); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var STAVY = { novy: "nový", aktivovany: "aktivovaný", zaplaceny: "zaplacený", pouzity: "použitý" };
+  function kc(n) { return Number(n || 0).toFixed(2).replace(".", ",") + " Kč"; }
+  function datum(iso) {
+    if (!iso) return "—";
+    try { return new Date(iso).toLocaleDateString("cs-CZ"); } catch (e) { return "—"; }
+  }
+  function zprava(el, text, ok) {
+    el.hidden = false;
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "bad");
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { "content-type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    return fetch(API + path, { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); });
+  }
+
+  function ukazAuth() {
+    $("auth-card").hidden = false;
+    $("dash").hidden = true;
+    $("logout-btn").hidden = true;
+  }
+  function ukazDash() {
+    $("auth-card").hidden = true;
+    $("dash").hidden = false;
+    $("logout-btn").hidden = false;
+  }
+
+  function vykresli(data) {
+    $("dash-title").textContent = data.partner.nazev + " (prodejna č. " + data.partner.id + ")";
+    var ted = new Date();
+    var klic = ted.getFullYear() + "-" + String(ted.getMonth() + 1).padStart(2, "0");
+    var m = data.mesice[klic] || { pocet: 0, provize: 0 };
+    $("sum-mesic-pocet").textContent = m.pocet;
+    $("sum-mesic-provize").textContent = kc(m.provize);
+    $("sum-celkem").textContent = kc(data.celkemProvize);
+    var tb = $("kody-body");
+    tb.innerHTML = "";
+    if (!data.kody.length) {
+      tb.innerHTML = '<tr><td colspan="5" class="hint">Zatím nemáte žádné kódy. Kartičky s kódy vám pošleme e-mailem po dokončení registrace.</td></tr>';
+    }
+    data.kody.slice().reverse().forEach(function (k) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td></td><td></td><td></td><td></td><td></td>";
+      tr.children[0].textContent = k.kod;
+      tr.children[1].textContent = k.vs;
+      var st = document.createElement("span");
+      st.className = "stav stav-" + k.stav;
+      st.textContent = STAVY[k.stav] || k.stav;
+      tr.children[2].appendChild(st);
+      tr.children[3].textContent = (k.stav === "zaplaceny" || k.stav === "pouzity") ? kc(k.provize) : "—";
+      tr.children[4].textContent = datum(k.zaplaceno);
+      tb.appendChild(tr);
+    });
+    var mb = $("mesice-body");
+    mb.innerHTML = "";
+    var klice = Object.keys(data.mesice).sort().reverse();
+    if (!klice.length) mb.innerHTML = '<tr><td colspan="3" class="hint">Zatím žádné zaplacené objednávky.</td></tr>';
+    klice.forEach(function (k2) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td></td><td></td><td></td>";
+      tr.children[0].textContent = k2;
+      tr.children[1].textContent = data.mesice[k2].pocet;
+      tr.children[2].textContent = kc(data.mesice[k2].provize);
+      mb.appendChild(tr);
+    });
+  }
+
+  function nactiPrehled() {
+    if (!token) { ukazAuth(); return; }
+    api("/api/me").then(function (res) {
+      if (res.status !== 200) { token = null; try { localStorage.removeItem(LS); } catch (e) {} ukazAuth(); return; }
+      ukazDash();
+      vykresli(res.j);
+    }).catch(function () { ukazAuth(); });
+  }
+
+  $("login-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    api("/api/login", { method: "POST", body: { email: $("li-email").value, heslo: $("li-heslo").value } })
+      .then(function (res) {
+        if (res.status !== 200) { zprava($("login-msg"), res.j.chyba || "Přihlášení se nepodařilo.", false); return; }
+        token = res.j.token;
+        try { localStorage.setItem(LS, token); } catch (e) {}
+        nactiPrehled();
+      })
+      .catch(function () { zprava($("login-msg"), "Nepodařilo se spojit se serverem. Zkuste to prosím znovu.", false); });
+  });
+
+  $("register-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    api("/api/register", { method: "POST", body: { nazev: $("rg-nazev").value, email: $("rg-email").value, heslo: $("rg-heslo").value } })
+      .then(function (res) {
+        if (res.status !== 201) { zprava($("register-msg"), res.j.chyba || "Registrace se nepodařila.", false); return; }
+        zprava($("register-msg"), "Účet je vytvořený, vaše číslo prodejny je " + res.j.partner.id + ". Teď se prosím přihlaste.", true);
+        $("register-box").hidden = true;
+        $("login-box").hidden = false;
+        $("li-email").value = $("rg-email").value;
+      })
+      .catch(function () { zprava($("register-msg"), "Nepodařilo se spojit se serverem. Zkuste to prosím znovu.", false); });
+  });
+
+  $("show-register").addEventListener("click", function () { $("login-box").hidden = true; $("register-box").hidden = false; });
+  $("show-login").addEventListener("click", function () { $("register-box").hidden = true; $("login-box").hidden = false; });
+
+  $("logout-btn").addEventListener("click", function () {
+    api("/api/logout", { method: "POST" }).catch(function () {});
+    token = null;
+    try { localStorage.removeItem(LS); } catch (e) {}
+    ukazAuth();
+  });
+
+  $("activate-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var kod = $("ak-kod").value.trim().toUpperCase();
+    if (!kod) { zprava($("activate-msg"), "Nejdřív prosím zadejte kód z kartičky.", false); return; }
+    api("/api/activate", { method: "POST", body: { kod: kod } })
+      .then(function (res) {
+        if (res.status !== 200) { zprava($("activate-msg"), res.j.chyba || "Aktivace se nepodařila.", false); return; }
+        zprava($("activate-msg"), "Kód " + kod + " je aktivovaný. Zákazník teď může zaplatit převodem podle kartičky.", true);
+        $("ak-kod").value = "";
+        nactiPrehled();
+      })
+      .catch(function () { zprava($("activate-msg"), "Nepodařilo se spojit se serverem. Zkuste to prosím znovu.", false); });
+  });
+
+  /* aktivace naskenováním QR „Objednejte“ na kartičce: odkaz vede na
+     mnokmusic.com/?kod=… – když je obsluha přihlášená tady, kód z adresy
+     rovnou předvyplníme do aktivačního pole */
+  try {
+    var zUrl = new URLSearchParams(location.search).get("kod");
+    if (zUrl && token) { $("ak-kod").value = zUrl.trim().toUpperCase(); }
+  } catch (e) {}
+
+  nactiPrehled();
+})();
+</script>
+</body>
+</html>

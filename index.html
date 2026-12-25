@@ -1697,6 +1697,7 @@
           <input type="hidden" name="fi-text-celkem" id="fs-total" value="" />
           <input type="hidden" name="fi-text-platba" id="fs-payment" value="" />
           <input type="hidden" name="fi-text-poukaz" id="fs-voucher" value="" />
+          <input type="hidden" name="fi-text-partnerkod" id="fs-partner" value="" />
           <input type="hidden" name="fi-text-doporuceni" id="fs-ref" value="" />
           <input type="hidden" name="fi-text-jazykstranky" id="fs-pagelang" value="" />
           <input type="hidden" name="fi-text-souhlas" value="ano (zaškrtnuto ve formuláři)" />
@@ -2231,6 +2232,15 @@
                   </div>
                   <span class="hint" id="voucher-hint">Poukaz platí 12 měsíců od zakoupení a platí na jednu písničku — délka je cca 1:30–4 minuty. Kód můžete zadat z jakéhokoli zařízení. Po použití se cena té písničky v košíku odečte.</span>
                   <p class="vch-msg" id="voucher-msg" hidden></p>
+                </div>
+                <div class="field full vch-field">
+                  <label for="f-partner-code">Kód z prodejny (např. z květinářství)</label>
+                  <div class="vch-apply-row">
+                    <input type="text" id="f-partner-code" placeholder="Např. MNOK-001-7X4Q" autocomplete="off" />
+                    <button type="button" class="btn btn-ghost btn-small" id="partner-apply">Ověřit kód</button>
+                  </div>
+                  <span class="hint">Kartičku s kódem dostanete v partnerské prodejně. Písničku (250 Kč) zaplatíte převodem podle údajů na kartičce — jakmile platba dorazí, kód se tu odemkne a objednávku odešlete bez platby kartou. Kód platí na jednu písničku v režimu „rovnou“, bez příplatků a bez kombinace s poukazem.</span>
+                  <p class="vch-msg" id="partner-msg" hidden></p>
                 </div>
                 <div class="form-error" id="photo-error" role="alert">
                   <strong>Chybí vaše fotka.</strong> <span id="photo-error-text">Vybrali jste kartičku s fotkou, ale žádnou vlastní fotku jste zatím nenahráli — v náhledu je jen ukázková fotka motivu. Bez vaší fotky objednávku nelze odeslat, jinak by kartička dorazila bez ní.</span>
@@ -7041,12 +7051,29 @@ var TPL_GEO = {
           if (!currentOrder) currentOrder = genOrder();
           updateSummary();
           var calcNow = cartCalc();
+          /* partnerský kód z prodejny: je-li ověřený jako zaplacený, musí
+             objednávka obsahovat právě jednu písničku v režimu „rovnou"
+             bez příplatků a bez poukazu/slevy — jinak se odeslání zastaví
+             s vysvětlením (kód kryje 250 Kč uhrazených převodem) */
+          var partnerKod = (typeof window.mnokPartnerPaidKod === "function") ? window.mnokPartnerPaidKod() : null;
+          var partnerMode = false;
+          if (partnerKod) {
+            var partnerProblem = (typeof window.mnokPartnerCartProblem === "function")
+              ? window.mnokPartnerCartProblem(cartItems, calcNow) : null;
+            if (partnerProblem) {
+              ev.preventDefault();
+              alert(partnerProblem);
+              return;
+            }
+            partnerMode = true;
+          }
           var firstRovnou = -1;
           for (var fi0 = 0; fi0 < cartItems.length; fi0++) { if (cartItems[fi0].mode === "rovnou") { firstRovnou = fi0; break; } }
           currentOrder.li = firstRovnou >= 0 ? cartItems[firstRovnou].lenIdx : cartItems[0].lenIdx;
           /* platí se jen část „teď" (písničky rovnou); ukázky se platí až
              po poslechu na jejich zákaznických stránkách */
           currentOrder.total = calcNow.totalNow;
+          if (partnerMode) currentOrder.total = 0; /* uhrazeno převodem přes prodejnu – kartou se neplatí */
           var li = LENGTHS[currentOrder.li];
           var en = currentLang === "en";
           var email = document.getElementById("f-email").value.trim();
@@ -7062,6 +7089,11 @@ var TPL_GEO = {
           document.getElementById("fs-stream").value = cartItems.map(function (it, i) { return "p\u00edsni\u010dka " + (i + 1) + ": " + (it.stream ? "ano \u2014 zdarma" : "ne"); }).join(", ");
           document.getElementById("fs-total").value = cartFmt(currentOrder.total, calcNow.eur) + (calcNow.totalLater > 0 ? " (k zaplacen\u00ed te\u010f) + " + cartFmt(calcNow.totalLater, calcNow.eur) + " po poslechu uk\u00e1zek" : "");
           document.getElementById("fs-payment").value = "Stripe (" + (calcNow.eur ? "EUR" : "CZK") + "), client_reference_id=" + currentOrder.code;
+          if (partnerMode) {
+            document.getElementById("fs-total").value = "250 Kč — uhrazeno převodem přes partnerskou prodejnu (kód " + partnerKod + ")";
+            document.getElementById("fs-payment").value = "Uhrazeno převodem na účet (partnerský kód " + partnerKod + "), 250 Kč";
+            document.getElementById("fs-partner").value = partnerKod;
+          }
           /* dárkový poukaz uplatněný v košíku (váže se na písničku své
              délky) — po odeslání se označí jako použitý */
           var vchAppliedNow = calcNow.vAmt > 0;
@@ -7105,6 +7137,7 @@ var TPL_GEO = {
             if (refAppliedNow && typeof refMarkUsed === "function") refMarkUsed();
             var fileInput = document.getElementById("ed-photo");
             try { if (fileInput) fileInput.value = ""; } catch (eClr) {}
+            if (partnerMode && typeof window.mnokPartnerRedeem === "function") window.mnokPartnerRedeem(partnerKod, currentOrder.code);
             try { form.submit(); } catch (eSub) {}
             clearCartAfterOrder();
             return;
@@ -7130,6 +7163,7 @@ var TPL_GEO = {
           payload["fi-sender-email"] = email;
           payload["fi-text-replyto"] = email;
           payload["fi-text-cena"] = cartFmt(currentOrder.total, calcNow.eur);
+          if (partnerMode) payload["fi-text-cena"] = "250 Kč (uhrazeno převodem, partnerský kód " + partnerKod + ")";
           payload["fi-text-mena"] = en ? "EUR" : "CZK";
           var orderCode = currentOrder.code;
           /* fotky položek košíku: každá položka nese vlastní fotku
@@ -7154,6 +7188,7 @@ var TPL_GEO = {
              hlídá evidence objednávek u příjmu, stejně jako u ZDARMA kódů */
           if (refAppliedNow && typeof refMarkUsed === "function") refMarkUsed();
           addToQueue({ orderCode: orderCode, payload: payload, createdAt: Date.now(), lastAttempt: Date.now(), attempts: 1 });
+          if (partnerMode && typeof window.mnokPartnerRedeem === "function") window.mnokPartnerRedeem(partnerKod, orderCode);
           /* objednávka je bezpečně ve frontě — košík se vyprázdní, aby se
              stejné písničky neobjednaly dvakrát */
           clearCartAfterOrder();
@@ -9751,5 +9786,103 @@ var TPL_GEO = {
     </script>
   <script data-goatcounter="https://mnokmusic.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+  <script>
+    /* ================================================================
+       PARTNERSKÝ KÓD Z PRODEJNY (květinářství) — ověření přes worker
+       mnok-partner. Kód kryje jednu písničku za 250 Kč uhrazenou
+       převodem na účet; po ověření stavu „zaplaceny" se objednávka
+       odešle bez platby kartou (napojení je v hlavním handleru
+       odeslání přes window.mnokPartnerPaidKod / mnokPartnerCartProblem
+       / mnokPartnerRedeem). Běžné objednávky bez kódu se nemění.
+       ================================================================ */
+    (function () {
+      var API = "https://mnok-partner.mnokpisnicky.workers.dev";
+      var input = document.getElementById("f-partner-code");
+      var btn = document.getElementById("partner-apply");
+      var msg = document.getElementById("partner-msg");
+      var submitBtn = document.getElementById("submit-btn");
+      var puvodniTextTlacitka = submitBtn ? submitBtn.textContent : "";
+      var overeny = null; // { kod, stav }
+
+      function ukaz(text, ok) {
+        if (!msg) return;
+        msg.hidden = false;
+        msg.textContent = text;
+        msg.style.color = ok ? "#7dd87d" : "#ff9a7a";
+      }
+      function reset() {
+        overeny = null;
+        if (submitBtn) submitBtn.textContent = puvodniTextTlacitka;
+      }
+      window.mnokPartnerPaidKod = function () {
+        return overeny && overeny.stav === "zaplaceny" ? overeny.kod : null;
+      };
+      window.mnokPartnerCartProblem = function (items, calc) {
+        if (!items || items.length !== 1) return "Kód z prodejny platí na právě jednu písničku. Nechte prosím v košíku jen jednu písničku, nebo kód nepoužívejte.";
+        var it = items[0];
+        if (it.type === "voucher") return "Kód z prodejny nejde použít na nákup poukazu. Nechte prosím v košíku jen písničku.";
+        var q = parseInt(it.qty, 10); if (!(q > 0)) q = 1;
+        if (q !== 1) return "Kód z prodejny platí na jednu písničku v počtu 1 kus.";
+        if (it.mode !== "rovnou") return "Kód z prodejny platí na písničku v režimu „rovnou“ (bez ukázky) — přepněte prosím režim písničky v košíku, nebo kód nepoužívejte.";
+        if (it.addonsTotal > 0) return "Kód z prodejny nekryje příplatky (karaoke, PDF, další jazyk). Odeberte prosím příplatky, nebo kód nepoužívejte.";
+        if (calc && (calc.vAmt > 0 || calc.ref > 0)) return "Kód z prodejny nejde kombinovat s poukazem ani slevou za doporučení.";
+        return null;
+      };
+      window.mnokPartnerRedeem = function (kod, objednavka) {
+        try {
+          fetch(API + "/api/redeem", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ kod: kod, objednavka: objednavka || "" }),
+            keepalive: true,
+          }).catch(function () {});
+        } catch (e) {}
+      };
+
+      function over(kod) {
+        kod = String(kod || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!kod) { ukaz("Nejdřív prosím zadejte kód z kartičky.", false); return; }
+        if (input) input.value = kod;
+        ukaz("Ověřuji kód…", true);
+        fetch(API + "/api/check?kod=" + encodeURIComponent(kod))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            overeny = { kod: kod, stav: j.stav };
+            if (j.stav === "zaplaceny") {
+              ukaz("Kód je zaplacený převodem (250 Kč) — písnička je uhrazená. Přidejte ji do košíku v režimu „rovnou“ a odešlete objednávku, kartu nebudete potřebovat.", true);
+              if (submitBtn) submitBtn.textContent = "Odeslat objednávku (uhrazeno převodem)";
+            } else if (j.stav === "aktivovany") {
+              ukaz("Kód je vydaný prodejnou, ale platba převodem zatím nedorazila. Jakmile platba dorazí, kód půjde použít — zkuste to prosím později.", false);
+            } else if (j.stav === "novy") {
+              ukaz("Tento kód musí nejdřív aktivovat prodejna, která vám kartičku dala — řekněte si prosím o aktivaci u obsluhy.", false);
+            } else if (j.stav === "pouzity") {
+              ukaz("Tento kód už byl použitý na jinou objednávku.", false);
+            } else {
+              overeny = null;
+              ukaz("Tento kód neznáme — zkontrolujte prosím jeho opis na kartičce.", false);
+            }
+          })
+          .catch(function () {
+            overeny = null;
+            ukaz("Kód se teď nepodařilo ověřit (spojení). Zkuste to prosím za chvíli znovu.", false);
+          });
+      }
+
+      if (btn) btn.addEventListener("click", function () { over(input ? input.value : ""); });
+      if (input) input.addEventListener("input", function () {
+        if (overeny && input.value.trim().toUpperCase() !== overeny.kod) reset();
+      });
+      /* odkaz z QR kódu na kartičce: mnokmusic.com/?kod=MNOK-001-XXXX předvyplní pole */
+      try {
+        var zUrl = new URLSearchParams(location.search).get("kod");
+        if (zUrl && /^MNOK-\d{3}-[A-Z0-9]{4}$/i.test(zUrl.trim())) {
+          if (input) input.value = zUrl.trim().toUpperCase();
+          over(zUrl);
+          var sekce = document.getElementById("objednavka") || document.getElementById("order-form");
+          if (sekce) setTimeout(function () { sekce.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
