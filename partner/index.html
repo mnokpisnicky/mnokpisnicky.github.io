@@ -63,16 +63,16 @@
     <button type="button" class="btn btn-ghost btn-small" id="logout-btn" hidden>Odhlásit se</button>
   </div>
   <h1>Partnerský program pro prodejny</h1>
-  <p class="sub">Prodávejte ve své prodejně písničku na přání s hrací kartičkou za 250 Kč a získávejte provizi z každého prodeje. Peníze od zákazníků jdou vždy přímo nám — vy jen vydáte kartičku a aktivujete její kód.</p>
+  <p class="sub">Prodávejte ve své prodejně písničku na přání s hrací kartičkou za <span id="intro-cena">250 Kč</span> a získávejte provizi z každého prodeje. Peníze od zákazníků jdou vždy přímo nám — vy jen vydáte kartičku a aktivujete její kód.</p>
 
   <div class="card">
     <h2>Provize</h2>
-    <p class="hint" style="margin-top:0">Provize se počítá z pořadí zaplacených objednávek vaší prodejny v kalendářním měsíci. O každé provizi vám hned po zaplacení přijde e-mail.</p>
+    <p class="hint" style="margin-top:0">Provize se počítá z pořadí zaplacených objednávek vaší prodejny v kalendářním měsíci. O každé provizi vám hned po zaplacení přijde e-mail. Částky se po přihlášení zobrazí v měně vaší země.</p>
     <table>
-      <tr><th>Zaplacené objednávky v měsíci</th><th>Provize</th><th>Z ceny 250 Kč</th></tr>
-      <tr><td>1.–19.</td><td>30&nbsp;%</td><td>75&nbsp;Kč</td></tr>
-      <tr><td>20.–49.</td><td>40&nbsp;%</td><td>100&nbsp;Kč</td></tr>
-      <tr><td>50. a další</td><td>45&nbsp;%</td><td>112,50&nbsp;Kč</td></tr>
+      <tr><th>Zaplacené objednávky v měsíci</th><th>Provize</th><th id="provize-cena-hl">Z ceny 250 Kč</th></tr>
+      <tr><td>1.–19.</td><td>30&nbsp;%</td><td id="provize-1">75&nbsp;Kč</td></tr>
+      <tr><td>20.–49.</td><td>40&nbsp;%</td><td id="provize-2">100&nbsp;Kč</td></tr>
+      <tr><td>50. a další</td><td>45&nbsp;%</td><td id="provize-3">112,50&nbsp;Kč</td></tr>
     </table>
   </div>
 
@@ -95,6 +95,15 @@
       <form id="register-form">
         <label for="rg-nazev">Název prodejny</label>
         <input type="text" id="rg-nazev" required placeholder="Např. Květinářství U růže, Brno" />
+        <label for="rg-zeme">Země prodejny</label>
+        <select id="rg-zeme" required style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:16px;font-family:var(--font-body)">
+          <option value="CZ" selected>Česko (Kč)</option>
+          <option value="SK">Slovensko (€)</option>
+          <option value="AT">Rakousko (€)</option>
+          <option value="DE">Německo (€)</option>
+          <option value="PL">Polsko (zł)</option>
+          <option value="HU">Maďarsko (Ft)</option>
+        </select>
         <label for="rg-email">E-mail prodejny</label>
         <input type="email" id="rg-email" required autocomplete="username" placeholder="Sem budou chodit zprávy o provizích" />
         <label for="rg-heslo">Heslo (aspoň 8 znaků)</label>
@@ -176,7 +185,32 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var STAVY = { novy: "nový", aktivovany: "aktivovaný", zaplaceny: "zaplacený", pouzity: "použitý" };
-  function kc(n) { return Number(n || 0).toFixed(2).replace(".", ",") + " Kč"; }
+  /* víceměnová verze: částky se zobrazují v měně partnera (pole mena z /api/me) */
+  var MENY = {
+    CZK: { locale: "cs-CZ", cena: 250 },
+    EUR: { locale: "de-DE", cena: 10 },
+    PLN: { locale: "pl-PL", cena: 45 },
+    HUF: { locale: "hu-HU", cena: 4000 }
+  };
+  var menaAktualni = "CZK";
+  function fmt(n, mena) {
+    var m = MENY[mena || menaAktualni] || MENY.CZK;
+    try {
+      return new Intl.NumberFormat(m.locale, { style: "currency", currency: mena || menaAktualni, useGrouping: false }).format(Number(n || 0)).replace(/[\u00A0\u202F]/g, " ");
+    } catch (e) {
+      return Number(n || 0).toFixed(2).replace(".", ",") + " " + (mena || menaAktualni);
+    }
+  }
+  function kc(n) { return fmt(n, "CZK"); }
+  function aktualizujTabulkuProvizi(mena) {
+    var m = MENY[mena] || MENY.CZK;
+    var schody = [0.3, 0.4, 0.45].map(function (p) { return Math.round(m.cena * p * 100) / 100; });
+    var hl = $("provize-cena-hl"); if (hl) hl.textContent = "Z ceny " + fmt(m.cena, mena);
+    var ic = $("intro-cena"); if (ic) ic.textContent = fmt(m.cena, mena);
+    ["provize-1", "provize-2", "provize-3"].forEach(function (id, i) {
+      var el = $(id); if (el) el.textContent = fmt(schody[i], mena);
+    });
+  }
   function datum(iso) {
     if (!iso) return "—";
     try { return new Date(iso).toLocaleDateString("cs-CZ"); } catch (e) { return "—"; }
@@ -206,13 +240,14 @@
   }
 
   function vykresli(data) {
+    if (data.mena && MENY[data.mena]) { menaAktualni = data.mena; aktualizujTabulkuProvizi(data.mena); }
     $("dash-title").textContent = data.partner.nazev + " (prodejna č. " + data.partner.id + ")";
     var ted = new Date();
     var klic = ted.getFullYear() + "-" + String(ted.getMonth() + 1).padStart(2, "0");
     var m = data.mesice[klic] || { pocet: 0, provize: 0 };
     $("sum-mesic-pocet").textContent = m.pocet;
-    $("sum-mesic-provize").textContent = kc(m.provize);
-    $("sum-celkem").textContent = kc(data.celkemProvize);
+    $("sum-mesic-provize").textContent = fmt(m.provize);
+    $("sum-celkem").textContent = fmt(data.celkemProvize);
     var tb = $("kody-body");
     tb.innerHTML = "";
     if (!data.kody.length) {
@@ -227,7 +262,7 @@
       st.className = "stav stav-" + k.stav;
       st.textContent = STAVY[k.stav] || k.stav;
       tr.children[2].appendChild(st);
-      tr.children[3].textContent = (k.stav === "zaplaceny" || k.stav === "pouzity") ? kc(k.provize) : "—";
+      tr.children[3].textContent = (k.stav === "zaplaceny" || k.stav === "pouzity") ? fmt(k.provize, k.mena) : "—";
       tr.children[4].textContent = datum(k.zaplaceno);
       tb.appendChild(tr);
     });
@@ -240,7 +275,7 @@
       tr.innerHTML = "<td></td><td></td><td></td>";
       tr.children[0].textContent = k2;
       tr.children[1].textContent = data.mesice[k2].pocet;
-      tr.children[2].textContent = kc(data.mesice[k2].provize);
+      tr.children[2].textContent = fmt(data.mesice[k2].provize);
       mb.appendChild(tr);
     });
   }
@@ -268,7 +303,7 @@
 
   $("register-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
-    api("/api/register", { method: "POST", body: { nazev: $("rg-nazev").value, email: $("rg-email").value, heslo: $("rg-heslo").value } })
+    api("/api/register", { method: "POST", body: { nazev: $("rg-nazev").value, email: $("rg-email").value, heslo: $("rg-heslo").value, zeme: $("rg-zeme").value } })
       .then(function (res) {
         if (res.status !== 201) { zprava($("register-msg"), res.j.chyba || "Registrace se nepodařila.", false); return; }
         zprava($("register-msg"), "Účet je vytvořený, vaše číslo prodejny je " + res.j.partner.id + ". Teď se prosím přihlaste.", true);
