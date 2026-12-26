@@ -126,6 +126,32 @@
         });
       }
 
+      // Partnerské země a jejich kompletní seznamy krajů/regionů.
+      // V prodejny.json se do pole `zeme` ukládá kód (CZ/SK/AT/DE/PL/HU)
+      // a do pole `kraj` přesně název z těchto seznamů.
+      var ZEME = [
+        { kod: "CZ", nazev: "Česko" },
+        { kod: "SK", nazev: "Slovensko" },
+        { kod: "AT", nazev: "Rakousko" },
+        { kod: "DE", nazev: "Německo" },
+        { kod: "PL", nazev: "Polsko" },
+        { kod: "HU", nazev: "Maďarsko" }
+      ];
+      var KRAJE = {
+        CZ: ["Hlavní město Praha", "Středočeský kraj", "Jihočeský kraj", "Plzeňský kraj", "Karlovarský kraj", "Ústecký kraj", "Liberecký kraj", "Královéhradecký kraj", "Pardubický kraj", "Kraj Vysočina", "Jihomoravský kraj", "Olomoucký kraj", "Zlínský kraj", "Moravskoslezský kraj"],
+        SK: ["Bratislavský kraj", "Trnavský kraj", "Trenčiansky kraj", "Nitriansky kraj", "Žilinský kraj", "Banskobystrický kraj", "Prešovský kraj", "Košický kraj"],
+        AT: ["Burgenland", "Kärnten", "Niederösterreich", "Oberösterreich", "Salzburg", "Steiermark", "Tirol", "Vorarlberg", "Wien"],
+        DE: ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen"],
+        PL: ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"],
+        HU: ["Bács-Kiskun", "Baranya", "Békés", "Borsod-Abaúj-Zemplén", "Budapest", "Csongrád-Csanád", "Fejér", "Győr-Moson-Sopron", "Hajdú-Bihar", "Heves", "Jász-Nagykun-Szolnok", "Komárom-Esztergom", "Nógrád", "Pest", "Somogy", "Szabolcs-Szatmár-Bereg", "Tolna", "Vas", "Veszprém", "Zala"]
+      };
+      var ZEME_NAZEV = {};
+      ZEME.forEach(function (z) { ZEME_NAZEV[z.kod] = z.nazev; });
+
+      function shopZemeKod(s) {
+        return ZEME_NAZEV[s.zeme] ? s.zeme : "CZ";
+      }
+
       var map = L.map("map").setView([49.8, 15.5], 7);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -149,22 +175,27 @@
           }
           return;
         }
-        // seskupení: země -> kraj -> prodejny
+        // seskupení: země (kód -> zobrazovaný název) -> kraj -> prodejny
         var byCountry = {};
         shops.forEach(function (s) {
-          var zeme = s.zeme || "Česká republika";
+          var kod = shopZemeKod(s);
           var kraj = s.kraj || "";
-          byCountry[zeme] = byCountry[zeme] || {};
-          byCountry[zeme][kraj] = byCountry[zeme][kraj] || [];
-          byCountry[zeme][kraj].push(s);
+          byCountry[kod] = byCountry[kod] || {};
+          byCountry[kod][kraj] = byCountry[kod][kraj] || [];
+          byCountry[kod][kraj].push(s);
+        });
+        var order = ZEME.map(function (z) { return z.kod; });
+        Object.keys(byCountry).forEach(function (kod) {
+          if (order.indexOf(kod) < 0) order.push(kod);
         });
         var html = "";
-        Object.keys(byCountry).sort().forEach(function (zeme) {
-          html += "<h2>" + esc(zeme) + "</h2>";
-          Object.keys(byCountry[zeme]).sort().forEach(function (kraj) {
+        order.forEach(function (kod) {
+          if (!byCountry[kod]) return;
+          html += "<h2>" + esc(ZEME_NAZEV[kod] || kod) + "</h2>";
+          Object.keys(byCountry[kod]).sort().forEach(function (kraj) {
             if (kraj) html += "<h3>" + esc(kraj) + "</h3>";
             html += '<ul class="shop-list">';
-            byCountry[zeme][kraj].forEach(function (s) {
+            byCountry[kod][kraj].forEach(function (s) {
               html += "<li>" +
                 '<div class="shop-name">' + esc(s.nazev) + "</div>" +
                 '<div class="shop-city">' + esc(s.mesto) + "</div>" +
@@ -191,7 +222,7 @@
         };
         if (ignore) f[ignore] = "";
         if (f.typ && s.typ !== f.typ) return false;
-        if (f.zeme && (s.zeme || "Česká republika") !== f.zeme) return false;
+        if (f.zeme && shopZemeKod(s) !== f.zeme) return false;
         if (f.kraj && (s.kraj || "") !== f.kraj) return false;
         if (f.mesto && (s.mesto || "") !== f.mesto) return false;
         return true;
@@ -209,22 +240,59 @@
         sel.value = values.indexOf(current) >= 0 ? current : "";
       }
 
-      function refreshOptions() {
-        // Země: všechny země z dat. Kraj: jen kraje vybrané země.
-        // Město: jen města vybrané země a kraje. Neplatná volba se resetuje na „Vše".
-        var zemes = {}, kraje = {}, mesta = {};
-        allShops.forEach(function (s) {
-          var zeme = s.zeme || "Česká republika";
-          zemes[zeme] = true;
-          if (!selZeme.value || zeme === selZeme.value) {
-            if (s.kraj) kraje[s.kraj] = true;
-            if (!selKraj.value || (s.kraj || "") === selKraj.value) {
-              if (s.mesto) mesta[s.mesto] = true;
-            }
-          }
+      function fillZeme() {
+        // Statický seznam 6 partnerských zemí (hodnota = kód), plní se jednou.
+        if (selZeme.options.length > 1) return;
+        ZEME.forEach(function (z) {
+          var o = document.createElement("option");
+          o.value = z.kod;
+          o.textContent = z.nazev;
+          selZeme.appendChild(o);
         });
-        fillOptions(selZeme, Object.keys(zemes).sort());
-        fillOptions(selKraj, Object.keys(kraje).sort());
+      }
+
+      function fillKraj() {
+        // Kompletní statický seznam krajů: při vybrané zemi jen její kraje,
+        // bez vybrané země kraje všech zemí ve skupinách podle zemí.
+        var current = selKraj.value;
+        var present = false;
+        selKraj.innerHTML = '<option value="">Vše</option>';
+        function makeOption(name) {
+          var o = document.createElement("option");
+          o.value = name;
+          o.textContent = name;
+          if (name === current) present = true;
+          return o;
+        }
+        if (selZeme.value && KRAJE[selZeme.value]) {
+          KRAJE[selZeme.value].forEach(function (name) {
+            selKraj.appendChild(makeOption(name));
+          });
+        } else {
+          ZEME.forEach(function (z) {
+            var g = document.createElement("optgroup");
+            g.label = z.nazev;
+            KRAJE[z.kod].forEach(function (name) {
+              g.appendChild(makeOption(name));
+            });
+            selKraj.appendChild(g);
+          });
+        }
+        selKraj.value = present ? current : "";
+      }
+
+      function refreshOptions() {
+        // Země a Kraj: statické kompletní seznamy (nezávislé na datech).
+        // Město: z dat registrovaných prodejen, zužuje se podle vybrané
+        // země a kraje. Neplatná volba kraje/města se resetuje na „Vše".
+        fillZeme();
+        fillKraj();
+        var mesta = {};
+        allShops.forEach(function (s) {
+          if (selZeme.value && shopZemeKod(s) !== selZeme.value) return;
+          if (selKraj.value && (s.kraj || "") !== selKraj.value) return;
+          if (s.mesto) mesta[s.mesto] = true;
+        });
         fillOptions(selMesto, Object.keys(mesta).sort());
       }
 
