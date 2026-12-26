@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kde koupit osobně – MNOK Písnička na přání</title>
+<meta name="description" content="Mapa partnerských prodejen, kde koupíte krásnou kytici a k ní můžete přidat kartičku s písničkou na přání za zvýhodněnou partnerskou cenu." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root {
+    --bg: #0d0b10; --bg-soft: #131017; --panel: #181420; --panel-2: #1f1a2b; --line: #2c2539;
+    --ink: #f6f1e7; --muted: #b3a898; --accent: #ffb03a; --accent-ink: #1c1206;
+    --radius: 18px;
+    --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: 38px; margin: 0 0 10px; }
+  h2 { font-size: 26px; margin: 34px 0 6px; }
+  h3 { font-size: 19px; margin: 20px 0 8px; color: var(--accent); }
+  a { color: var(--accent); }
+  .topbar { border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  .brand { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  .topnav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .topnav-links a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .topnav-links a:hover { color: var(--accent); }
+  main { padding: 36px 0 56px; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 46em; margin: 0 0 26px; }
+  #map { height: 480px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); z-index: 0; }
+  @media (max-width: 640px) { #map { height: 360px; } h1 { font-size: 30px; } }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: 700; font-family: var(--font-body); text-decoration: none; }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .empty-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; margin-top: 30px; }
+  .empty-box p { margin: 0 0 16px; font-size: 17px; }
+  .shop-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .shop-list li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .shop-list .shop-name { font-weight: 700; font-size: 17px; }
+  .shop-list .shop-city { color: var(--muted); }
+  .shop-list .shop-note { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--muted); font-size: 14.5px; }
+  footer .wrap { display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+  footer a { color: var(--muted); }
+  .leaflet-popup-content { font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/">MNOK<span>.</span></a>
+      <nav class="topnav-links" aria-label="Hlavní navigace">
+        <a href="/">Objednat písničku</a>
+        <a href="/partner/">Pro prodejny</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h1>Kde koupit osobně</h1>
+      <p class="lead">Hledáte dárek? V těchto prodejnách koupíte krásnou kytici a k ní můžete přidat i naši kartičku s písničkou na přání za zvýhodněnou partnerskou cenu. A když kartičku zrovna neřešíte, i samotná kytice od našich partnerů udělá radost.</p>
+
+      <div id="map" role="application" aria-label="Mapa spolupracujících prodejen"></div>
+
+      <div id="seznam"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 MNOK — Milan Kocmánek, Brno</span>
+      <span><a href="/">mnokmusic.com</a> · <a href="/partner/">Pro prodejny – partnerská spolupráce</a></span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      var map = L.map("map").setView([49.8, 15.5], 7);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+
+      function renderList(shops) {
+        var box = document.getElementById("seznam");
+        if (!shops.length) {
+          box.innerHTML =
+            '<div class="empty-box">' +
+            "<p>První spolupracující prodejny se právě registrují – brzy tu najdete i tu vaši.</p>" +
+            '<a class="btn btn-accent" href="/partner/">Chci spolupracovat</a>' +
+            "</div>";
+          return;
+        }
+        // seskupení: země -> kraj -> prodejny
+        var byCountry = {};
+        shops.forEach(function (s) {
+          var zeme = s.zeme || "Česká republika";
+          var kraj = s.kraj || "";
+          byCountry[zeme] = byCountry[zeme] || {};
+          byCountry[zeme][kraj] = byCountry[zeme][kraj] || [];
+          byCountry[zeme][kraj].push(s);
+        });
+        var html = "";
+        Object.keys(byCountry).sort().forEach(function (zeme) {
+          html += "<h2>" + esc(zeme) + "</h2>";
+          Object.keys(byCountry[zeme]).sort().forEach(function (kraj) {
+            if (kraj) html += "<h3>" + esc(kraj) + "</h3>";
+            html += '<ul class="shop-list">';
+            byCountry[zeme][kraj].forEach(function (s) {
+              html += "<li>" +
+                '<div class="shop-name">' + esc(s.nazev) + "</div>" +
+                '<div class="shop-city">' + esc(s.mesto) + "</div>" +
+                (s.poznamka ? '<div class="shop-note">' + esc(s.poznamka) + "</div>" : "") +
+                "</li>";
+            });
+            html += "</ul>";
+          });
+        });
+        box.innerHTML = html;
+      }
+
+      fetch("prodejny.json", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; })
+        .then(function (shops) {
+          if (!Array.isArray(shops)) shops = [];
+          var bounds = [];
+          shops.forEach(function (s) {
+            if (typeof s.lat === "number" && typeof s.lng === "number") {
+              var popup =
+                "<strong>" + esc(s.nazev) + "</strong><br>" + esc(s.mesto) +
+                "<br>Kytice i kartička s písničkou na přání za partnerskou cenu." +
+                (s.poznamka ? "<br>" + esc(s.poznamka) : "");
+              L.marker([s.lat, s.lng]).addTo(map).bindPopup(popup);
+              bounds.push([s.lat, s.lng]);
+            }
+          });
+          if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+          renderList(shops);
+        });
+    })();
+  </script>
+</body>
+</html>
