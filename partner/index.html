@@ -81,9 +81,9 @@
     <div id="login-box">
       <h2>Přihlášení prodejny</h2>
       <form id="login-form">
-        <label for="li-email">E-mail</label>
+        <label for="li-email">E-mail *</label>
         <input type="email" id="li-email" required autocomplete="username" />
-        <label for="li-heslo">Heslo</label>
+        <label for="li-heslo">Heslo *</label>
         <input type="password" id="li-heslo" required autocomplete="current-password" />
         <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent">Přihlásit se</button></p>
         <p class="msg" id="login-msg" hidden></p>
@@ -93,9 +93,9 @@
     <div id="register-box" hidden>
       <h2>Registrace prodejny</h2>
       <form id="register-form">
-        <label for="rg-nazev">Název prodejny</label>
+        <label for="rg-nazev">Název prodejny *</label>
         <input type="text" id="rg-nazev" required placeholder="Např. Květinářství U růže, Brno" />
-        <label for="rg-zeme">Země prodejny</label>
+        <label for="rg-zeme">Země prodejny *</label>
         <select id="rg-zeme" required style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:16px;font-family:var(--font-body)">
           <option value="CZ" selected>Česko (Kč)</option>
           <option value="SK">Slovensko (€)</option>
@@ -104,9 +104,9 @@
           <option value="PL">Polsko (zł)</option>
           <option value="HU">Maďarsko (Ft)</option>
         </select>
-        <label for="rg-email">E-mail prodejny</label>
+        <label for="rg-email">E-mail prodejny *</label>
         <input type="email" id="rg-email" required autocomplete="username" placeholder="Sem budou chodit zprávy o provizích" />
-        <label for="rg-heslo">Heslo (aspoň 8 znaků)</label>
+        <label for="rg-heslo">Heslo (aspoň 8 znaků) *</label>
         <input type="password" id="rg-heslo" required minlength="8" autocomplete="new-password" />
         <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent">Vytvořit účet</button></p>
         <p class="msg" id="register-msg" hidden></p>
@@ -121,9 +121,9 @@
     <h2 id="force-title">Nastavte si vlastní heslo</h2>
     <p class="hint" style="margin-top:0" id="force-text">Přihlásili jste se dočasným heslem z e-mailu. Než se dostanete do svého účtu, nastavte si prosím vlastní heslo.</p>
     <form id="force-form">
-      <label for="fo-nove" id="fo-l-nove">Nové heslo (aspoň 8 znaků)</label>
+      <label for="fo-nove" id="fo-l-nove">Nové heslo (aspoň 8 znaků) *</label>
       <input type="password" id="fo-nove" required minlength="8" autocomplete="new-password" />
-      <label for="fo-nove2" id="fo-l-nove2">Nové heslo znovu</label>
+      <label for="fo-nove2" id="fo-l-nove2">Nové heslo znovu *</label>
       <input type="password" id="fo-nove2" required minlength="8" autocomplete="new-password" />
       <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent" id="fo-btn">Nastavit heslo a pokračovat</button></p>
       <p class="msg" id="force-msg" hidden></p>
@@ -205,11 +205,11 @@
     <div class="card">
       <h2 id="zh-title">Změna hesla</h2>
       <form id="zmena-hesla-form">
-        <label for="zh-soucasne" id="zh-l-soucasne">Současné heslo</label>
+        <label for="zh-soucasne" id="zh-l-soucasne">Současné heslo *</label>
         <input type="password" id="zh-soucasne" required autocomplete="current-password" />
-        <label for="zh-nove" id="zh-l-nove">Nové heslo (aspoň 8 znaků)</label>
+        <label for="zh-nove" id="zh-l-nove">Nové heslo (aspoň 8 znaků) *</label>
         <input type="password" id="zh-nove" required minlength="8" autocomplete="new-password" />
-        <label for="zh-nove2" id="zh-l-nove2">Nové heslo znovu</label>
+        <label for="zh-nove2" id="zh-l-nove2">Nové heslo znovu *</label>
         <input type="password" id="zh-nove2" required minlength="8" autocomplete="new-password" />
         <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent" id="zh-btn">Změnit heslo</button></p>
         <p class="msg" id="zh-msg" hidden></p>
@@ -259,17 +259,17 @@
   function aplikujZhTexty() {
     var t = zhTexty();
     $("zh-title").textContent = t.title;
-    $("zh-l-soucasne").textContent = t.soucasne;
-    $("zh-l-nove").textContent = t.nove;
-    $("zh-l-nove2").textContent = t.nove2;
+    $("zh-l-soucasne").textContent = t.soucasne + " *";
+    $("zh-l-nove").textContent = t.nove + " *";
+    $("zh-l-nove2").textContent = t.nove2 + " *";
     $("zh-btn").textContent = t.btn;
   }
   function aplikujForceTexty() {
     var t = forceTexty();
     $("force-title").textContent = t.title;
     $("force-text").textContent = t.text;
-    $("fo-l-nove").textContent = t.nove;
-    $("fo-l-nove2").textContent = t.nove2;
+    $("fo-l-nove").textContent = t.nove + " *";
+    $("fo-l-nove2").textContent = t.nove2 + " *";
     $("fo-btn").textContent = t.btn;
   }
   var VYPLATA_TEXTY = {

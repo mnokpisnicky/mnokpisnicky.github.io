@@ -2361,7 +2361,7 @@
               <div class="vch-lens" id="vch-lens" role="group" aria-label="Délka písničky poukazu"></div>
               <div class="vch-row">
                 <div class="field vch-email-field">
-                  <label for="vch-email" id="vch-email-label">Váš e-mail — sem vám ihned po zaplacení pošleme kód poukazu</label>
+                  <label for="vch-email" id="vch-email-label">Váš e-mail — sem vám ihned po zaplacení pošleme kód poukazu <span class="req">*</span></label>
                   <input type="email" id="vch-email" autocomplete="email" placeholder="jana@example.cz" />
                 </div>
                 <button type="button" class="btn btn-accent" id="vch-create">Koupit poukaz</button>
@@ -3928,6 +3928,10 @@ var TPL_GEO = {
           var isCustom = !!(g && g.custom);
           if (langCustomWrap) langCustomWrap.hidden = !isCustom;
           if (langCustomInput) { langCustomInput.disabled = !isCustom; langCustomInput.required = isCustom; }
+          /* pole je povinné, jen když je vidět — a právě tehdy musí mít
+             u popisku hvězdičku (jinak blokuje bez označení) */
+          var lcLbl2 = document.getElementById("f-lang-custom-label");
+          if (lcLbl2) lcLbl2.innerHTML = (currentLang === "en" ? "Which language?" : "Jaký jazyk?") + (isCustom ? ' <span class="req">*</span>' : "");
         }
         langSel.addEventListener("change", syncLangCustom);
         if (langCustomInput) langCustomInput.addEventListener("input", updateSummary);
@@ -6494,6 +6498,18 @@ var TPL_GEO = {
           setLabel("f-fakt-zeme", "Země", "Country");
           setLabel("f-fakt-firma", "Název firmy", "Company name");
           setLabel("f-fakt-ico", "IČO", "Company ID (IČO)");
+          /* přepnutí jazyka popisky fakturačních polí přepsalo bez
+             hvězdiček — u polí, která jsou právě povinná (režim
+             „rovnou"), hvězdičku vrať, ať označení sedí s povinností */
+          ["f-fakt-jmeno", "f-fakt-ulice", "f-fakt-mesto", "f-fakt-psc", "f-fakt-zeme"].forEach(function (fid) {
+            var inpB = document.getElementById(fid);
+            var lbB = document.querySelector('label[for="' + fid + '"]');
+            if (inpB && inpB.required && lbB) lbB.innerHTML += ' <span class="req">*</span>';
+          });
+          /* stejně tak hvězdička u pole vlastního jazyka, když je právě
+             zobrazené (a tedy povinné) */
+          var lcWrap2 = document.getElementById("f-lang-custom-wrap");
+          if (lcLabel && lcWrap2 && !lcWrap2.hidden) lcLabel.innerHTML += ' <span class="req">*</span>';
           var billH = document.getElementById("bill-h");
           if (billH) billH.textContent = en ? "Billing details" : "Fakturační údaje";
           var billNote = document.getElementById("bill-note");
@@ -7104,6 +7120,15 @@ var TPL_GEO = {
           MODE_BILL_IDS.forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.required = rovnou;
+            /* hvězdička u popisku musí přesně kopírovat povinnost pole:
+               varování/blokace smí být jen u polí s hvězdičkou (pravidlo
+               Milana) — v režimu „rovnou" jsou fakturační pole povinná,
+               takže hvězdičku dostanou, v režimu „ukázka" se zase odebere */
+            var lb = document.querySelector('label[for="' + id + '"]');
+            if (lb) {
+              lb.innerHTML = lb.innerHTML.replace(/ <span class="req">\*<\/span>/g, "");
+              if (rovnou) lb.innerHTML += ' <span class="req">*</span>';
+            }
           });
           /* pole firmy (Název firmy / IČO) nejsou povinná nikdy — ani
              v režimu „rovnou“: kdo nenakupuje na firmu, objednávku
@@ -7416,7 +7441,7 @@ var TPL_GEO = {
         };
         var VCH_T = {
           cs: {
-            emailLabel: "Váš e-mail — sem vám ihned po zaplacení pošleme kód poukazu",
+            emailLabel: "Váš e-mail — sem vám ihned po zaplacení pošleme kód poukazu *",
             create: "Koupit poukaz",
             addCart: "Přidat do košíku",
             addCartNote: "Nebo si poukaz přidejte do košíku a zaplaťte ho najednou spolu s písničkami — kódy vám po zaplacení pošleme e-mailem ihned.",
@@ -7435,7 +7460,7 @@ var TPL_GEO = {
             okFree: "Kód přijat — písničku máte zdarma."
           },
           en: {
-            emailLabel: "Your e-mail — we will send the voucher code here right after payment",
+            emailLabel: "Your e-mail — we will send the voucher code here right after payment *",
             create: "Buy a voucher",
             addCart: "Add to cart",
             addCartNote: "Or add the voucher to your cart and pay for it together with your songs — we will e-mail you the codes right after payment.",
