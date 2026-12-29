@@ -271,6 +271,18 @@
       @media (max-width: 1020px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
       @media (max-width: 640px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
       @media (max-width: 400px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+      .ed-gallery-grid { grid-template-columns: repeat(4, 1fr); margin-top: 4px; }
+      @media (max-width: 640px) { .ed-gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 400px) { .ed-gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+      .ed-tpl-tools { margin-top: 10px; margin-bottom: 12px; }
+      /* galerie ve formuláři sedí v mřížkovém sloupci editoru — bez min-width:0
+         by vodorovný pás motivů (na mobilu flex s overflow-x) roztáhl sloupec
+         na šířku celého obsahu; takto se pás omezí na šířku sloupce a listuje
+         se uvnitř, stejně jako v sekci Motivy kartiček */
+      .editor-top, .ed-motif-field { min-width: 0; }
+      .ed-gallery-grid { max-width: 100%; }
+      .ed-picked { margin-top: 12px; font-size: 15px; color: var(--muted); }
+      .ed-picked strong { color: var(--ink); }
       .tpl-item {
         position: relative; text-align: left; cursor: pointer; padding: 0;
         background: var(--panel); border: 2px solid var(--line); border-radius: 14px; overflow: hidden;
@@ -1619,8 +1631,21 @@
               <div class="ed-step-h">1. krok — vyberte motiv kartičky</div>
               <div class="field ed-motif-field">
                 <label for="ed-motif">Motiv kartičky</label>
-                <select id="ed-motif"></select>
-                <span class="hint">Stejných 300 motivů jako v galerii výše, včetně 3D řady.</span>
+                <select id="ed-motif" hidden aria-hidden="true" tabindex="-1"></select>
+                <div class="tpl-tools ed-tpl-tools">
+                  <div class="tpl-tabs" id="ed-tpl-tabs" role="group" aria-label="Kategorie motivů"></div>
+                  <div class="tpl-search-row">
+                    <input type="search" id="ed-tpl-search" placeholder="Hledat motiv… např. žralok, pivo, traktor" aria-label="Hledat motiv podle názvu" autocomplete="off" />
+                    <span class="tpl-count" id="ed-tpl-count" aria-live="polite"></span>
+                  </div>
+                </div>
+                <div class="gallery-grid ed-gallery-grid" id="ed-tpl-gallery"></div>
+                <p class="tpl-none" id="ed-tpl-none" hidden>Žádný motiv neodpovídá hledání. Zkuste jiné slovo, nebo si v kategoriích nahoře vyberte „Vše“.</p>
+                <div class="tpl-more-row" id="ed-tpl-more-row" hidden>
+                  <button type="button" class="btn btn-ghost" id="ed-tpl-more">Zobrazit všechny motivy</button>
+                </div>
+                <p class="ed-picked"><span id="ed-tpl-picked-label">Vybraný motiv:</span> <strong id="ed-tpl-picked"></strong></p>
+                <span class="hint">Kliknutím na obrázek motiv vyberete — náhled kartičky se na něj hned přepne a po přidání vaší fotky uvidíte, jak bude kartička vypadat.</span>
               </div>
               <div class="ed-step-h">2. krok — přidejte svou fotku</div>
               <div class="field" id="ed-photo-field">
@@ -1851,7 +1876,7 @@
                 <div class="field">
                   <label for="f-card">Dárková kartička s QR kódem — motiv</label>
                   <select id="f-card" name="fi-text-motiv"></select>
-                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv vyberete i kliknutím na náhled v galerii níže — a fotku k němu přidáte hned v kroku 1 výše, rovnou při objednávce.</span>
+                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv vyberete kliknutím na obrázek v galerii motivů v kroku 1 výše — a fotku k němu přidáte hned tam, rovnou při objednávce.</span>
                 </div>
                 <div class="field">
                   <label for="f-card-size">Velikost kartičky</label>
@@ -3562,12 +3587,20 @@ var TPL_GEO = {
         var gallery = document.getElementById("tpl-gallery");
         var edSetTemplate = null; /* editor kartičky si sem pověsí svou funkci */
         var tplItems = [];
+        var edTplItems = []; /* dlaždice druhé galerie — přímo ve formuláři (krok 1) */
         function syncGallery() {
           tplItems.forEach(function (item, i) {
             var sel = cardSel.value === tplLabel(i);
             item.classList.toggle("selected", sel);
             item.setAttribute("aria-pressed", sel ? "true" : "false");
           });
+          edTplItems.forEach(function (item, i) {
+            var sel = cardSel.value === tplLabel(i);
+            item.classList.toggle("selected", sel);
+            item.setAttribute("aria-pressed", sel ? "true" : "false");
+          });
+          var edPickedEl = document.getElementById("ed-tpl-picked");
+          if (edPickedEl) edPickedEl.textContent = cardSel.value;
           syncCardPreview();
         }
         /* náhled vybraného motivu nahoře v objednávkovém formuláři (krok 2) */
@@ -3602,7 +3635,19 @@ var TPL_GEO = {
           '<rect x="36" y="66" width="9" height="9"/><rect x="52" y="64" width="7" height="7"/><rect x="68" y="68" width="9" height="9"/><rect x="84" y="72" width="8" height="8"/>' +
           '<rect x="44" y="80" width="7" height="7"/><rect x="60" y="82" width="9" height="9"/><rect x="78" y="86" width="7" height="7"/></g>' +
           '<text class="tpl-qr-text" x="50" y="115" text-anchor="middle" font-family="Archivo, sans-serif" font-size="15" font-weight="700" fill="#141414">' + (currentLang === "en" ? "QR code" : "QR kód") + "</text></svg>";
-        TEMPLATES.forEach(function (name, i) {
+        /* výběr motivu kliknutím na dlaždici: zapíše motiv do objednávky
+           (f-card), přepne náhled editoru a zvýraznění v obou galeriích;
+           dlaždice v sekci Motivy kartiček navíc odrolují k objednávce,
+           dlaždice přímo ve formuláři nerolují (zákazník už ve formuláři je) */
+        function pickTpl(i, scroll) {
+          cardSel.value = tplLabel(i);
+          syncGallery();
+          updateSummary();
+          if (edSetTemplate) edSetTemplate(i);
+          if (scroll) document.getElementById("objednat").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function buildTplTile(i, inForm) {
+          var name = TEMPLATES[i];
           var b = document.createElement("button");
           b.type = "button";
           b.className = "tpl-item";
@@ -3649,15 +3694,21 @@ var TPL_GEO = {
             tplPhotoFallback(tplPhotoImg, i, tplPhotoStep);
             tplPhotoStep++;
           });
-          b.addEventListener("click", function () {
-            cardSel.value = tplLabel(i);
-            syncGallery();
-            updateSummary();
-            if (edSetTemplate) edSetTemplate(i);
-            document.getElementById("objednat").scrollIntoView({ behavior: "smooth", block: "start" });
-          });
+          b.addEventListener("click", function () { pickTpl(i, !inForm); });
+          return b;
+        }
+        TEMPLATES.forEach(function (name, i) {
+          var b = buildTplTile(i, false);
           tplItems.push(b);
           gallery.appendChild(b);
+        });
+        /* stejné dlaždice i v galerii přímo ve formuláři (krok 1 kartičky) —
+           zákazník si motiv vybírá kliknutím na obrázek, který vidí */
+        var edGalleryEl = document.getElementById("ed-tpl-gallery");
+        TEMPLATES.forEach(function (name, i) {
+          var b = buildTplTile(i, true);
+          edTplItems.push(b);
+          if (edGalleryEl) edGalleryEl.appendChild(b);
         });
         cardSel.addEventListener("change", syncGallery);
         syncGallery();
@@ -3684,29 +3735,31 @@ var TPL_GEO = {
         function tplNorm(s) {
           return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); /* combining marks U+0300–U+036F */
         }
-        function tplMatches(i) {
-          if (tplCat !== "all" && TPL_CATS[i] !== tplCat) return false;
-          if (tplQuery) {
+        function tplMatchesState(cat, query, i) {
+          if (cat !== "all" && TPL_CATS[i] !== cat) return false;
+          if (query) {
             var hay = tplNorm(TEMPLATES[i] + " " + TEMPLATES_EN[i] + " " + tplCode(i) + (tplIs3d(i) ? " 3d" : "") + (tplIsFoto(i) ? " foto fotografie priroda plaz more hory vodopad photo nature beach sea mountains waterfall" : "") + (tplIsLive(i) ? " foto fotografie ziva live photo " + TPL_CAT_LABELS[TPL_CATS[i]][0] + " " + TPL_CAT_LABELS[TPL_CATS[i]][1] : ""));
-            if (hay.indexOf(tplQuery) === -1) return false;
+            if (hay.indexOf(query) === -1) return false;
           }
           return true;
         }
+        function tplMatches(i) { return tplMatchesState(tplCat, tplQuery, i); }
         function tplCatCount(cat) {
           if (cat === "all") return TPL_TOTAL;
           var n = 0;
           TPL_CATS.forEach(function (c) { if (c === cat) n++; });
           return n;
         }
-        function renderTplTabs() {
-          tplTabBtns.forEach(function (b) {
+        function paintTplTabs(btns, activeCat) {
+          btns.forEach(function (b) {
             var cat = b.getAttribute("data-cat");
             var lab = TPL_CAT_LABELS[cat][currentLang === "en" ? 1 : 0];
             b.innerHTML = lab + ' <span class="tpl-tab-n">' + tplCatCount(cat) + "</span>";
-            b.classList.toggle("active", cat === tplCat);
-            b.setAttribute("aria-pressed", cat === tplCat ? "true" : "false");
+            b.classList.toggle("active", cat === activeCat);
+            b.setAttribute("aria-pressed", cat === activeCat ? "true" : "false");
           });
         }
+        function renderTplTabs() { paintTplTabs(tplTabBtns, tplCat); }
         TPL_CAT_ORDER.forEach(function (cat) {
           var b = document.createElement("button");
           b.type = "button";
@@ -3792,12 +3845,14 @@ var TPL_GEO = {
           tplModalSavedValue = null;
           closeTplModal();
         }
-        function openTplModal() {
+        function openTplModal(items, matchesFn) {
           if (!tplModal || !tplModalGrid) return;
+          items = items || tplItems;
+          matchesFn = matchesFn || tplMatches;
           tplModalSavedValue = cardSel.value;
           tplModalGrid.innerHTML = "";
-          tplItems.forEach(function (item, i) {
-            if (!tplMatches(i)) return;
+          items.forEach(function (item, i) {
+            if (!matchesFn(i)) return;
             var clone = item.cloneNode(true);
             clone.removeAttribute("id");
             clone.style.display = ""; /* v galerii můžou být další motivy skryté stránkováním */
@@ -3819,6 +3874,76 @@ var TPL_GEO = {
         });
         tplMoreBtn.addEventListener("click", openTplModal);
         renderTplUi();
+        /* ---------- galerie motivů přímo ve formuláři (krok 1 kartičky) ----------
+           Stejná data (TEMPLATES/TPL_CATS), stejné dlaždice (buildTplTile),
+           stejné kategorie, hledání i postupné zobrazování jako v galerii
+           v sekci Motivy kartiček — jen s vlastním stavem filtru, aby si
+           zákazník motiv vybral kliknutím na obrázek rovnou při objednávce
+           a nemusel kvůli tomu rolovat dolů na stránku. Kliknutí na dlaždici
+           dělá totéž co v galerii (pickTpl), jen bez odrolování. */
+        var edTplCat = "all";
+        var edTplQuery = "";
+        var edTplShown = TPL_PAGE;
+        var edTplTabsEl = document.getElementById("ed-tpl-tabs");
+        var edTplSearchEl = document.getElementById("ed-tpl-search");
+        var edTplCountEl = document.getElementById("ed-tpl-count");
+        var edTplNoneEl = document.getElementById("ed-tpl-none");
+        var edTplMoreRow = document.getElementById("ed-tpl-more-row");
+        var edTplMoreBtn = document.getElementById("ed-tpl-more");
+        var edTplTabBtns = [];
+        function edTplMatches(i) { return tplMatchesState(edTplCat, edTplQuery, i); }
+        function renderEdTplTabs() { paintTplTabs(edTplTabBtns, edTplCat); }
+        TPL_CAT_ORDER.forEach(function (cat) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tpl-tab";
+          b.setAttribute("data-cat", cat);
+          b.addEventListener("click", function () {
+            edTplCat = cat;
+            edTplShown = TPL_PAGE;
+            renderEdTplTabs();
+            renderEdGallery();
+          });
+          edTplTabBtns.push(b);
+          if (edTplTabsEl) edTplTabsEl.appendChild(b);
+        });
+        function renderEdGallery() {
+          if (!edTplCountEl || !edTplNoneEl || !edTplMoreRow || !edTplMoreBtn) return;
+          var total = 0, vis = 0;
+          edTplItems.forEach(function (item, i) {
+            if (!edTplMatches(i)) { item.style.display = "none"; return; }
+            total++;
+            if (total <= edTplShown) { item.style.display = ""; vis++; }
+            else item.style.display = "none";
+          });
+          var en = currentLang === "en";
+          edTplCountEl.textContent = en
+            ? "Showing " + vis + " of " + (total === TEMPLATES.length ? TPL_TOTAL : total) + (total === TEMPLATES.length ? " designs" : " matching designs")
+            : "Zobrazeno " + vis + " z " + (total === TEMPLATES.length ? TPL_TOTAL : total) + (total === TEMPLATES.length ? " motivů" : " nalezených motivů");
+          edTplNoneEl.hidden = total !== 0;
+          var rest = total - vis;
+          edTplMoreRow.hidden = rest <= 0;
+          if (rest > 0) edTplMoreBtn.textContent = en ? "Show all designs (" + rest + " more)" : "Zobrazit všechny motivy (zbývá " + rest + ")";
+        }
+        function renderEdTplUi() {
+          renderEdTplTabs();
+          if (edTplSearchEl) {
+            edTplSearchEl.placeholder = currentLang === "en" ? "Search designs… e.g. shark, beer, tractor" : "Hledat motiv… např. žralok, pivo, traktor";
+            edTplSearchEl.setAttribute("aria-label", currentLang === "en" ? "Search designs by name" : "Hledat motiv podle názvu");
+          }
+          if (edTplTabsEl) edTplTabsEl.setAttribute("aria-label", currentLang === "en" ? "Design categories" : "Kategorie motivů");
+          if (edTplNoneEl) edTplNoneEl.textContent = currentLang === "en" ? "No design matches your search. Try another word, or pick \u201cAll\u201d in the categories above." : "Žádný motiv neodpovídá hledání. Zkuste jiné slovo, nebo si v kategoriích nahoře vyberte \u201eVše\u201c.";
+          var edPickedLabel = document.getElementById("ed-tpl-picked-label");
+          if (edPickedLabel) edPickedLabel.textContent = currentLang === "en" ? "Selected design:" : "Vybraný motiv:";
+          renderEdGallery();
+        }
+        if (edTplSearchEl) edTplSearchEl.addEventListener("input", function () {
+          edTplQuery = tplNorm(edTplSearchEl.value.trim());
+          edTplShown = TPL_PAGE;
+          renderEdGallery();
+        });
+        if (edTplMoreBtn) edTplMoreBtn.addEventListener("click", function () { openTplModal(edTplItems, edTplMatches); });
+        renderEdTplUi();
 
         /* ---------- pricing + form ---------- */
         var lengthSel = document.getElementById("f-length");
@@ -4035,8 +4160,8 @@ var TPL_GEO = {
             : (en ? "The classic card: we place your photo and a QR code linking to your song into the chosen design." : "Klasická kartička: do zvoleného motivu vložíme vaši fotku a QR kód s odkazem na písničku.");
           var ch = document.getElementById("f-card-hint");
           if (ch) ch.textContent = qr
-            ? (en ? "The card is included. You can also pick a design by clicking a preview in the gallery below. With the no-photo variant there is no photo to send — the window will hold just the QR code." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii níže. U varianty bez fotky fotku posílat nemusíte — v okénku bude jen QR kód.")
-            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery below. You add the photo right in step 1 of the order — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii níže. Fotku si do kartičky nahrajete sami v editoru kartičky v kroku 1 objednávky — vyberete ji tam, hned ji uvidíte v náhledu a odešle se s vaší objednávkou.");
+            ? (en ? "The card is included. Pick a design by tapping its picture in the design gallery in step 1. With the no-photo variant there is no photo to send — the window will hold just the QR code." : "Kartička je v ceně. Motiv si vyberete kliknutím na obrázek v galerii motivů v kroku 1. U varianty bez fotky fotku posílat nemusíte — v okénku bude jen QR kód.")
+            : (en ? "The card is included. Pick a design by tapping its picture in the design gallery in step 1 of the order. You add the photo right in step 1 of the order — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si vyberete kliknutím na obrázek v galerii motivů v kroku 1 objednávky. Fotku si do kartičky nahrajete sami v editoru kartičky v kroku 1 objednávky — vyberete ji tam, hned ji uvidíte v náhledu a odešle se s vaší objednávkou.");
           var epf = document.getElementById("ed-photo-field");
           if (epf) epf.hidden = qr;
           var apb = document.getElementById("ed-add-photo-btn");
@@ -6680,6 +6805,12 @@ var TPL_GEO = {
             var qrText = item.querySelector(".tpl-qr-text");
             if (qrText) qrText.textContent = en ? "QR code" : "QR kód";
           });
+          edTplItems.forEach(function (item, i) {
+            var nameEl = item.querySelector(".tpl-name");
+            if (nameEl) nameEl.innerHTML = tplName(i) + "<small>" + (en ? "Design " + tplCode(i) + " of " + TPL_TOTAL : "Motiv " + tplCode(i) + " z " + TPL_TOTAL) + "</small>";
+            var qrText = item.querySelector(".tpl-qr-text");
+            if (qrText) qrText.textContent = en ? "QR code" : "QR kód";
+          });
           var selIdx = cardSel.selectedIndex;
           for (var ci = 0; ci < cardSel.options.length; ci++) {
             if (ci < TEMPLATES.length) { cardSel.options[ci].value = tplLabel(ci); cardSel.options[ci].textContent = tplLabel(ci); }
@@ -6689,6 +6820,7 @@ var TPL_GEO = {
           for (var ei = 0; ei < edMotif.options.length; ei++) edMotif.options[ei].textContent = tplLabel(ei);
           syncGallery();
           renderTplUi();
+          renderEdTplUi();
           /* samples styles + hero hook */
           document.querySelectorAll("#samples-grid .sample").forEach(function (s, i) {
             var st = s.querySelector(".sm-style"); if (st) st.innerHTML = "<span>♪</span> " + (en ? SONG_STYLES_EN[i] : SONG_STYLES_CS[i]);
@@ -6730,7 +6862,7 @@ var TPL_GEO = {
           setLabel("ed-color", "Barva písma věnování", "Dedication text colour");
           setLabel("ed-font", "Styl písma věnování", "Dedication font style");
           var edMotifHint = document.getElementById("ed-motif").parentElement.querySelector(".hint");
-          if (edMotifHint) edMotifHint.textContent = en ? "The same 300 designs as in the gallery above, including the 3D range." : "Stejných 300 motivů jako v galerii výše, včetně 3D řady.";
+          if (edMotifHint) edMotifHint.textContent = en ? "Tap a picture to pick the design — the card preview switches to it right away, and once you add your photo you will see what your card will look like." : "Kliknutím na obrázek motiv vyberete — náhled kartičky se na něj hned přepne a po přidání vaší fotky uvidíte, jak bude kartička vypadat.";
           var photoBtn = document.querySelector(".ed-photo-btn");
           if (photoBtn) photoBtn.textContent = en ? "Choose a photo from your phone / computer" : "Vybrat fotku z telefonu / počítače";
           var photoLabel = document.querySelector('label[for="ed-photo"]');
