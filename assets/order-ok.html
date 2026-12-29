@@ -59,6 +59,7 @@
         <div class="row"><span id="lbl-total">Celkem k úhradě</span><span class="big" id="pay-amount">—</span></div>
       </div>
       <a class="btn" id="pay-btn" href="#" rel="noopener">Zaplatit kartou přes Stripe</a>
+      <p class="note" id="pay-note-diff" hidden></p>
       <p class="note" id="pay-note-secure"></p>
       <p class="note" id="pay-note-delivery"></p>
       <div class="ref-block">
@@ -71,22 +72,42 @@
     <p class="seller-line" id="seller-line">Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno</p>
     <script>
       (function () {
-        var STRIPE_LINKS = [
-          { czk: "https://buy.stripe.com/cNiaEQ3FdfPR7sC43w3gk00", eur: "https://buy.stripe.com/5kQ6oAb7F6fh3cm6bE3gk01" },
-          { czk: "https://buy.stripe.com/cNiaEQ3FdfPR7sC43w3gk00", eur: "https://buy.stripe.com/5kQ6oAb7F6fh3cm6bE3gk01" },
-          { czk: "https://buy.stripe.com/cNiaEQ3FdfPR7sC43w3gk00", eur: "https://buy.stripe.com/5kQ6oAb7F6fh3cm6bE3gk01" }
-        ];
+        /* Platební odkazy Stripe podle MĚNY objednávky (29. 12. 2026 —
+           stejná mapa jako na webu): cena písničky je jednotná pro
+           všechny délky i režimy, odkaz vždy účtuje přesně částku
+           v měně, kterou zákazník viděl na webu (299 Kč / €12 / $13 /
+           55 zł / 4800 Ft). Měna přijde v parametru &mena=; u starších
+           odkazů bez něj platí pravidlo podle jazyka (EN → EUR). */
+        var CUR_LINKS = {
+          CZK: "https://buy.stripe.com/cNiaEQ3FdfPR7sC43w3gk00",
+          EUR: "https://buy.stripe.com/5kQ6oAb7F6fh3cm6bE3gk01",
+          PLN: "https://buy.stripe.com/3cIbIUa3B9rt14efMe3gk0d",
+          HUF: "https://buy.stripe.com/00weV6grZ9rt3cmdE63gk0f",
+          USD: "https://buy.stripe.com/8x2fZa2B9fPR5ku2Zs3gk0e"
+        };
+        var CUR_PRICES = { CZK: 299, EUR: 12, USD: 13, PLN: 55, HUF: 4800 };
+        /* záložní kurzy ECB z 29. 12. 2026 (Kč za 1 jednotku měny) —
+           jen na přepočet drobných částek v textu o doporučení */
+        var CUR_RATES = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
         var LENGTHS = [
-          { cs: "1:30–4 minuty", en: "1:30–4 min", czk: "299 Kč", eur: "€12", czkR: "299 Kč", eurR: "€12" },
-          { cs: "2:30–3 minuty", en: "2:30–3 min", czk: "299 Kč", eur: "€12", czkR: "299 Kč", eurR: "€12" },
-          { cs: "3:30–4 minuty", en: "3:30–4 min", czk: "299 Kč", eur: "€12", czkR: "299 Kč", eurR: "€12" }
+          { cs: "1:30–4 minuty", en: "1:30–4 min" },
+          { cs: "2:30–3 minuty", en: "2:30–3 min" },
+          { cs: "3:30–4 minuty", en: "3:30–4 min" }
         ];
         var q = new URLSearchParams(window.location.search);
         var kod = (q.get("kod") || "").trim();
         var li = parseInt(q.get("delka"), 10);
         var en = q.get("jazyk") === "en";
-        /* režim „rovnou" (czkR / eurR) má stejné ceny jako režim s ukázkou */
-        var rovnou = q.get("rezim") === "rovnou";
+        var menaParam = (q.get("mena") || "").toUpperCase();
+        var orderCur = CUR_LINKS[menaParam] ? menaParam : (en ? "EUR" : "CZK");
+        function fmtCurPage(n) {
+          try { return new Intl.NumberFormat(en ? "en-US" : "cs-CZ", { style: "currency", currency: orderCur, maximumFractionDigits: 0 }).format(n); }
+          catch (e) { return n + " " + orderCur; }
+        }
+        function convPage(czk) {
+          if (orderCur === "CZK") return Math.round(czk);
+          return Math.round(czk / CUR_RATES[orderCur]);
+        }
         var email = (q.get("email") || "").trim();
         if (en) {
           document.documentElement.lang = "en";
@@ -116,10 +137,11 @@
         document.getElementById("lbl-length").textContent = en ? "Song length" : "Délka písničky";
         document.getElementById("lbl-total").textContent = en ? "Total to pay" : "Celkem k úhradě";
         document.getElementById("pay-order").textContent = kod;
-        document.getElementById("pay-length").textContent = (en ? L.en : L.cs) + " · " + (rovnou ? (en ? L.eurR : L.czkR) : (en ? L.eur : L.czk));
-        document.getElementById("pay-amount").textContent = rovnou ? (en ? L.eurR : L.czkR) : (en ? L.eur : L.czk);
+        document.getElementById("pay-length").textContent = (en ? L.en : L.cs) + " · " + fmtCurPage(CUR_PRICES[orderCur]);
+        document.getElementById("pay-amount").textContent = fmtCurPage(CUR_PRICES[orderCur]);
         /* objednávka z košíku: platí se součet části „teď" za celý košík —
-           počet písniček a částku přebíráme z parametrů hlavní stránky */
+           počet písniček a částku přebíráme z parametrů hlavní stránky
+           (částka už je naformátovaná v měně objednávky) */
         var polozek = parseInt(q.get("polozek"), 10);
         var celkem = (q.get("celkem") || "").trim();
         if (polozek >= 1 && celkem) {
@@ -127,7 +149,19 @@
           document.getElementById("pay-length").textContent = polozek + (en ? (polozek === 1 ? " item" : " items") : (polozek === 1 ? " položka" : (polozek < 5 ? " položky" : " položek")));
           document.getElementById("pay-amount").textContent = celkem;
         }
-        var url = STRIPE_LINKS[li][en ? "eur" : "czk"] + "?client_reference_id=" + encodeURIComponent(kod);
+        /* Platební odkaz účtuje základní cenu jedné písničky. Když je
+           celková cena objednávky jiná (příplatky, víc písniček), řekne
+           se to zákazníkovi tady na stránce — žádný tichý rozpor mezi
+           zobrazenou a účtovanou částkou. */
+        var linkamt = (q.get("linkamt") || "").trim();
+        if (celkem && linkamt && celkem !== linkamt) {
+          var diffNote = document.getElementById("pay-note-diff");
+          diffNote.hidden = false;
+          diffNote.textContent = en
+            ? "The payment link below charges the base song price of " + linkamt + ". Your order total is " + celkem + " — we will settle the difference with you by e-mail."
+            : "Platební odkaz níže účtuje základní cenu písničky " + linkamt + ". Celková cena vaší objednávky je " + celkem + " — rozdíl s vámi vyrovnáme e-mailem.";
+        }
+        var url = CUR_LINKS[orderCur] + "?client_reference_id=" + encodeURIComponent(kod);
         if (email) url += "&prefilled_email=" + encodeURIComponent(email);
         var btn = document.getElementById("pay-btn");
         btn.href = url;
@@ -138,9 +172,12 @@
         document.getElementById("pay-note-delivery").textContent = en
           ? "Once the payment goes through, within 24 hours we will e-mail you a link to your private page, where you can play and download both versions of your song as MP3 files — plus the gift card as a PDF."
           : "Jakmile platba projde, pošleme vám do 4 hodin na e-mail odkaz na vaši soukromou stránku, kde si obě verze písničky pustíte i stáhnete jako MP3 — a k tomu kartičku v PDF.";
+        /* částky doporučovacího bloku vždy v měně objednávky */
         if (en) {
           document.getElementById("ref-h").textContent = "Share and earn a reward";
-          document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>€4 off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> and the <strong>lyrics PDF</strong> (together <strong>worth €7.50</strong>), plus <strong>€4 towards your next song</strong> — <strong>€11.50 in total</strong>.";
+          document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>" + fmtCurPage(convPage(100)) + " off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> (worth <strong>" + fmtCurPage(convPage(129)) + "</strong>) and the <strong>lyrics PDF</strong> (worth <strong>" + fmtCurPage(convPage(59)) + "</strong>) — together <strong>worth " + fmtCurPage(convPage(188)) + "</strong> — plus <strong>" + fmtCurPage(convPage(100)) + " towards your next song</strong> — <strong>" + fmtCurPage(convPage(288)) + " in total</strong>.";
+        } else if (orderCur !== "CZK") {
+          document.getElementById("ref-p").innerHTML = "Přes svůj <strong>osobní doporučovací odkaz</strong> — najdete ho na své zákaznické stránce — dáte kamarádovi nebo známému <strong>slevu " + fmtCurPage(convPage(100)) + "</strong> na jeho první písničku. Až přes něj nakoupí, dostanete vy zdarma <strong>karaoke video (v hodnotě " + fmtCurPage(convPage(129)) + ")</strong> a <strong>text písničky v PDF (v hodnotě " + fmtCurPage(convPage(59)) + ")</strong> — dohromady <strong>v hodnotě " + fmtCurPage(convPage(188)) + "</strong> — a k tomu <strong>" + fmtCurPage(convPage(100)) + " na další písničku</strong> — <strong>celkem v hodnotě " + fmtCurPage(convPage(288)) + "</strong>.";
         }
       })();
     </script>
@@ -408,6 +445,7 @@
               jmeno: body["fi-sender-fullName"] || "",
               celkem: body["fi-text-celkem"] || "",
               platba: body["fi-text-platba"] || "",
+              mena: body["fi-text-mena"] || "",
               rezim: body["fi-text-rezim"] || "",
               jazyk: body["fi-text-jazykstranky"] || "CZ",
               shrnuti: body["fi-text-polozka1"] || ""
@@ -439,6 +477,7 @@
                 jmeno: "",
                 celkem: params.get("celkem") || "",
                 platba: "",
+                mena: params.get("mena") || "",
                 rezim: params.get("rezim") || "",
                 jazyk: (params.get("jazyk") || params.get("lang") || "cs").toUpperCase() === "EN" ? "EN" : "CZ",
                 shrnuti: ""

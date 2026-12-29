@@ -73,7 +73,23 @@
       (function () {
         var q = new URLSearchParams(window.location.search);
         var en = q.get("lang") === "en" || q.get("jazyk") === "en";
-        if (!en) return;
+        /* částky doporučovacího bloku v měně objednávky (29. 12. 2026):
+           měna přijde v parametru &mena=, přepočet záložním kurzem ECB
+           z 29. 12. 2026 stejně jako na potvrzovací stránce */
+        var CUR_RATES_Z = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
+        var menaZ = (q.get("mena") || "").toUpperCase();
+        var curZ = CUR_RATES_Z[menaZ] ? menaZ : (en ? "EUR" : "CZK");
+        function fmtZ(n) {
+          try { return new Intl.NumberFormat(en ? "en-US" : "cs-CZ", { style: "currency", currency: curZ, maximumFractionDigits: 0 }).format(n); }
+          catch (e) { return n + " " + curZ; }
+        }
+        function convZ(czk) { return curZ === "CZK" ? Math.round(czk) : Math.round(czk / CUR_RATES_Z[curZ]); }
+        if (!en) {
+          if (curZ !== "CZK") {
+            document.getElementById("ref-p").innerHTML = "Přes svůj <strong>osobní doporučovací odkaz</strong> — najdete ho na své zákaznické stránce — dáte kamarádovi nebo známému <strong>slevu " + fmtZ(convZ(100)) + "</strong> na jeho první písničku. Až přes něj nakoupí, dostanete vy zdarma <strong>karaoke video (v hodnotě " + fmtZ(convZ(129)) + ")</strong> a <strong>text písničky v PDF (v hodnotě " + fmtZ(convZ(59)) + ")</strong> — dohromady <strong>v hodnotě " + fmtZ(convZ(188)) + "</strong> — a k tomu <strong>" + fmtZ(convZ(100)) + " na další písničku</strong> — <strong>celkem v hodnotě " + fmtZ(convZ(288)) + "</strong>.";
+          }
+          return;
+        }
         document.documentElement.lang = "en";
         document.title = "Paid – thank you! | MNOK";
         document.getElementById("paid-h").textContent = "Paid – thank you!";
@@ -81,7 +97,7 @@
         document.getElementById("paid-stream").textContent = "If you chose publishing on streaming platforms (Spotify, YouTube, Apple Music and others), we will send you the link to your song on the platforms as soon as the platforms approve it – this usually takes 1–10 days.";
         document.getElementById("paid-link").innerHTML = "The delivery e-mail also includes a <strong>link to your private page</strong>. That is where you choose which of the two song versions you want published on the platforms — and on the same page you can also <strong>change the single's cover photo</strong> for the platforms.";
         document.getElementById("ref-h").textContent = "Share and earn a reward";
-        document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>€4 off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> and the <strong>lyrics PDF</strong> (together <strong>worth €7.50</strong>), plus <strong>€4 towards your next song</strong> — <strong>€11.50 in total</strong>.";
+        document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>" + fmtZ(convZ(100)) + " off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> (worth <strong>" + fmtZ(convZ(129)) + "</strong>) and the <strong>lyrics PDF</strong> (worth <strong>" + fmtZ(convZ(59)) + "</strong>) — together <strong>worth " + fmtZ(convZ(188)) + "</strong> — plus <strong>" + fmtZ(convZ(100)) + " towards your next song</strong> — <strong>" + fmtZ(convZ(288)) + " in total</strong>.";
         document.getElementById("paid-home").textContent = "Back to homepage";
         document.getElementById("paid-seller").textContent = "Milan Kocmánek, Business ID (IČO): 29598613, registered address: Nové sady 988/2, 602 00 Brno, Czech Republic";
         document.getElementById("paid-contact").innerHTML = 'If the e-mail does not arrive, please write to us at <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.';
@@ -366,6 +382,7 @@
               jmeno: body["fi-sender-fullName"] || "",
               celkem: body["fi-text-celkem"] || "",
               platba: body["fi-text-platba"] || "",
+              mena: body["fi-text-mena"] || "",
               rezim: body["fi-text-rezim"] || "",
               jazyk: body["fi-text-jazykstranky"] || "CZ",
               shrnuti: body["fi-text-polozka1"] || ""
@@ -397,6 +414,7 @@
                 jmeno: "",
                 celkem: params.get("celkem") || "",
                 platba: "",
+                mena: params.get("mena") || "",
                 rezim: params.get("rezim") || "",
                 jazyk: (params.get("jazyk") || params.get("lang") || "cs").toUpperCase() === "EN" ? "EN" : "CZ",
                 shrnuti: ""
