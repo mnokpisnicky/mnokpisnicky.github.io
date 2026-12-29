@@ -116,6 +116,20 @@
     </div>
   </div>
 
+  <!-- vynucená změna dočasného hesla po prvním přihlášení -->
+  <div class="card" id="force-card" hidden>
+    <h2 id="force-title">Nastavte si vlastní heslo</h2>
+    <p class="hint" style="margin-top:0" id="force-text">Přihlásili jste se dočasným heslem z e-mailu. Než se dostanete do svého účtu, nastavte si prosím vlastní heslo.</p>
+    <form id="force-form">
+      <label for="fo-nove" id="fo-l-nove">Nové heslo (aspoň 8 znaků)</label>
+      <input type="password" id="fo-nove" required minlength="8" autocomplete="new-password" />
+      <label for="fo-nove2" id="fo-l-nove2">Nové heslo znovu</label>
+      <input type="password" id="fo-nove2" required minlength="8" autocomplete="new-password" />
+      <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent" id="fo-btn">Nastavit heslo a pokračovat</button></p>
+      <p class="msg" id="force-msg" hidden></p>
+    </form>
+  </div>
+
   <!-- přehled po přihlášení -->
   <div id="dash" hidden>
     <div class="card">
@@ -187,6 +201,20 @@
       <h2 id="vyplata-title">Jak a kdy se provize vyplácí</h2>
       <p id="vyplata-text" style="margin:0">Provize se sčítají za kalendářní měsíc. Po jeho skončení vám e-mailem pošleme přehled vašich provizí a fakturu za provizi vystavíme rovnou my vaším jménem (stejný model jako u velkých platforem) – vy ji jen zkontrolujete. Provizi vám potom převedeme na účet uvedený ve smlouvě o spolupráci, a to nejpozději do 14 dnů od vystavení faktury. Z vaší strany žádné papírování.</p>
     </div>
+
+    <div class="card">
+      <h2 id="zh-title">Změna hesla</h2>
+      <form id="zmena-hesla-form">
+        <label for="zh-soucasne" id="zh-l-soucasne">Současné heslo</label>
+        <input type="password" id="zh-soucasne" required autocomplete="current-password" />
+        <label for="zh-nove" id="zh-l-nove">Nové heslo (aspoň 8 znaků)</label>
+        <input type="password" id="zh-nove" required minlength="8" autocomplete="new-password" />
+        <label for="zh-nove2" id="zh-l-nove2">Nové heslo znovu</label>
+        <input type="password" id="zh-nove2" required minlength="8" autocomplete="new-password" />
+        <p style="margin:18px 0 0"><button type="submit" class="btn btn-accent" id="zh-btn">Změnit heslo</button></p>
+        <p class="msg" id="zh-msg" hidden></p>
+      </form>
+    </div>
   </div>
 
   <p class="hint">Potřebujete pomoct? Napište nám na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.</p>
@@ -209,6 +237,41 @@
     pl: { zadana: "złożona – oczekuje na tekst do akceptacji", text_ke_schvaleni: "tekst do akceptacji", text_schvalen: "tekst zaakceptowany", zaplacena: "opłacona", hotovo: "gotowa", zrusena: "anulowana" },
     hu: { zadana: "leadva – szöveg jóváhagyására vár", text_ke_schvaleni: "szöveg jóváhagyásra vár", text_schvalen: "szöveg jóváhagyva", zaplacena: "kifizetve", hotovo: "kész", zrusena: "törölve" }
   };
+  /* texty změny hesla (dobrovolné v účtu) v jazyce prodejny */
+  var ZH_TEXTY = {
+    cs: { title: "Změna hesla", soucasne: "Současné heslo", nove: "Nové heslo (aspoň 8 znaků)", nove2: "Nové heslo znovu", btn: "Změnit heslo", ok: "Heslo bylo změněno. Příště se přihlaste novým heslem.", neshoda: "Nová hesla se neshodují. Zadejte je prosím ještě jednou.", chyba: "Změna hesla se nepodařila.", sit: "Nepodařilo se spojit se serverem. Zkuste to prosím znovu." },
+    sk: { title: "Zmena hesla", soucasne: "Súčasné heslo", nove: "Nové heslo (aspoň 8 znakov)", nove2: "Nové heslo znova", btn: "Zmeniť heslo", ok: "Heslo bolo zmenené. Nabudúce sa prihláste novým heslom.", neshoda: "Nové heslá sa nezhodujú. Zadajte ich prosím ešte raz.", chyba: "Zmena hesla sa nepodarila.", sit: "Nepodarilo sa spojiť so serverom. Skúste to prosím znova." },
+    de: { title: "Passwort ändern", soucasne: "Aktuelles Passwort", nove: "Neues Passwort (mindestens 8 Zeichen)", nove2: "Neues Passwort erneut", btn: "Passwort ändern", ok: "Das Passwort wurde geändert. Melden Sie sich künftig mit dem neuen Passwort an.", neshoda: "Die neuen Passwörter stimmen nicht überein. Bitte geben Sie sie erneut ein.", chyba: "Das Passwort konnte nicht geändert werden.", sit: "Verbindung zum Server fehlgeschlagen. Bitte versuchen Sie es erneut." },
+    pl: { title: "Zmiana hasła", soucasne: "Obecne hasło", nove: "Nowe hasło (co najmniej 8 znaków)", nove2: "Nowe hasło ponownie", btn: "Zmień hasło", ok: "Hasło zostało zmienione. Następnym razem zaloguj się nowym hasłem.", neshoda: "Nowe hasła nie są zgodne. Wpisz je jeszcze raz.", chyba: "Nie udało się zmienić hasła.", sit: "Nie udało się połączyć z serwerem. Spróbuj ponownie." },
+    hu: { title: "Jelszó módosítása", soucasne: "Jelenlegi jelszó", nove: "Új jelszó (legalább 8 karakter)", nove2: "Új jelszó újra", btn: "Jelszó módosítása", ok: "A jelszó megváltozott. Legközelebb az új jelszóval jelentkezzen be.", neshoda: "Az új jelszók nem egyeznek. Kérjük, adja meg őket újra.", chyba: "A jelszó módosítása nem sikerült.", sit: "Nem sikerült csatlakozni a szerverhez. Kérjük, próbálja újra." }
+  };
+  /* texty vynucené změny dočasného hesla po prvním přihlášení */
+  var FORCE_TEXTY = {
+    cs: { title: "Nastavte si vlastní heslo", text: "Přihlásili jste se dočasným heslem z e-mailu. Než se dostanete do svého účtu, nastavte si prosím vlastní heslo.", nove: "Nové heslo (aspoň 8 znaků)", nove2: "Nové heslo znovu", btn: "Nastavit heslo a pokračovat", neshoda: "Nová hesla se neshodují. Zadejte je prosím ještě jednou.", chyba: "Nastavení hesla se nepodařilo.", sit: "Nepodařilo se spojit se serverem. Zkuste to prosím znovu." },
+    sk: { title: "Nastavte si vlastné heslo", text: "Prihlásili ste sa dočasným heslom z e-mailu. Skôr než sa dostanete do svojho účtu, nastavte si prosím vlastné heslo.", nove: "Nové heslo (aspoň 8 znakov)", nove2: "Nové heslo znova", btn: "Nastaviť heslo a pokračovať", neshoda: "Nové heslá sa nezhodujú. Zadajte ich prosím ešte raz.", chyba: "Nastavenie hesla sa nepodarilo.", sit: "Nepodarilo sa spojiť so serverom. Skúste to prosím znova." },
+    de: { title: "Legen Sie Ihr eigenes Passwort fest", text: "Sie haben sich mit dem vorläufigen Passwort aus der E-Mail angemeldet. Bitte legen Sie Ihr eigenes Passwort fest, bevor Sie zu Ihrem Konto gelangen.", nove: "Neues Passwort (mindestens 8 Zeichen)", nove2: "Neues Passwort erneut", btn: "Passwort festlegen und weiter", neshoda: "Die neuen Passwörter stimmen nicht überein. Bitte geben Sie sie erneut ein.", chyba: "Das Passwort konnte nicht festgelegt werden.", sit: "Verbindung zum Server fehlgeschlagen. Bitte versuchen Sie es erneut." },
+    pl: { title: "Ustaw własne hasło", text: "Zalogowano przy użyciu hasła tymczasowego z e-maila. Zanim przejdziesz do swojego konta, ustaw własne hasło.", nove: "Nowe hasło (co najmniej 8 znaków)", nove2: "Nowe hasło ponownie", btn: "Ustaw hasło i kontynuuj", neshoda: "Nowe hasła nie są zgodne. Wpisz je jeszcze raz.", chyba: "Nie udało się ustawić hasła.", sit: "Nie udało się połączyć z serwerem. Spróbuj ponownie." },
+    hu: { title: "Állítsa be saját jelszavát", text: "Az e-mailben kapott ideiglenes jelszóval jelentkezett be. Mielőtt a fiókjához férne, állítsa be saját jelszavát.", nove: "Új jelszó (legalább 8 karakter)", nove2: "Új jelszó újra", btn: "Jelszó beállítása és folytatás", neshoda: "Az új jelszók nem egyeznek. Kérjük, adja meg őket újra.", chyba: "A jelszó beállítása nem sikerült.", sit: "Nem sikerült csatlakozni a szerverhez. Kérjük, próbálja újra." }
+  };
+  var jazykAktualni = "cs";
+  function zhTexty() { return ZH_TEXTY[jazykAktualni] || ZH_TEXTY.cs; }
+  function forceTexty() { return FORCE_TEXTY[jazykAktualni] || FORCE_TEXTY.cs; }
+  function aplikujZhTexty() {
+    var t = zhTexty();
+    $("zh-title").textContent = t.title;
+    $("zh-l-soucasne").textContent = t.soucasne;
+    $("zh-l-nove").textContent = t.nove;
+    $("zh-l-nove2").textContent = t.nove2;
+    $("zh-btn").textContent = t.btn;
+  }
+  function aplikujForceTexty() {
+    var t = forceTexty();
+    $("force-title").textContent = t.title;
+    $("force-text").textContent = t.text;
+    $("fo-l-nove").textContent = t.nove;
+    $("fo-l-nove2").textContent = t.nove2;
+    $("fo-btn").textContent = t.btn;
+  }
   var VYPLATA_TEXTY = {
     cs: "Provize se sčítají za kalendářní měsíc. Po jeho skončení vám e-mailem pošleme přehled vašich provizí a fakturu za provizi vystavíme rovnou my vaším jménem (stejný model jako u velkých platforem) – vy ji jen zkontrolujete. Provizi vám potom převedeme na účet uvedený ve smlouvě o spolupráci, a to nejpozději do 14 dnů od vystavení faktury. Z vaší strany žádné papírování.",
     sk: "Provizie sa sčítajú za kalendárny mesiac. Po jeho skončení vám e-mailom pošleme prehľad vašich provízií a faktúru za províziu vystavíme rovno my vaším menom (rovnaký model ako pri veľkých platformách) – vy ju len skontrolujete. Províziu vám potom prevedieme na účet uvedený v dohode o spolupráci, a to najneskôr do 14 dní od vystavenia faktúry. Z vašej strany žiadne papierovanie.",
@@ -261,16 +324,25 @@
 
   function ukazAuth() {
     $("auth-card").hidden = false;
+    $("force-card").hidden = true;
     $("dash").hidden = true;
     $("logout-btn").hidden = true;
   }
+  function ukazForce() {
+    $("auth-card").hidden = true;
+    $("force-card").hidden = false;
+    $("dash").hidden = true;
+    $("logout-btn").hidden = false;
+  }
   function ukazDash() {
     $("auth-card").hidden = true;
+    $("force-card").hidden = true;
     $("dash").hidden = false;
     $("logout-btn").hidden = false;
   }
 
   function vykresli(data) {
+    if (data.partner && data.partner.jazyk) { jazykAktualni = data.partner.jazyk; aplikujZhTexty(); }
     if (data.mena && MENY[data.mena]) { menaAktualni = data.mena; aktualizujTabulkuProvizi(data.mena); }
     $("dash-title").textContent = data.partner.nazev + " (prodejna č. " + data.partner.id + ")";
     var ted = new Date();
@@ -337,6 +409,13 @@
     if (!token) { ukazAuth(); return; }
     api("/api/me").then(function (res) {
       if (res.status !== 200) { token = null; try { localStorage.removeItem(LS); } catch (e) {} ukazAuth(); return; }
+      if (res.j.nutnaZmenaHesla) {
+        // dočasné heslo od nás: nejdřív vynucená změna, účet se neotevře
+        if (res.j.partner && res.j.partner.jazyk) jazykAktualni = res.j.partner.jazyk;
+        aplikujForceTexty();
+        ukazForce();
+        return;
+      }
       ukazDash();
       vykresli(res.j);
     }).catch(function () { ukazAuth(); });
@@ -375,6 +454,35 @@
     token = null;
     try { localStorage.removeItem(LS); } catch (e) {}
     ukazAuth();
+  });
+
+  /* vynucená změna dočasného hesla: jen nové heslo 2×, po úspěchu se
+     přehled načte znovu a tentokrát už účet pustí dovnitř */
+  $("force-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = forceTexty();
+    if ($("fo-nove").value !== $("fo-nove2").value) { zprava($("force-msg"), t.neshoda, false); return; }
+    api("/api/zmena-hesla", { method: "POST", body: { noveHeslo: $("fo-nove").value, noveHeslo2: $("fo-nove2").value } })
+      .then(function (res) {
+        if (res.status !== 200) { zprava($("force-msg"), res.j.chyba || t.chyba, false); return; }
+        $("force-form").reset();
+        nactiPrehled();
+      })
+      .catch(function () { zprava($("force-msg"), t.sit, false); });
+  });
+
+  /* dobrovolná změna hesla v účtu: současné + nové 2× */
+  $("zmena-hesla-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = zhTexty();
+    if ($("zh-nove").value !== $("zh-nove2").value) { zprava($("zh-msg"), t.neshoda, false); return; }
+    api("/api/zmena-hesla", { method: "POST", body: { soucasneHeslo: $("zh-soucasne").value, noveHeslo: $("zh-nove").value, noveHeslo2: $("zh-nove2").value } })
+      .then(function (res) {
+        if (res.status !== 200) { zprava($("zh-msg"), res.j.chyba || t.chyba, false); return; }
+        $("zmena-hesla-form").reset();
+        zprava($("zh-msg"), (res.j && res.j.zprava) || t.ok, true);
+      })
+      .catch(function () { zprava($("zh-msg"), t.sit, false); });
   });
 
   $("activate-form").addEventListener("submit", function (ev) {
