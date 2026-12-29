@@ -8518,6 +8518,7 @@ var TPL_GEO = {
             lyricsSend: "Schválit text",
             lyricsReqH: "Potřebujete v textu něco změnit?",
             lyricsReqP: "Napište nám, co máme upravit — text podle vašeho přání přepracujeme a upravený návrh se objeví tady na stránce. Počet úprav je omezený, proto si prosím dobře rozmyslete, co všechno chcete změnit.",
+            lyricsReqMax: "Text si můžete nechat upravit maximálně 2×.",
             lyricsReqLabel: "Co máme v textu změnit?",
             lyricsReqBtn: "Chci úpravu",
             lyricsReqErr: "Nejdřív prosím do políčka výše napište, co máme v textu změnit.",
@@ -8657,6 +8658,7 @@ var TPL_GEO = {
             lyricsSend: "Approve the lyrics",
             lyricsReqH: "Need anything changed in the lyrics?",
             lyricsReqP: "Tell us what to adjust — we will rework the lyrics as you ask and the revised draft will appear here on this page. The number of revisions is limited, so please think through everything you would like changed.",
+            lyricsReqMax: "You can have the lyrics revised up to 2 times.",
             lyricsReqLabel: "What should we change in the lyrics?",
             lyricsReqBtn: "Request a change",
             lyricsReqErr: "Please first write in the box above what we should change in the lyrics.",
@@ -9196,6 +9198,7 @@ var TPL_GEO = {
             reqHtml = '<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">' +
               '<h3 style="font-size:17px;margin-bottom:6px">' + t.lyricsReqH + "</h3>" +
               '<p class="pv-note">' + t.lyricsReqP + "</p>" +
+              '<p class="pv-note" style="font-weight:700;margin-top:8px">' + t.lyricsReqMax + "</p>" +
               '<label for="pv-lyrics-note" style="display:block;font-weight:700;margin:12px 0 8px">' + t.lyricsReqLabel + "</label>" +
               '<textarea class="pv-lyrics" id="pv-lyrics-note" rows="3" style="min-height:80px"></textarea>' +
               '<p class="pv-gate-err" id="pv-lyrics-req-err">' + t.lyricsReqErr + "</p>" +
