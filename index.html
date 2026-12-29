@@ -9644,8 +9644,37 @@ var TPL_GEO = {
             "</div>";
           return '<div class="pv-card"><h3>' + t.qrH + "</h3><p>" + (paid ? t.paidCard : t.qrP) + '</p><div class="pv-cardqr">' + prev + col + "</div></div>";
         }
+        /* PDF obálka hotové kartičky: plátno kartičky (motiv + fotka +
+           QR, bez vodoznaku) se vloží jako JPEG do jednostránkového PDF
+           ve stejném poměru stran 2:3 jako motivy — zákazník si ze
+           stránky stahuje hotovou kartičku jako PDF připravené k tisku
+           (stejný formát, v jakém kartičku posíláme i e-mailem), ne PNG. */
+        function pvCardPdfBlob(canvas) {
+          var bin = atob(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+          var img = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
+          var PW = 420, PH = 630;
+          var parts = [], offsets = [], pos = 0;
+          function pushStr(s) { var b = new Uint8Array(s.length); for (var j = 0; j < s.length; j++) b[j] = s.charCodeAt(j) & 0xff; parts.push(b); pos += b.length; }
+          function pushBytes(b) { parts.push(b); pos += b.length; }
+          pushStr("%PDF-1.4\n");
+          offsets[1] = pos; pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+          offsets[2] = pos; pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+          offsets[3] = pos; pushStr("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n");
+          var content = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im1 Do Q";
+          offsets[4] = pos; pushStr("4 0 obj\n<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream\nendobj\n");
+          offsets[5] = pos; pushStr("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.length + " >>\nstream\n");
+          pushBytes(img);
+          pushStr("\nendstream\nendobj\n");
+          var xrefPos = pos;
+          var xref = "xref\n0 6\n0000000000 65535 f \n";
+          for (var k = 1; k <= 5; k++) { var off = String(offsets[k]); while (off.length < 10) off = "0" + off; xref += off + " 00000 n \n"; }
+          pushStr(xref + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+          return new Blob(parts, { type: "application/pdf" });
+        }
         /* stažení hotové kartičky po zaplacení: složí se na plátně přesně
-           jako náhled výše (motiv + fotka zákazníka + jeho QR), bez vodoznaku */
+           jako náhled výše (motiv + fotka zákazníka + jeho QR), bez vodoznaku,
+           a stáhne se jako PDF */
         function pvDownloadCard(rec) {
           var W = 1000, H = 1500;
           var c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -9678,7 +9707,7 @@ var TPL_GEO = {
                 x.drawImage(ims[2], qx, qy, side, side);
               }
             }
-            if (c.toBlob) c.toBlob(function (b) { if (b) pvDownloadBlob(b, "karticka-" + rec.code + ".png"); }, "image/png");
+            try { pvDownloadBlob(pvCardPdfBlob(c), "karticka-" + rec.code + ".pdf"); } catch (e) {}
           }).catch(function () {
             var a = document.createElement("a");
             a.href = pvQrSvgUrl(rec); a.download = "qr-" + rec.code + ".svg";
