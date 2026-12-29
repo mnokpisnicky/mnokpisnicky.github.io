@@ -1206,7 +1206,7 @@
       .mode-len-row .mlen-price { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; }
       .mode-len-row .mlen-check { flex: none; width: 16px; text-align: center; font-weight: 800; color: var(--accent); visibility: hidden; }
       .mode-len-row.selected .mlen-check { visibility: visible; }
-      /* v režimu „rovnou" jsou fakturační údaje povinné — hvězdička u popisků */
+      /* v režimu „rovnou“ jsou fakturační údaje povinné — hvězdička u popisků */
       .bill-block.rovnou .bill-grid.req-grid label::after { content: " *"; color: var(--coral); }
 
       /* ---------- rozpis slev a doporučení ve shrnutí ---------- */
@@ -1217,7 +1217,7 @@
       .sum-save-parts { margin-top: 4px; font-size: 14px; color: var(--muted); }
       .sum-ref-info { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 14px; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
       .sum-ref-info strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 5px; }
-      /* poznámka režimu „rovnou" ve shrnutí — vidět jen v tomto režimu */
+      /* poznámka režimu „rovnou“ ve shrnutí — vidět jen v tomto režimu */
       .sum-mode-note { margin-top: 14px; background: rgba(56, 225, 255, 0.08); border: 1.5px solid rgba(94, 200, 255, 0.5); border-radius: 12px; padding: 13px 16px; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
       .sum-mode-note[hidden] { display: none !important; }
       .sum-mode-note strong { color: var(--ink); }
@@ -1573,7 +1573,7 @@
           <div id="cart-hidden" hidden></div>
           <!-- REŽIM OBJEDNÁVKY: nejdřív ukázka zdarma, nebo rovnou celá
                písnička s platbou hned. Zvolený režim odchází s objednávkou
-               jako pole fi-text-rezim (hodnoty „ukazka" / „rovnou"). -->
+               jako pole fi-text-rezim (hodnoty „ukazka" / „rovnou“). -->
           <div class="mode-block">
             <h3 id="mode-h">Jak to chcete?</h3>
             <div class="mode-grid">
@@ -2005,7 +2005,7 @@
                     <input type="text" id="f-partner-code" placeholder="Např. MNOK-001-7X4Q" autocomplete="off" />
                     <button type="button" class="btn btn-ghost btn-small" id="partner-apply">Ověřit kód</button>
                   </div>
-                  <span class="hint">Kartičku s kódem dostanete v partnerské prodejně. Písničku (250 Kč) zaplatíte převodem podle údajů na kartičce — jakmile platba dorazí, kód se tu odemkne a objednávku odešlete bez platby kartou. Kód platí na jednu písničku v režimu „rovnou“, bez příplatků a bez kombinace s poukazem.</span>
+                  <span class="hint">Osobní kód z kartičky, kterou dostanete v partnerské prodejně. Zadejte ho tady nebo v košíku — cena písničky se vám sníží na cenu přes prodejnu (např. 250 Kč / 10 €). Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze celé a zaplatíte, až když se vám písnička bude líbit. Kód platí na jednu písničku a nejde kombinovat s poukazem.</span>
                   <p class="vch-msg" id="partner-msg" hidden></p>
                 </div>
                 <div class="form-error" id="photo-error" role="alert">
@@ -2022,6 +2022,7 @@
               <div id="sum-cart">
                 <div id="sum-cart-items"></div>
                 <div class="sum-row" id="sum-cart-vch-row" hidden><span id="sum-cart-vch-label">Poukaz</span><span id="sum-cart-vch">—</span></div>
+                <div class="sum-row" id="sum-cart-partner-row" hidden><span id="sum-cart-partner-label">Kód z prodejny</span><span id="sum-cart-partner">—</span></div>
                 <div class="sum-row" id="sum-cart-ref-row" hidden><span id="sum-cart-ref-label">Sleva za doporučení</span><span id="sum-cart-ref">—</span></div>
                 <div class="sum-row" id="sum-cart-later-row" hidden><span id="sum-cart-later-label">K zaplacení po poslechu ukázky</span><span id="sum-cart-later">—</span></div>
                 <p class="sum-cart-note" id="sum-cart-note"></p>
@@ -2084,6 +2085,14 @@
                     <button type="button" class="btn btn-ghost btn-small" id="cart-voucher-apply">Použít poukaz</button>
                   </div>
                   <p class="vch-msg" id="cart-voucher-msg" hidden></p>
+                </div>
+                <div class="field cart-vch-field">
+                  <label for="cart-partner-code" id="cart-partner-label">Kód z prodejny — z kartičky</label>
+                  <div class="vch-apply-row">
+                    <input type="text" id="cart-partner-code" placeholder="Např. MNOK-001-XXXX" autocomplete="off" />
+                    <button type="button" class="btn btn-ghost btn-small" id="cart-partner-apply">Použít kód</button>
+                  </div>
+                  <p class="vch-msg" id="cart-partner-msg" hidden></p>
                 </div>
                 <div id="cart-disc-rows"></div>
                 <p class="cart-info-note" id="cart-ref-rule" hidden></p>
@@ -2669,7 +2678,7 @@
         var currentLang = "cs";
         try { var savedLang = localStorage.getItem("mnok-lang"); if (savedLang === "en" || savedLang === "cs") currentLang = savedLang; else if ((navigator.language || "").toLowerCase().indexOf("en") === 0) currentLang = "en"; } catch (e) {}
         function lenPrice(l) { return currentLang === "en" ? l.eur : l.price; }
-        /* cena podle zvoleného režimu objednávky: režim „rovnou"
+        /* cena podle zvoleného režimu objednávky: režim „rovnou“
            (priceR / eurR) má stejné ceny jako režim s ukázkou — rozdíl je
            jen v tom, že zákazník neschvaluje text ani si písničku předem
            neposlechne; kartička i lidská kontrola kvality zůstávají
@@ -4053,6 +4062,22 @@ var TPL_GEO = {
         /* uplatněný dárkový poukaz ({ code, lenIdx }) — plní ho modul poukazů
            níže; poukaz se váže na písničku své délky v košíku */
         var appliedVoucher = null;
+        /* uplatněný partnerský kód z prodejny ({ kod, cena, mena, partnerNazev,
+           cenaTxt }) — plní ho partnerský modul na konci stránky; sleva míří
+           na první písničku v košíku (cena přes prodejnu). Provize prodejny
+           se počítá vždy jen ze základní ceny, příplatky sleva nemění. */
+        var appliedPartner = null;
+        window.mnokPartnerApplySleva = function (info) {
+          if (appliedVoucher) return false; /* s poukazem se nekombinuje */
+          appliedPartner = info;
+          if (typeof updateSummary === "function") updateSummary();
+          return true;
+        };
+        window.mnokPartnerZrusSlevu = function () {
+          if (!appliedPartner) return;
+          appliedPartner = null;
+          if (typeof updateSummary === "function") updateSummary();
+        };
 
         /* ================================================================
            KLIKACÍ PŘÍPLATKY + NÁKUPNÍ KOŠÍK.
@@ -4066,7 +4091,7 @@ var TPL_GEO = {
            příplatky) uloží jako samostatná položka košíku; zákazník pak
            může skládat další písničky. Košík se ukládá do localStorage.
            Pokladna je až z košíku a platí se jednou za položky režimu
-           „rovnou" („K zaplacení teď"); písničky v režimu „ukázka" se
+           „rovnou“ („K zaplacení teď"); písničky v režimu „ukázka" se
            v pokladně neplatí — každá dostane po objednávce svou
            zákaznickou stránku a platí se až po poslechu, jen když se
            líbí („K zaplacení po poslechu ukázky"). Sleva za doporučení
@@ -4196,7 +4221,7 @@ var TPL_GEO = {
             /* dárková kartička ZDARMA-…: kryje plnou cenu NEJDRAŽŠÍ
                písničky v košíku (jen cenu písničky, ne její příplatky);
                sleva jde do té části, kde se ta písnička platí — při
-               uplatnění se přepnula na „rovnou", takže do části
+               uplatnění se přepnula na „rovnou“, takže do části
                placené teď; po případném přepnutí zákazníkem se přesune
                s ní, stejně jako zakoupený poukaz. */
             for (var fi2 = 0; fi2 < cartItems.length; fi2++) {
@@ -4225,16 +4250,32 @@ var TPL_GEO = {
             }
             if (vIdx >= 0) { if (cartItems[vIdx].mode === "rovnou") vNow = vAmt; else vLater = vAmt; }
           }
+          /* partnerský kód z prodejny: sleva z ceny první písničky na
+             cenu přes prodejnu (299 -> 250 Kč, resp. €12 -> €10; částky
+             jsou párové, proto sleva 49 Kč / €2 bez ohledu na měnu
+             prodejny). Jde do té části, kde se ta písnička platí
+             (teď / po poslechu). S poukazem se nekombinuje. */
+          var pAmt = 0, pIdx = -1, pNow = 0, pLater = 0;
+          if (appliedPartner && !(appliedVoucher && vAmt > 0)) {
+            for (var pi = 0; pi < cartItems.length; pi++) {
+              if (cartItems[pi].type === "voucher") continue;
+              pIdx = pi; break;
+            }
+            if (pIdx >= 0) {
+              pAmt = Math.min(eur ? 2 : 49, priceOf(cartItems[pIdx]));
+              if (cartItems[pIdx].mode === "rovnou") pNow = pAmt; else pLater = pAmt;
+            }
+          }
           /* sleva za doporučení — platí v OBOU režimech (ukázka
-             i „rovnou"), jednou na objednávku, přednostně v části
+             i „rovnou“), jednou na objednávku, přednostně v části
              placené teď. A platí strop: jeden kredit = max. 100 Kč
              na JEDNU písničku — kredit se uplatní u první písničky
-             placené teď (režim „rovnou"), jinak u první písničky
+             placené teď (režim „rovnou“), jinak u první písničky
              s ukázkou, která na něj má ještě prostor (po odečtení
              poukazu); další kredity zákazníkovi zůstávají na další
              písničku a na jednu se nikdy nesčítají. Sleva se
              započítá do té části, kde se daná písnička platí:
-             u „rovnou" do části placené teď, u ukázky do části
+             u „rovnou“ do části placené teď, u ukázky do části
              po poslechu. */
           var refAmt = (typeof activeRef !== "undefined" && activeRef) ? (eur ? 4 : 100) : 0;
           var refNow = 0, refLater = 0, refIdx = -1;
@@ -4257,9 +4298,10 @@ var TPL_GEO = {
             eur: eur, priceOf: priceOf, totalOf: totalOf,
             subNow: subNow, subLater: subLater,
             vAmt: vAmt, vIdx: vIdx, vNow: vNow, vLater: vLater,
+            pAmt: pAmt, pIdx: pIdx, pNow: pNow, pLater: pLater,
             refNow: refNow, refLater: refLater, refIdx: refIdx, ref: refNow + refLater,
-            totalNow: Math.max(0, subNow - vNow - refNow),
-            totalLater: Math.max(0, subLater - vLater - refLater)
+            totalNow: Math.max(0, subNow - vNow - refNow - pNow),
+            totalLater: Math.max(0, subLater - vLater - refLater - pLater)
           };
         }
         function itemLangText(it) {
@@ -4448,6 +4490,7 @@ var TPL_GEO = {
             var dh = "";
             if (calc.subNow > 0 && calc.subLater > 0) dh += cartSrow(en ? "Subtotal" : "Mezisoučet", cartFmt(calc.subNow + calc.subLater, calc.eur));
             if (calc.vAmt > 0 && appliedVoucher) dh += cartSrow((en ? "Voucher " : "Poukaz ") + cartEsc(appliedVoucher.code) + (calc.vIdx >= 0 ? (en ? " (song no. " : " (písnička č. ") + (calc.vIdx + 1) + ")" : ""), "−" + cartFmt(calc.vAmt, calc.eur));
+            if (calc.pAmt > 0 && appliedPartner) dh += cartSrow((en ? "Partner code " : "Kód z prodejny ") + cartEsc(appliedPartner.kod) + (calc.pIdx >= 0 ? (en ? " (song no. " : " (písnička č. ") + (calc.pIdx + 1) + ")" : "") + " — " + cartEsc(appliedPartner.partnerNazev || ""), "−" + cartFmt(calc.pAmt, calc.eur));
             if (calc.refNow > 0) dh += cartSrow(en ? "Referral discount — part paid now" : "Sleva za doporučení — část placená teď", "−" + cartFmt(calc.refNow, calc.eur));
             if (calc.refLater > 0) dh += cartSrow(en ? "Referral discount — song no. " + (calc.refIdx + 1) + ", after listening" : "Sleva za doporučení — písnička č. " + (calc.refIdx + 1) + ", po poslechu", "−" + cartFmt(calc.refLater, calc.eur));
             disc.innerHTML = dh;
@@ -4506,6 +4549,14 @@ var TPL_GEO = {
             if (calc.vAmt > 0 && appliedVoucher) {
               document.getElementById("sum-cart-vch-label").textContent = (en ? "Voucher " : "Poukaz ") + appliedVoucher.code;
               document.getElementById("sum-cart-vch").textContent = "−" + cartFmt(calc.vAmt, calc.eur);
+            }
+          }
+          var spRow = document.getElementById("sum-cart-partner-row");
+          if (spRow) {
+            spRow.hidden = !(calc.pAmt > 0 && appliedPartner);
+            if (calc.pAmt > 0 && appliedPartner) {
+              document.getElementById("sum-cart-partner-label").textContent = (en ? "Partner code " : "Kód z prodejny ") + appliedPartner.kod + " — " + (en ? "price via the shop " : "cena přes prodejnu ") + (appliedPartner.cenaTxt || "");
+              document.getElementById("sum-cart-partner").textContent = "−" + cartFmt(calc.pAmt, calc.eur);
             }
           }
           var srRow = document.getElementById("sum-cart-ref-row");
@@ -4638,7 +4689,7 @@ var TPL_GEO = {
         }
         /* přepnutí režimu položky přímo v košíku: „ukazka" = poslech
            zdarma (k zaplacení teď 0, cena jde do části po poslechu),
-           „rovnou" = platí se hned plná cena. Režim žije jen v cartItems
+           „rovnou“ = platí se hned plná cena. Režim žije jen v cartItems
            a všechno ostatní (souhrn košíku, rekapitulace v pokladně
            v kroku 3, skrytá data objednávky pro Forminit) se z něj
            kreslí v renderCart — po přepnutí se proto celý košík i
@@ -4916,7 +4967,7 @@ var TPL_GEO = {
              jednou na objednávku — přednostně v části placené teď. Dokud
              je košík prázdný, platí dosavadní chování pro právě
              konfigurovanou písničku (jen sleva za doporučení, a ta platí
-             v obou režimech — ukázka i „rovnou"). */
+             v obou režimech — ukázka i „rovnou“). */
           var calc = (typeof cartCalc === "function") ? cartCalc() : null;
           var inCart = !!(calc && cartItems.length);
           var voucherOn = inCart ? calc.vAmt > 0 : false;
@@ -7031,7 +7082,7 @@ var TPL_GEO = {
         /* ---------- režim objednávky (přepínač na začátku formuláře) ----------
            „ukazka" = dosavadní průběh (text zdarma ke schválení, poslech,
            platí se až pak; fakturační údaje ve formuláři nepovinné).
-           „rovnou" = zákazník nic neschvaluje: fakturační údaje jsou ve
+           „rovnou“ = zákazník nic neschvaluje: fakturační údaje jsou ve
            formuláři POVINNÉ a po odeslání jde objednávka rovnou k platbě
            (stejné přesměrování na platební stránku jako dosud).
            Zvolený režim odchází s objednávkou přes Forminit jako hodnota
@@ -7050,7 +7101,7 @@ var TPL_GEO = {
             if (el) el.required = rovnou;
           });
           /* pole firmy (Název firmy / IČO) nejsou povinná nikdy — ani
-             v režimu „rovnou": kdo nenakupuje na firmu, objednávku
+             v režimu „rovnou“: kdo nenakupuje na firmu, objednávku
              odešle s prázdnými poli firmy */
           ["f-fakt-firma", "f-fakt-ico"].forEach(function (id) {
             var el = document.getElementById(id);
@@ -7066,7 +7117,7 @@ var TPL_GEO = {
             var inp = o.querySelector("input");
             o.classList.toggle("selected", !!(inp && inp.checked));
           });
-          /* shrnutí v režimu „rovnou": stejné ceny jako u ukázky
+          /* shrnutí v režimu „rovnou“: stejné ceny jako u ukázky
              (jednotná cena 299 Kč / €12), kartička i lidská kontrola
              v ceně, ale bez schvalování textu a poslechu předem; sleva za
              doporučení platí stejně jako u ukázky */
@@ -7125,7 +7176,7 @@ var TPL_GEO = {
           updateSummary();
           var calcNow = cartCalc();
           /* partnerský kód z prodejny: je-li ověřený jako zaplacený, musí
-             objednávka obsahovat právě jednu písničku v režimu „rovnou"
+             objednávka obsahovat právě jednu písničku v režimu „rovnou“
              bez příplatků a bez poukazu/slevy — jinak se odeslání zastaví
              s vysvětlením (kód kryje 250 Kč uhrazených převodem) */
           var partnerKod = (typeof window.mnokPartnerPaidKod === "function") ? window.mnokPartnerPaidKod() : null;
@@ -7171,6 +7222,15 @@ var TPL_GEO = {
              délky) — po odeslání se označí jako použitý */
           var vchAppliedNow = calcNow.vAmt > 0;
           document.getElementById("fs-voucher").value = vchAppliedNow ? appliedVoucher.code : "";
+          /* partnerský kód z prodejny uplatněný v košíku (model „kódy do
+             košíku"): kód odchází v poli fi-text-partnerkod a cena přes
+             prodejnu se zapíše i do souhrnu; po zaplacení objednávky se
+             kód spáruje s prodejnou ve workeru (admin/pay) a prodejně se
+             připíše provize jen ze základní ceny. */
+          if (!partnerMode && calcNow.pAmt > 0 && appliedPartner) {
+            document.getElementById("fs-partner").value = appliedPartner.kod;
+            document.getElementById("fs-total").value += " | Partnerský kód " + appliedPartner.kod + " – cena písničky přes prodejnu " + (appliedPartner.cenaTxt || "") + " (" + (appliedPartner.partnerNazev || "") + "), sleva uplatněna v košíku";
+          }
           /* sleva za doporučení uplatněná v košíku (jednou na objednávku) */
           var refAppliedNow = calcNow.ref > 0;
           document.getElementById("fs-ref").value = refAppliedNow ? activeRef : "";
@@ -7321,7 +7381,7 @@ var TPL_GEO = {
            PLNOU cenu jedné písničky v košíku (té nejdražší), v jakékoli
            délce — příplatky (karaoke, PDF, další jazyk) kód nehradí.
            Kód se váže na část „Zaplatím hned": písnička, kterou kryje,
-           se při uplatnění přepne do režimu „rovnou". Skutečné jedno
+           se při uplatnění přepne do režimu „rovnou“. Skutečné jedno
            použití hlídá evidence u příjmu objednávky stejně jako
            u DAR-VANOCE — kód použité objednávky odchází v poli
            fs-voucher a objednávka s celkovou částkou 0 se odesílá bez
@@ -7891,7 +7951,7 @@ var TPL_GEO = {
             /* tištěná dárková kartička ZDARMA-…: kryje plnou cenu
                nejdražší písničky v košíku v jakékoli délce (příplatky
                ne). Písnička, kterou kryje, se přepne do režimu
-               „rovnou" (část „Zaplatím hned") — kartička ji platí teď,
+               „rovnou“ (část „Zaplatím hned") — kartička ji platí teď,
                ne až po poslechu. Jedno použití hlídá evidence u příjmu
                objednávky (kód odchází v poli fs-voucher). */
             var free = VCH_FREE[code];
@@ -9861,31 +9921,50 @@ var TPL_GEO = {
         async src="//gc.zgo.at/count.js"></script>
   <script>
     /* ================================================================
-       PARTNERSKÝ KÓD Z PRODEJNY (květinářství) — ověření přes worker
-       mnok-partner. Kód kryje jednu písničku za 250 Kč uhrazenou
-       převodem na účet; po ověření stavu „zaplaceny" se objednávka
-       odešle bez platby kartou (napojení je v hlavním handleru
-       odeslání přes window.mnokPartnerPaidKod / mnokPartnerCartProblem
-       / mnokPartnerRedeem). Běžné objednávky bez kódu se nemění.
+       PARTNERSKÝ KÓD Z PRODEJNY — model „kódy do košíku" (od 29. 12. 2026)
+       Osobní kód z aktivované kartičky (QR vstup v prodejně) se ověří
+       přes worker mnok-partner (POST /api/kosik/over): je-li platný a
+       nepoužitý, cena první písničky v košíku klesne na cenu přes
+       prodejnu a kód odejde s objednávkou v poli fi-text-partnerkod.
+       Platí se běžným postupem webu (text zdarma ke schválení, poslech
+       obou verzí zdarma, platba až když se písnička líbí); po zaplacení
+       se kód ve workeru spáruje s prodejnou a připíše se provize jen
+       ze základní ceny.
+       Starší papírové kartičky (kód už zaplacený převodem, stav
+       „zaplaceny") fungují jako dosud: objednávka se odešle bez platby
+       kartou přes window.mnokPartnerPaidKod / mnokPartnerRedeem.
        ================================================================ */
     (function () {
       var API = "https://mnok-partner.mnokpisnicky.workers.dev";
-      var input = document.getElementById("f-partner-code");
-      var btn = document.getElementById("partner-apply");
-      var msg = document.getElementById("partner-msg");
+      var dvojice = [
+        { input: document.getElementById("f-partner-code"), btn: document.getElementById("partner-apply"), msg: document.getElementById("partner-msg") },
+        { input: document.getElementById("cart-partner-code"), btn: document.getElementById("cart-partner-apply"), msg: document.getElementById("cart-partner-msg") }
+      ];
       var submitBtn = document.getElementById("submit-btn");
       var puvodniTextTlacitka = submitBtn ? submitBtn.textContent : "";
-      var overeny = null; // { kod, stav }
+      var overeny = null; // { kod, stav } – jen pro starý tok „zaplaceny"
+      var slevaKod = null; // kód v režimu slevy (nový tok)
 
       function ukaz(text, ok) {
-        if (!msg) return;
-        msg.hidden = false;
-        msg.textContent = text;
-        msg.style.color = ok ? "#7dd87d" : "#ff9a7a";
+        dvojice.forEach(function (d) {
+          if (!d.msg) return;
+          d.msg.hidden = false;
+          d.msg.textContent = text;
+          d.msg.style.color = ok ? "#7dd87d" : "#ff9a7a";
+        });
+      }
+      function syncInputs(zdroj) {
+        dvojice.forEach(function (d) {
+          if (d.input && zdroj && d.input !== zdroj) d.input.value = zdroj.value;
+        });
       }
       function reset() {
         overeny = null;
         if (submitBtn) submitBtn.textContent = puvodniTextTlacitka;
+      }
+      function zrusSlevu() {
+        if (slevaKod && typeof window.mnokPartnerZrusSlevu === "function") window.mnokPartnerZrusSlevu();
+        slevaKod = null;
       }
       window.mnokPartnerPaidKod = function () {
         return overeny && overeny.stav === "zaplaceny" ? overeny.kod : null;
@@ -9912,11 +9991,13 @@ var TPL_GEO = {
         } catch (e) {}
       };
 
-      function over(kod) {
-        kod = String(kod || "").trim().toUpperCase().replace(/\s+/g, "");
-        if (!kod) { ukaz("Nejdřív prosím zadejte kód z kartičky.", false); return; }
-        if (input) input.value = kod;
-        ukaz("Ověřuji kód…", true);
+      function cenaTxt(cena, mena) {
+        try {
+          return new Intl.NumberFormat(mena === "EUR" ? "sk-SK" : "cs-CZ", { style: "currency", currency: mena, useGrouping: false }).format(cena).replace(/[  ]/g, " ");
+        } catch (e) { return cena + " " + mena; }
+      }
+
+      function overStarýTok(kod) {
         fetch(API + "/api/check?kod=" + encodeURIComponent(kod))
           .then(function (r) { return r.json(); })
           .then(function (j) {
@@ -9924,15 +10005,12 @@ var TPL_GEO = {
             if (j.stav === "zaplaceny") {
               ukaz("Kód je zaplacený převodem (250 Kč) — písnička je uhrazená. Přidejte ji do košíku v režimu „rovnou“ a odešlete objednávku, kartu nebudete potřebovat.", true);
               if (submitBtn) submitBtn.textContent = "Odeslat objednávku (uhrazeno převodem)";
-            } else if (j.stav === "aktivovany") {
-              ukaz("Kód je vydaný prodejnou, ale platba převodem zatím nedorazila. Jakmile platba dorazí, kód půjde použít — zkuste to prosím později.", false);
-            } else if (j.stav === "novy") {
-              ukaz("Tento kód musí nejdřív aktivovat prodejna, která vám kartičku dala — řekněte si prosím o aktivaci u obsluhy.", false);
             } else if (j.stav === "pouzity") {
+              overeny = null;
               ukaz("Tento kód už byl použitý na jinou objednávku.", false);
             } else {
               overeny = null;
-              ukaz("Tento kód neznáme — zkontrolujte prosím jeho opis na kartičce.", false);
+              ukaz("Tento kód teď nejde použít. Zkontrolujte prosím jeho opis na kartičce.", false);
             }
           })
           .catch(function () {
@@ -9941,16 +10019,65 @@ var TPL_GEO = {
           });
       }
 
-      if (btn) btn.addEventListener("click", function () { over(input ? input.value : ""); });
-      if (input) input.addEventListener("input", function () {
-        if (overeny && input.value.trim().toUpperCase() !== overeny.kod) reset();
+      function over(kodRaw, zdrojInput) {
+        var kod = String(kodRaw || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!kod) { ukaz("Nejdřív prosím zadejte kód z kartičky.", false); return; }
+        dvojice.forEach(function (d) { if (d.input) d.input.value = kod; });
+        reset();
+        ukaz("Ověřuji kód…", true);
+        fetch(API + "/api/kosik/over", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ kod: kod }),
+        })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+          .then(function (res) {
+            var j = res.j || {};
+            if (res.status === 200 && j.ok) {
+              var info = {
+                kod: j.kod, cena: j.cena, mena: j.mena,
+                partnerNazev: (j.partner && j.partner.nazev) || "",
+                cenaTxt: cenaTxt(j.cena, j.mena),
+              };
+              if (typeof window.mnokPartnerApplySleva === "function" && window.mnokPartnerApplySleva(info)) {
+                slevaKod = kod;
+                ukaz("Kód přijat — cena písničky se snížila na cenu přes prodejnu " + info.cenaTxt + (info.partnerNazev ? " (" + info.partnerNazev + ")" : "") + ". Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze a zaplatíte, až když se vám písnička bude líbit.", true);
+              } else {
+                ukaz("Kód je platný, ale nejde ho kombinovat s poukazem. Nejdřív prosím odeberte poukaz, nebo kód nepoužívejte.", false);
+              }
+            } else if (res.status === 409 && j.stav === "zaplaceny") {
+              overStarýTok(kod); /* papírová kartička zaplacená převodem */
+            } else if (res.status === 409) {
+              ukaz("Tento kód už byl použitý na jinou objednávku.", false);
+            } else if (res.status === 404) {
+              ukaz("Tento kód neznáme — zkontrolujte prosím jeho opis na kartičce.", false);
+            } else {
+              ukaz("Kód se teď nepodařilo ověřit. Zkuste to prosím za chvíli znovu.", false);
+            }
+          })
+          .catch(function () {
+            ukaz("Kód se teď nepodařilo ověřit (spojení). Zkuste to prosím za chvíli znovu.", false);
+          });
+      }
+
+      dvojice.forEach(function (d) {
+        if (d.btn) d.btn.addEventListener("click", function () { over(d.input ? d.input.value : "", d.input); });
+        if (d.input) d.input.addEventListener("input", function () {
+          var v = d.input.value.trim().toUpperCase();
+          syncInputs(d.input);
+          if (overeny && v !== overeny.kod) reset();
+          if (slevaKod && v !== slevaKod) zrusSlevu();
+        });
+        if (d.input) d.input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); over(d.input.value, d.input); }
+        });
       });
       /* odkaz z QR kódu na kartičce: mnokmusic.com/?kod=MNOK-001-XXXX předvyplní pole */
       try {
         var zUrl = new URLSearchParams(location.search).get("kod");
         if (zUrl && /^MNOK-\d{3}-[A-Z0-9]{4}$/i.test(zUrl.trim())) {
-          if (input) input.value = zUrl.trim().toUpperCase();
-          over(zUrl);
+          dvojice.forEach(function (d) { if (d.input) d.input.value = zUrl.trim().toUpperCase(); });
+          over(zUrl, null);
           var sekce = document.getElementById("objednavka") || document.getElementById("order-form");
           if (sekce) setTimeout(function () { sekce.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400);
         }
