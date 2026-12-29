@@ -9743,7 +9743,7 @@ var TPL_GEO = {
         function pvSyncZakaznik() {
           if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
           var rec0 = pvGetRec(pvEmail);
-          if (!rec0 || !rec0.code || rec0.stage === "zaplaceno") return;
+          if (!rec0 || !rec0.code) return;
           var now = Date.now();
           if (pvSyncBusy || now - pvSyncAt < 20000) return;
           pvSyncBusy = true; pvSyncAt = now;
@@ -9758,32 +9758,61 @@ var TPL_GEO = {
             var r = pvGetRec(pvEmail);
             if (!r) return;
             var zmena = false;
-            /* Text zakázky a stav jeho schválení se přebírají ze
-               záznamu u workeru (autorita je server, ne prohlížeč):
-               stránka tak ukazuje přesně ten text, který obchod
-               k zakázce složil, i na jiném zařízení zákazníka. */
-            if (data.text && r.stage === "text") {
+            /* AUTORITA JE SERVER, NE PROHLÍŽEČ (oprava 29. 12. 2026
+               v noci): text zakázky, stav jeho schválení i fáze
+               zakázky se při každém načtení přebírají ze záznamu
+               u workeru (GET /api/zakaznik) a lokální záznam
+               v prohlížeči se podle nich přepíše — i když lokálně
+               mezitím postoupil dál (např. zákazník schválil text,
+               který obchod na serveru vrátil zpět ke schválení).
+               Lokální „zaplaceno" u skutečné zakázky vzniká jen
+               tady ze serverového příznaku, proto smí server
+               i opačně: nepotvrdí-li platbu, lokální záznam se
+               podle serveru vrátí do fáze podle stavu textu. */
+            var srvPaid = !!data.zaplaceno;
+            if (data.text) {
               var st = data.text;
               if (st.lyrics && st.lyrics !== r.lyrics) { r.lyrics = st.lyrics; zmena = true; }
               if (typeof st.zmeny === "number" && st.zmeny !== (r.lyricsChanges || 0)) { r.lyricsChanges = st.zmeny; zmena = true; }
               if (st.stav === "schvalen") {
-                if (r.lyricsState !== "schvalen") {
-                  r.lyricsState = "schvalen"; r.lyricsWait = 0;
-                  r.stage = "vyroba"; r.stageAt = Date.now(); zmena = true;
-                }
-              } else if (st.stav === "uprava") {
-                if (r.lyricsState !== "uprava" || !r.lyricsWait) { r.lyricsState = "uprava"; r.lyricsWait = 1; zmena = true; }
-              } else if (st.stav === "konecny") {
-                if (r.lyricsState !== "konecny") { r.lyricsState = "konecny"; r.lyricsWait = 0; zmena = true; }
-              } else if (st.stav === "ceka") {
-                var cil = (r.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka";
+                if (r.lyricsState !== "schvalen") { r.lyricsState = "schvalen"; zmena = true; }
+                if (r.lyricsWait) { r.lyricsWait = 0; zmena = true; }
+                if (!r.lyricsApprovedAt) { r.lyricsApprovedAt = Date.now(); zmena = true; }
+                /* schválený text posouvá do výroby jen záznam, který
+                   je ještě ve fázi textu; pozdější fáze (hotovo)
+                   schválení ze serveru nijak nerozbíjí */
+                if (r.stage === "text") { r.stage = "vyroba"; r.stageAt = Date.now(); zmena = true; }
+              } else {
+                /* ceka / uprava / konecny: dokud server platbu
+                   nepotvrdil, zakázka patří do kroku schvalování
+                   textu — lokální záznam se tam vrátí, i kdyby
+                   lokálně ukazoval výrobu nebo poslech */
+                var cil = st.stav === "uprava" ? "uprava"
+                  : st.stav === "konecny" ? "konecny"
+                  : ((r.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka");
                 if (r.lyricsState !== cil) { r.lyricsState = cil; zmena = true; }
-                if (r.lyricsWait && st.lyrics) { r.lyricsWait = 0; zmena = true; }
+                if (r.lyricsApprovedAt) { r.lyricsApprovedAt = 0; zmena = true; }
+                if (st.stav === "uprava") {
+                  if (!r.lyricsWait) { r.lyricsWait = 1; zmena = true; }
+                } else if (r.lyricsWait && (st.stav === "konecny" || st.lyrics)) {
+                  r.lyricsWait = 0; zmena = true;
+                }
+                if (!srvPaid && r.stage !== "text") { r.stage = "text"; r.stageAt = Date.now(); if (r.paidAt) r.paidAt = 0; zmena = true; }
               }
             }
-            if (data.zaplaceno && r.stage !== "zaplaceno") {
-              r.stage = "zaplaceno";
-              if (!r.paidAt) r.paidAt = Date.now();
+            if (srvPaid) {
+              if (r.stage !== "zaplaceno") { r.stage = "zaplaceno"; zmena = true; }
+              var srvPaidAt = data.zaplacenoCas ? Date.parse(data.zaplacenoCas) : 0;
+              if (srvPaidAt && r.paidAt !== srvPaidAt) { r.paidAt = srvPaidAt; zmena = true; }
+              if (!r.paidAt) { r.paidAt = Date.now(); zmena = true; }
+            } else if (r.stage === "zaplaceno") {
+              /* server platbu nepotvrzuje — lokální „zaplaceno"
+                 u skutečné zakázky nemohlo vzniknout jinak než
+                 dřívějším příznakem serveru, takže se záznam vrátí
+                 do fáze odvozené ze stavu textu na serveru */
+              r.paidAt = 0;
+              r.stage = (data.text && data.text.stav === "schvalen") ? "vyroba" : "text";
+              r.stageAt = Date.now();
               zmena = true;
             }
             if (zmena) {
