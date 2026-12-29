@@ -1243,6 +1243,7 @@
 
       /* ---------- žánry: zaškrtávací pilulky (1 až 3 najednou) ---------- */
       .genre-label { font-weight: 600; font-size: 15px; }
+      .genre-label .req { color: var(--coral); }
       .genre-grid { display: flex; flex-wrap: wrap; gap: 8px; }
       .genre-pill {
         display: inline-flex; align-items: center; gap: 9px;
@@ -1638,7 +1639,7 @@
                 </select>
               </div>
               <div class="field full">
-                <span class="genre-label" id="f-style-label">Styl hudby</span>
+                <span class="genre-label" id="f-style-label">Styl hudby <span class="req">*</span></span>
                 <div class="genre-grid" id="genre-grid" role="group" aria-labelledby="f-style-label"></div>
                 <span class="genre-note" id="f-style-note">Vyberte 1 až 3 styly — klidně je zkombinujte.</span>
               </div>
@@ -6472,7 +6473,7 @@ var TPL_GEO = {
             });
           }
           var gStyleLabel = document.getElementById("f-style-label");
-          if (gStyleLabel) gStyleLabel.textContent = en ? "Music style" : "Styl hudby";
+          if (gStyleLabel) gStyleLabel.innerHTML = (en ? "Music style" : "Styl hudby") + ' <span class="req">*</span>';
           var gStyleNote = document.getElementById("f-style-note");
           if (gStyleNote && !gStyleNote.classList.contains("warn")) gStyleNote.textContent = en ? "Pick 1 to 3 styles — feel free to combine them." : "Vyberte 1 až 3 styly — klidně je zkombinujte.";
           /* pole pro vlastní jazyk pod výběrem jazyka */
