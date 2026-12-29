@@ -8250,18 +8250,19 @@ var TPL_GEO = {
             lockP2: "Dvouhodinové okno i poslední hodina už uběhly, takže písničku už tady nejde přehrát. Pokud ji přesto chcete, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
             steps: ["Text písničky", "Výroba", "Poslech a platba", "Zaplaceno"],
             lyricsH: "Text vaší písničky",
-            lyricsP: "Tohle je návrh textu podle vašeho příběhu. V klidu si ho přečtěte a upravte, co potřebujete — hudbu začneme dělat, až text odešlete ke schválení.",
+            lyricsP: "Tohle je návrh textu podle vašeho příběhu. V klidu si ho přečtěte a upravte, co potřebujete — hudbu začneme dělat, až text schválíte.",
             lyricsLabel: "Text písničky — můžete ho volně upravit",
-            lyricsNote: "Po odeslání ke schválení už text nejde měnit — výroba poběží přesně podle schváleného znění.",
-            lyricsSend: "Odeslat ke schválení",
+            lyricsNote: "Po schválení už text nejde měnit — výroba poběží přesně podle schváleného znění.",
+            lyricsSend: "Schválit text",
             lyricsReqH: "Potřebujete v textu něco změnit?",
-            lyricsReqP: "Napište nám, co máme upravit — text podle vašeho přání přepracujeme a upravený návrh se objeví tady na stránce. O úpravu můžete požádat nejvýš dvakrát; po druhé úpravě je text konečný a dál už ho jde jen schválit.",
+            lyricsReqP: "Napište nám, co máme upravit — text podle vašeho přání přepracujeme a upravený návrh se objeví tady na stránce. Počet úprav je omezený, proto si prosím dobře rozmyslete, co všechno chcete změnit.",
             lyricsReqLabel: "Co máme v textu změnit?",
-            lyricsReqBtn: "Požádat o úpravu",
+            lyricsReqBtn: "Chci úpravu",
             lyricsReqErr: "Nejdřív prosím do políčka výše napište, co máme v textu změnit.",
-            lyricsFinal: "Tenhle text už prošel dvěma úpravami, takže je konečný. Pokud vám takhle vyhovuje, odešlete ho prosím ke schválení tlačítkem výše. Kdybyste přece jen potřebovali ještě něco doladit, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
+            lyricsFinal: "Tenhle text je konečný — další úpravy už u něj nejsou možné. Pokud vám takhle vyhovuje, schvalte ho prosím tlačítkem výše. Kdybyste přece jen potřebovali ještě něco doladit, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
             lyricsWaitH: "Úpravu textu jsme přijali",
             lyricsWaitP: "Děkujeme! Text podle vašeho přání upravíme a upravený návrh se objeví tady na této stránce — dáme vám vědět i e-mailem. Nemusíte tu čekat, stránku můžete klidně zavřít.",
+            lyricsWaitBtn: "Zobrazit text písničky",
             prodH: "Výroba písničky",
             prodP: "Text máme schválený. Právě skládáme a nahráváme obě verze a každou osobně kontrolujeme — výslovnost, kvalitu i to, jestli sedí k vašemu příběhu. Jakmile bude hotovo, pošleme vám e-mail a tady se vám otevře poslechové okno na 2 hodiny.",
             paidH: "Zaplaceno — děkujeme!",
@@ -8388,18 +8389,19 @@ var TPL_GEO = {
             lockP2: "The two-hour window and the last hour have both passed, so the song can no longer be played here. If you would still like it, write to us at mnokpisnicky@gmail.com and we will sort it out.",
             steps: ["Lyrics", "Production", "Listening & payment", "Paid"],
             lyricsH: "Your song's lyrics",
-            lyricsP: "This is a draft of the lyrics based on your story. Take your time, read it through and edit anything you need — we only start making the music once you submit the lyrics for approval.",
+            lyricsP: "This is a draft of the lyrics based on your story. Take your time, read it through and edit anything you need — we only start making the music once you approve the lyrics.",
             lyricsLabel: "Lyrics — feel free to edit them",
-            lyricsNote: "Once submitted for approval, the lyrics can no longer be changed — production runs exactly on the approved wording.",
-            lyricsSend: "Submit for approval",
+            lyricsNote: "Once approved, the lyrics can no longer be changed — production runs exactly on the approved wording.",
+            lyricsSend: "Approve the lyrics",
             lyricsReqH: "Need anything changed in the lyrics?",
-            lyricsReqP: "Tell us what to adjust — we will rework the lyrics as you ask and the revised draft will appear here on this page. You can request a change at most twice; after the second revision the lyrics are final and can only be approved.",
+            lyricsReqP: "Tell us what to adjust — we will rework the lyrics as you ask and the revised draft will appear here on this page. The number of revisions is limited, so please think through everything you would like changed.",
             lyricsReqLabel: "What should we change in the lyrics?",
             lyricsReqBtn: "Request a change",
             lyricsReqErr: "Please first write in the box above what we should change in the lyrics.",
-            lyricsFinal: "These lyrics have already been revised twice, so they are final. If they work for you, please submit them for approval with the button above. If you still needed a small tweak, write to us at mnokpisnicky@gmail.com — we will sort it out.",
+            lyricsFinal: "These lyrics are final — no further changes are possible. If they work for you, please approve them with the button above. If you still needed a small tweak, write to us at mnokpisnicky@gmail.com — we will sort it out.",
             lyricsWaitH: "Your change request is in",
             lyricsWaitP: "Thank you! We will revise the lyrics as you asked and the revised draft will appear here on this page — we will also let you know by e-mail. You don't need to wait here; feel free to close the page.",
+            lyricsWaitBtn: "Show the lyrics",
             prodH: "Making your song",
             prodP: "Your lyrics are approved. We are now composing and recording both versions and checking each one personally — pronunciation, quality and whether it fits your story. As soon as it is ready, we will e-mail you and your 2-hour listening window will open here.",
             paidH: "Paid — thank you!",
@@ -8518,6 +8520,7 @@ var TPL_GEO = {
             code: genOrder().code, demo: !!demo,
             stage: "text", stageAt: Date.now(), lyrics: "", pick: "",
             lyricsChanges: 0, lyricsWait: 0, lyricsWaitAt: 0, lyricsNote: "",
+            lyricsState: "ceka", lyricsApprovedAt: 0,
             addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0,
             plays: { a: 0, b: 0 }, bonus: 0,
             review: null, published: 0, langVer: null, addonLangIdx: 2,
@@ -8951,8 +8954,25 @@ var TPL_GEO = {
           return pvStepsHtml(t, 0) +
             '<div class="pv-card" style="text-align:center">' +
             '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
-            "<h3>" + t.lyricsWaitH + "</h3><p>" + t.lyricsWaitP + "</p></div>" +
+            "<h3>" + t.lyricsWaitH + "</h3><p>" + t.lyricsWaitP + "</p>" +
+            '<div style="margin-top:14px"><button type="button" class="btn btn-ghost" id="pv-lyrics-back">' + t.lyricsWaitBtn + "</button></div></div>" +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
+        }
+        /* návrat z potvrzovací obrazovky žádosti o úpravu zpět na text:
+           žádost zůstává u objednávky (stav „uprava"), zákazník ale není
+           na čekací obrazovce zaseknutý — po návratu vidí text, může ho
+           dál upravit v poli a nakonec schválit; schválené znění pak
+           odchází obchodu jako konečné */
+        function pvBindLyricsWait(rec) {
+          var back = document.getElementById("pv-lyrics-back");
+          if (back) back.addEventListener("click", function () {
+            var r = pvGetRec(pvEmail); if (!r) return;
+            r.lyricsWait = 0;
+            if (r.lyricsState === "uprava") r.lyricsState = (r.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka";
+            pvPutRec(pvEmail, r);
+            pvRender();
+            pvEl.scrollTop = 0;
+          });
         }
         function pvProdHtml(rec) {
           var t = pvT();
@@ -9316,6 +9336,16 @@ var TPL_GEO = {
             if (rec.bonus === undefined) { rec.bonus = 0; dirty = true; }
             if (rec.lyricsChanges === undefined) { rec.lyricsChanges = 0; dirty = true; }
             if (rec.lyricsWait === undefined) { rec.lyricsWait = 0; dirty = true; }
+            /* explicitní stav schvalování textu (ceka / uprava / konecny /
+               schvalen) — hlídka obchodu ho přebírá z Forminit oznámení
+               do evidence objednávek; starším záznamům se odvodí */
+            if (rec.lyricsState === undefined) {
+              rec.lyricsState = rec.stage === "text"
+                ? (rec.lyricsWait ? "uprava" : ((rec.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka"))
+                : "schvalen";
+              dirty = true;
+            }
+            if (rec.lyricsApprovedAt === undefined) { rec.lyricsApprovedAt = 0; dirty = true; }
             if (dirty) pvPutRec(pvEmail, rec);
           }
           var st = pvStateOf(rec);
@@ -9325,7 +9355,7 @@ var TPL_GEO = {
           if (pvEmail) pvChip.textContent = pvEmail;
           if (!pvEmail || !rec) { pvBody.innerHTML = pvGateHtml(!!err); pvBindGate(); return; }
           if (st === "text") {
-            if (rec.lyricsWait) { pvBody.innerHTML = pvLyricsWaitHtml(rec); pvBindSwitch(); return; }
+            if (rec.lyricsWait) { pvBody.innerHTML = pvLyricsWaitHtml(rec); pvBindLyricsWait(rec); pvBindSwitch(); return; }
             pvBody.innerHTML = pvLyricsHtml(rec); pvBindLyrics(rec); pvBindSwitch(); return;
           }
           if (st === "vyroba") { pvBody.innerHTML = pvProdHtml(rec); pvBindSwitch(); return; }
@@ -9578,9 +9608,28 @@ var TPL_GEO = {
           if (send) send.addEventListener("click", function () {
             var r = pvGetRec(pvEmail); if (!r) return;
             if (ta) r.lyrics = ta.value;
+            /* schválení textu je závazný stav objednávky: zapíše se do
+               záznamu a odešle se obchodu přes Forminit (stejný kanál
+               jako žádost o úpravu) — výroba smí začít až po tomto
+               schválení a běží přesně podle schváleného znění */
+            r.lyricsState = "schvalen";
+            r.lyricsApprovedAt = Date.now();
+            r.lyricsWait = 0;
             r.stage = "vyroba";
             r.stageAt = Date.now();
             pvPutRec(pvEmail, r);
+            if (!r.demo && typeof postToForminit === "function") {
+              postToForminit({
+                "fi-text-odesilatel": "MNOK – Písnička na přání",
+                "fi-text-predmet": "Text písničky SCHVÁLEN zákazníkem (objednávka " + r.code + ")",
+                "fi-sender-email": pvEmail, "fi-text-replyto": pvEmail,
+                "fi-text-typ": "Schválení textu — výroba může začít",
+                "fi-text-cisloobjednavky": r.code,
+                "fi-text-stavtextu": "schvalen",
+                "fi-text-pocetuprav": String(r.lyricsChanges || 0),
+                "fi-text-schvalenytext": r.lyrics || ""
+              }).catch(function () {});
+            }
             pvRender();
             pvEl.scrollTop = 0;
           });
@@ -9600,6 +9649,7 @@ var TPL_GEO = {
             r.lyricsChanges = (r.lyricsChanges || 0) + 1;
             r.lyricsWait = 1;
             r.lyricsWaitAt = Date.now();
+            r.lyricsState = "uprava";
             pvPutRec(pvEmail, r);
             if (!r.demo && typeof postToForminit === "function") {
               postToForminit({
@@ -9608,6 +9658,8 @@ var TPL_GEO = {
                 "fi-sender-email": pvEmail, "fi-text-replyto": pvEmail,
                 "fi-text-typ": "Úprava textu — žádost zákazníka",
                 "fi-text-cisloobjednavky": r.code,
+                "fi-text-stavtextu": "uprava",
+                "fi-text-poradiupravy": String(r.lyricsChanges),
                 "fi-text-poznamkaupravy": note,
                 "fi-text-aktualnitext": r.lyrics || ""
               }).catch(function () {});
@@ -9780,6 +9832,7 @@ var TPL_GEO = {
              zpět do schvalování, ať jde limit úprav projít celý */
           if (rec.stage === "text" && rec.lyricsWait && rec.demo && Date.now() - (rec.lyricsWaitAt || 0) > 20000) {
             rec.lyricsWait = 0;
+            if (rec.lyricsState === "uprava") rec.lyricsState = (rec.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka";
             pvPutRec(pvEmail, rec);
             pvRender();
             return;
