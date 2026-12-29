@@ -8766,6 +8766,8 @@ var TPL_GEO = {
             lockPriceNote: "cena vaší písničky včetně kartičky i zveřejnění",
             steps: ["Text písničky", "Výroba", "Poslech a platba", "Zaplaceno"],
             lyricsH: "Text vaší písničky",
+            lyricsPendingH: "Text vaší písničky právě skládáme",
+            lyricsPendingP: "Z vašeho příběhu teď skládáme text písničky. Jakmile bude hotový, objeví se přesně tady na této stránce a dáme vám vědět i e-mailem — pak si ho v klidu přečtete a schválíte, teprve potom začneme dělat hudbu. Stránku můžete klidně zavřít a vrátit se později přes odkaz v e-mailu nebo přes QR kód.",
             lyricsP: "Tohle je návrh textu podle vašeho příběhu. V klidu si ho přečtěte a upravte, co potřebujete — hudbu začneme dělat, až text schválíte.",
             lyricsLabel: "Text písničky — můžete ho volně upravit",
             lyricsNote: "Po schválení už text nejde měnit — výroba poběží přesně podle schváleného znění.",
@@ -8898,6 +8900,8 @@ var TPL_GEO = {
             lockPriceNote: "the price of your song, including the card and publishing",
             steps: ["Lyrics", "Production", "Listening & payment", "Paid"],
             lyricsH: "Your song's lyrics",
+            lyricsPendingH: "We are writing your lyrics right now",
+            lyricsPendingP: "We are composing the lyrics from your story. As soon as they are ready, they will appear right here on this page and we will also let you know by e-mail — you will then read and approve them, and only then do we start making the music. Feel free to close the page and come back later via the link in the e-mail or the QR code.",
             lyricsP: "This is a draft of the lyrics based on your story. Take your time, read it through and edit anything you need — we only start making the music once you approve the lyrics.",
             lyricsLabel: "Lyrics — feel free to edit them",
             lyricsNote: "Once approved, the lyrics can no longer be changed — production runs exactly on the approved wording.",
@@ -9382,6 +9386,20 @@ var TPL_GEO = {
         }
         function pvLyricsHtml(rec) {
           var t = pvT();
+          /* Skutečná zakázka ukazuje JEN text ze záznamu zakázky
+             (rec.lyrics, načtený z workeru přes pvSyncZakaznik).
+             Dokud obchod text nesložil, stránka říká, že se text
+             připravuje — ukázková výplň PV_LYRICS patří jen
+             ukázkovému (demo) režimu pro kontrolu a u skutečné
+             zakázky se nesmí nikdy zobrazit (Milan 29. 12. 2026). */
+          if (!rec.demo && !rec.lyrics) {
+            return pvStepsHtml(t, 0) +
+              '<div class="pv-card" style="text-align:center">' +
+              '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
+              "<h3>" + t.lyricsPendingH + "</h3><p>" + t.lyricsPendingP + "</p></div>" +
+              pvCardQrHtml(rec, false) +
+              '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
+          }
           var lyr = rec.lyrics || (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs);
           /* pojistka úprav textu: dokud zákazník nevyčerpal povolené
              žádosti o úpravu, vidí pod textem formulář žádosti; po
@@ -9674,6 +9692,21 @@ var TPL_GEO = {
            volání z objednávky nedoběhlo), a dál si ověřuje, jestli obchod
            platbu už potvrdil — pak se sama přepne na „zaplaceno" */
         var pvSyncAt = 0, pvSyncBusy = false;
+        /* Akce zákazníka k textu (schválení / žádost o úpravu) se
+           zapisují i do záznamu zakázky u workeru — stav textu pak
+           drží server a hlídka/obchod ho vidí bez ohledu na to, z
+           jakého zařízení zákazník stránku otevřel. */
+        function pvZakaznikAkce(body) {
+          if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
+          var rec = pvGetRec(pvEmail);
+          if (!rec || !rec.code) return;
+          body.kod = rec.code;
+          body.email = pvEmail;
+          fetch(PV_WORKER + "/api/zakaznik/akce", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }).catch(function () {});
+        }
         function pvSyncZakaznik() {
           if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
           var rec0 = pvGetRec(pvEmail);
@@ -9688,15 +9721,42 @@ var TPL_GEO = {
             return fetch(PV_WORKER + "/api/zakaznik?kod=" + encodeURIComponent(rec0.code) + "&email=" + encodeURIComponent(pvEmail));
           }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
             pvSyncBusy = false;
-            if (data && data.zaplaceno) {
-              var r = pvGetRec(pvEmail);
-              if (r && r.stage !== "zaplaceno") {
-                r.stage = "zaplaceno";
-                if (!r.paidAt) r.paidAt = Date.now();
-                pvPutRec(pvEmail, r);
-                pvRender();
-                pvEl.scrollTop = 0;
+            if (!data) return;
+            var r = pvGetRec(pvEmail);
+            if (!r) return;
+            var zmena = false;
+            /* Text zakázky a stav jeho schválení se přebírají ze
+               záznamu u workeru (autorita je server, ne prohlížeč):
+               stránka tak ukazuje přesně ten text, který obchod
+               k zakázce složil, i na jiném zařízení zákazníka. */
+            if (data.text && r.stage === "text") {
+              var st = data.text;
+              if (st.lyrics && st.lyrics !== r.lyrics) { r.lyrics = st.lyrics; zmena = true; }
+              if (typeof st.zmeny === "number" && st.zmeny !== (r.lyricsChanges || 0)) { r.lyricsChanges = st.zmeny; zmena = true; }
+              if (st.stav === "schvalen") {
+                if (r.lyricsState !== "schvalen") {
+                  r.lyricsState = "schvalen"; r.lyricsWait = 0;
+                  r.stage = "vyroba"; r.stageAt = Date.now(); zmena = true;
+                }
+              } else if (st.stav === "uprava") {
+                if (r.lyricsState !== "uprava" || !r.lyricsWait) { r.lyricsState = "uprava"; r.lyricsWait = 1; zmena = true; }
+              } else if (st.stav === "konecny") {
+                if (r.lyricsState !== "konecny") { r.lyricsState = "konecny"; r.lyricsWait = 0; zmena = true; }
+              } else if (st.stav === "ceka") {
+                var cil = (r.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka";
+                if (r.lyricsState !== cil) { r.lyricsState = cil; zmena = true; }
+                if (r.lyricsWait && st.lyrics) { r.lyricsWait = 0; zmena = true; }
               }
+            }
+            if (data.zaplaceno && r.stage !== "zaplaceno") {
+              r.stage = "zaplaceno";
+              if (!r.paidAt) r.paidAt = Date.now();
+              zmena = true;
+            }
+            if (zmena) {
+              pvPutRec(pvEmail, r);
+              pvRender();
+              pvEl.scrollTop = 0;
             }
           }).catch(function () { pvSyncBusy = false; });
         }
@@ -9737,7 +9797,7 @@ var TPL_GEO = {
            na plátno (zvládne českou diakritiku) a vloží do PDF jako obrázek */
         function pvLyricsPdfBlob(rec) {
           var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
-          var lyrics = rec.lyrics || (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs);
+          var lyrics = rec.lyrics || (rec.demo ? (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs) : "");
           var W = 1240, H = 1754;
           var c = document.createElement("canvas");
           c.width = W; c.height = H;
@@ -10161,6 +10221,7 @@ var TPL_GEO = {
             r.stage = "vyroba";
             r.stageAt = Date.now();
             pvPutRec(pvEmail, r);
+            if (!r.demo) pvZakaznikAkce({ akce: "schvalit", lyrics: r.lyrics || "" });
             if (!r.demo && typeof postToForminit === "function") {
               postToForminit({
                 "fi-text-odesilatel": "MNOK – Písnička na přání",
@@ -10194,6 +10255,7 @@ var TPL_GEO = {
             r.lyricsWaitAt = Date.now();
             r.lyricsState = "uprava";
             pvPutRec(pvEmail, r);
+            if (!r.demo) pvZakaznikAkce({ akce: "uprava", poznamka: note, lyrics: r.lyrics || "" });
             if (!r.demo && typeof postToForminit === "function") {
               postToForminit({
                 "fi-text-odesilatel": "MNOK – Písnička na přání",
