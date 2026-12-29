@@ -4078,6 +4078,11 @@ var TPL_GEO = {
           appliedPartner = null;
           if (typeof updateSummary === "function") updateSummary();
         };
+        /* stav uplatněného poukazu pro partnerský modul na konci stránky:
+           poukaz a kód z prodejny jsou vždy jen BUĎ jeden, NEBO druhý */
+        window.mnokVoucherStav = function () {
+          return appliedVoucher ? { code: appliedVoucher.code } : null;
+        };
 
         /* ================================================================
            KLIKACÍ PŘÍPLATKY + NÁKUPNÍ KOŠÍK.
@@ -7930,8 +7935,37 @@ var TPL_GEO = {
            i v košíku; liší se jen zdrojový input a cílová hláška */
         function vchDoApply(rawCode, msg) {
           var t = vchT();
+          var en = currentLang === "en";
           var code = (rawCode || "").trim().toUpperCase().replace(/\s+/g, "");
-          if (!code) { msg(t.errEmpty, false); return; }
+          /* poukaz a kód z prodejny: vždy jen BUĎ jeden, NEBO druhý —
+             nikdy oba naráz a jeden nikdy nevyžaduje vyplnění druhého.
+             Platí ten první použitý; pokus o druhý se odmítne
+             s vysvětlením. */
+          var pStav = (typeof window.mnokPartnerStav === "function") ? window.mnokPartnerStav() : null;
+          if (pStav) {
+            msg(en
+              ? "You have already used the shop code " + pStav.kod + ". A voucher and a shop code cannot be combined — only one code applies, the first one used. This voucher cannot be applied now."
+              : "Už máte použitý kód z prodejny " + pStav.kod + ". Poukaz a kód z prodejny nejdou použít zároveň — vždy platí jen jeden kód, a to ten první použitý. Tento poukaz proto teď použít nejde.", false);
+            return;
+          }
+          if (!code) {
+            /* prázdné pole poukazu, ale kód je zadaný v poli prodejny:
+               navést zákazníka na správné tlačítko místo hlášky, že
+               chybí kód z kartičky */
+            var vPartnerPolich = "";
+            ["f-partner-code", "cart-partner-code"].forEach(function (id) {
+              var inp = document.getElementById(id);
+              if (inp && inp.value.trim()) vPartnerPolich = inp.value.trim();
+            });
+            if (vPartnerPolich) {
+              msg(en
+                ? "Your code is entered in the shop-code field — please use the Use code button next to it. A voucher and a shop code cannot be combined; only one of them applies."
+                : "Kód máte zadaný v poli „Kód z prodejny“ — použijte prosím tlačítko „Použít kód“ u něj. Poukaz a kód z prodejny nejdou použít zároveň, vždy platí jen jeden z nich.", false);
+              return;
+            }
+            msg(t.errEmpty, false);
+            return;
+          }
           if (typeof VCH_PROMO !== "undefined" && VCH_PROMO[code]) {
             /* univerzální rozdávací kód DAR-VANOCE: jeden kód pro všechny,
                platnost hlídá expiresAt (do 31. 12. 2027), použití se neblokuje
@@ -10063,6 +10097,13 @@ var TPL_GEO = {
       window.mnokPartnerPaidKod = function () {
         return overeny && overeny.stav === "zaplaceny" ? overeny.kod : null;
       };
+      /* stav uplatněného kódu z prodejny pro modul poukazů: poukaz a kód
+         z prodejny jsou vždy jen BUĎ jeden, NEBO druhý */
+      window.mnokPartnerStav = function () {
+        if (slevaKod) return { kod: slevaKod };
+        if (overeny) return { kod: overeny.kod };
+        return null;
+      };
       window.mnokPartnerCartProblem = function (items, calc) {
         if (!items || items.length !== 1) return "Kód z prodejny platí na právě jednu písničku. Nechte prosím v košíku jen jednu písničku, nebo kód nepoužívejte.";
         var it = items[0];
@@ -10115,7 +10156,35 @@ var TPL_GEO = {
 
       function over(kodRaw, zdrojInput) {
         var kod = String(kodRaw || "").trim().toUpperCase().replace(/\s+/g, "");
-        if (!kod) { ukaz("Nejdřív prosím zadejte kód z kartičky.", false); return; }
+        /* poukaz a kód z prodejny: vždy jen BUĎ jeden, NEBO druhý —
+           nikdy oba naráz a jeden nikdy nevyžaduje vyplnění druhého.
+           Platí ten první použitý; pokus o druhý se odmítne
+           s vysvětlením. */
+        var vStav = (typeof window.mnokVoucherStav === "function") ? window.mnokVoucherStav() : null;
+        if (!kod) {
+          if (vStav) {
+            ukaz("Už máte použitý poukaz " + vStav.code + " — platí ten. Poukaz a kód z prodejny nejdou použít zároveň, vždy platí jen jeden kód, a to ten první použitý.", false);
+            return;
+          }
+          /* prázdné pole prodejny, ale kód je zadaný v poli poukazu:
+             navést zákazníka na správné tlačítko místo hlášky, že
+             chybí kód z kartičky (přesně tohle se stalo 29. 12.) */
+          var vPoliPoukaz = "";
+          ["f-voucher-code", "cart-voucher-code"].forEach(function (id) {
+            var inp = document.getElementById(id);
+            if (inp && inp.value.trim()) vPoliPoukaz = inp.value.trim();
+          });
+          if (vPoliPoukaz) {
+            ukaz("Kód máte zadaný v poli „Mám poukaz“ — použijte prosím tlačítko „Použít poukaz“ u něj. Poukaz a kód z prodejny nejdou použít zároveň, vždy platí jen jeden z nich.", false);
+            return;
+          }
+          ukaz("Nejdřív prosím zadejte kód z kartičky.", false);
+          return;
+        }
+        if (vStav) {
+          ukaz("Už máte použitý poukaz " + vStav.code + ". Poukaz a kód z prodejny nejdou použít zároveň — vždy platí jen jeden kód, a to ten první použitý. Kód z prodejny proto teď použít nejde.", false);
+          return;
+        }
         dvojice.forEach(function (d) { if (d.input) d.input.value = kod; });
         reset();
         ukaz("Ověřuji kód…", true);
@@ -10137,7 +10206,7 @@ var TPL_GEO = {
                 slevaKod = kod;
                 ukaz("Kód přijat — cena písničky se snížila na cenu přes prodejnu " + info.cenaTxt + (info.partnerNazev ? " (" + info.partnerNazev + ")" : "") + ". Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze a zaplatíte, až když se vám písnička bude líbit.", true);
               } else {
-                ukaz("Kód je platný, ale nejde ho kombinovat s poukazem. Nejdřív prosím odeberte poukaz, nebo kód nepoužívejte.", false);
+                ukaz("Už máte použitý poukaz. Poukaz a kód z prodejny nejdou použít zároveň — vždy platí jen jeden kód, a to ten první použitý. Kód z prodejny proto teď použít nejde.", false);
               }
             } else if (res.status === 409 && j.stav === "zaplaceny") {
               overStarýTok(kod); /* papírová kartička zaplacená převodem */
