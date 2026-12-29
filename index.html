@@ -9740,6 +9740,29 @@ var TPL_GEO = {
             body: JSON.stringify(body)
           }).catch(function () {});
         }
+        /* cesta z e-mailu (30. 12. 2026): odkazy v e-mailech vedou na
+           #nahled BEZ ?kod= — po zadání e-mailu na bráně si stránka
+           zákazníkovu zakázku dohledá u workeru podle e-mailu a sváže
+           se s ní. Bez toho by v novém/cizím prohlížeči vznikl nový
+           prázdný záznam a skutečný text zakázky by zákazník nikdy
+           neviděl. Když adresa nese ?kod= (QR na kartičce), má kód
+           přednost a dohledání se nevolá. */
+        function pvBindServerOrder() {
+          if (!pvEmail || pvEmail === PV_DEMO_EMAIL || pvKodParam || typeof fetch !== "function") return;
+          var email = pvEmail;
+          fetch(PV_WORKER + "/api/zakaznik/hledat?email=" + encodeURIComponent(email))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.kod || pvEmail !== email) return;
+              var rec = pvGetRec(email);
+              if (!rec) { rec = pvNewRec(false); rec.code = data.kod; pvPutRec(email, rec); }
+              else if (rec.code !== data.kod) { rec.code = data.kod; pvPutRec(email, rec); }
+              else return;
+              pvSyncAt = 0; pvSyncBusy = false;
+              pvSyncZakaznik();
+              pvRender();
+            }).catch(function () {});
+        }
         function pvSyncZakaznik() {
           if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
           var rec0 = pvGetRec(pvEmail);
@@ -10083,6 +10106,7 @@ var TPL_GEO = {
               pvPutRec(pvEmail, nr);
             }
             pvRender();
+            pvBindServerOrder();
             pvEl.scrollTop = 0;
           });
           var demo = document.getElementById("pv-demo");
