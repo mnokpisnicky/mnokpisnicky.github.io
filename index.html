@@ -8220,7 +8220,7 @@ var TPL_GEO = {
             countNote1: "Až čas vyprší, stránka se zamkne. Uvnitř okna si ještě vyberte motiv kartičky, fotku a zveřejnění — po zaplacení je vyřízení okamžité.",
             countNote2: "Po vypršení času se poslech zavře definitivně. Zaplaťte včas, ať o svoji písničku nepřijdete.",
             verA: "Verze A", verB: "Verze B", verSub: "celá písnička — jen na poslech",
-            playsOut: "Volná přehrání této verze máte vyčerpaná — po zaplacení můžete poslouchat bez omezení.",
+            playsOut: "Poslech zdarma už máte vyčerpaný — po zaplacení se vám písnička odemkne napořád, k poslechu i ke stažení.",
             noDl: "Přehrávač je jen na poslech — písničku si stáhnete po zaplacení na této stránce.",
             cardAfterPay: "Svou hrací kartičku s QR kódem a vlastní fotkou dostanete po zaplacení.",
             motifH: "Motiv kartičky", motifP: "Vyberte si motiv hrací kartičky s QR kódem — po zaplacení ji podle vaší volby hned vyrobíme a pošleme do e-mailu jako PDF.",
@@ -8254,6 +8254,14 @@ var TPL_GEO = {
             lyricsLabel: "Text písničky — můžete ho volně upravit",
             lyricsNote: "Po odeslání ke schválení už text nejde měnit — výroba poběží přesně podle schváleného znění.",
             lyricsSend: "Odeslat ke schválení",
+            lyricsReqH: "Potřebujete v textu něco změnit?",
+            lyricsReqP: "Napište nám, co máme upravit — text podle vašeho přání přepracujeme a upravený návrh se objeví tady na stránce. O úpravu můžete požádat nejvýš dvakrát; po druhé úpravě je text konečný a dál už ho jde jen schválit.",
+            lyricsReqLabel: "Co máme v textu změnit?",
+            lyricsReqBtn: "Požádat o úpravu",
+            lyricsReqErr: "Nejdřív prosím do políčka výše napište, co máme v textu změnit.",
+            lyricsFinal: "Tenhle text už prošel dvěma úpravami, takže je konečný. Pokud vám takhle vyhovuje, odešlete ho prosím ke schválení tlačítkem výše. Kdybyste přece jen potřebovali ještě něco doladit, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
+            lyricsWaitH: "Úpravu textu jsme přijali",
+            lyricsWaitP: "Děkujeme! Text podle vašeho přání upravíme a upravený návrh se objeví tady na této stránce — dáme vám vědět i e-mailem. Nemusíte tu čekat, stránku můžete klidně zavřít.",
             prodH: "Výroba písničky",
             prodP: "Text máme schválený. Právě skládáme a nahráváme obě verze a každou osobně kontrolujeme — výslovnost, kvalitu i to, jestli sedí k vašemu příběhu. Jakmile bude hotovo, pošleme vám e-mail a tady se vám otevře poslechové okno na 2 hodiny.",
             paidH: "Zaplaceno — děkujeme!",
@@ -8350,7 +8358,7 @@ var TPL_GEO = {
             countNote1: "When the time runs out, the page locks. While the window is open, pick your card design, photo and publishing — after payment everything is handled right away.",
             countNote2: "Once this time runs out, listening closes for good. Pay in time so you don't lose your song.",
             verA: "Version A", verB: "Version B", verSub: "the full song — listening only",
-            playsOut: "You've used up the free plays for this version — after payment you can listen without limits.",
+            playsOut: "Your free listening is used up — after payment the song unlocks for good, to listen to and to download.",
             noDl: "The player is for listening only — you can download the song on this page after payment.",
             cardAfterPay: "You'll receive your playing card with the QR code and your photo after payment.",
             motifH: "Card design", motifP: "Pick the design of your QR playing card — after payment we will make it right away to your choice and e-mail it as a PDF.",
@@ -8384,6 +8392,14 @@ var TPL_GEO = {
             lyricsLabel: "Lyrics — feel free to edit them",
             lyricsNote: "Once submitted for approval, the lyrics can no longer be changed — production runs exactly on the approved wording.",
             lyricsSend: "Submit for approval",
+            lyricsReqH: "Need anything changed in the lyrics?",
+            lyricsReqP: "Tell us what to adjust — we will rework the lyrics as you ask and the revised draft will appear here on this page. You can request a change at most twice; after the second revision the lyrics are final and can only be approved.",
+            lyricsReqLabel: "What should we change in the lyrics?",
+            lyricsReqBtn: "Request a change",
+            lyricsReqErr: "Please first write in the box above what we should change in the lyrics.",
+            lyricsFinal: "These lyrics have already been revised twice, so they are final. If they work for you, please submit them for approval with the button above. If you still needed a small tweak, write to us at mnokpisnicky@gmail.com — we will sort it out.",
+            lyricsWaitH: "Your change request is in",
+            lyricsWaitP: "Thank you! We will revise the lyrics as you asked and the revised draft will appear here on this page — we will also let you know by e-mail. You don't need to wait here; feel free to close the page.",
             prodH: "Making your song",
             prodP: "Your lyrics are approved. We are now composing and recording both versions and checking each one personally — pronunciation, quality and whether it fits your story. As soon as it is ready, we will e-mail you and your 2-hour listening window will open here.",
             paidH: "Paid — thank you!",
@@ -8501,6 +8517,7 @@ var TPL_GEO = {
             start: 0, phase: 1, act: 0, motif: PV_MOTIFS[0], stream: false, photo: "",
             code: genOrder().code, demo: !!demo,
             stage: "text", stageAt: Date.now(), lyrics: "", pick: "",
+            lyricsChanges: 0, lyricsWait: 0, lyricsWaitAt: 0, lyricsNote: "",
             addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0,
             plays: { a: 0, b: 0 }, bonus: 0,
             review: null, published: 0, langVer: null, addonLangIdx: 2,
@@ -8682,15 +8699,20 @@ var TPL_GEO = {
           return root;
         }
 
-        /* ochrana ukázek: každá verze jde zdarma celá přehrát jen
-           PV_FREE_PLAYS× — počítadlo je u každé verze zvlášť, ale zákazník
-           počet zbývajících přehrání NEVIDÍ (pravidlo 21. 12. 2026).
-           „Obnovit písničku"
-           (poslední hodina) přidá 1 přehrání navíc, po zaplacení se
-           nepočítá nic a přehrávání je bez omezení. Přehrání se započítá
-           při spuštění od začátku skladby; pauza a pokračování uprostřed
-           další přehrání neubírá. Žádný zvukový vodoznak se nepřidává. */
+        /* ochrana ukázek (pojistka 29. 12. 2026): každá verze jde zdarma
+           celá přehrát jen PV_FREE_PLAYS× — počítadlo je u každé verze
+           zvlášť, ale zákazník počet zbývajících přehrání NEVIDÍ
+           (pravidlo 21. 12. 2026). Limit je tvrdý: po vyčerpání se
+           přehrávač zamkne a dál písničku odemkne jen platba; „Obnovit
+           písničku" (poslední hodina) prodlužuje jen čas, další volná
+           přehrání NEPŘIDÁVÁ. Po zaplacení se nepočítá nic a přehrávání
+           je bez omezení. Přehrání se započítá při spuštění od začátku
+           skladby; pauza a pokračování uprostřed další přehrání neubírá.
+           Žádný zvukový vodoznak se nepřidává. */
         var PV_FREE_PLAYS = 2;
+        /* žádostí o úpravu textu na jednu objednávku — po druhé úpravě
+           je text konečný a jde už jen schválit (pojistka 29. 12. 2026) */
+        var PV_LYRICS_CHANGES_MAX = 2;
         function pvPlaysLeftText(n) {
           /* Počet zbývajících volných přehrání se zákazníkovi NEUKAZUJE
              (pravidlo 21. 12. 2026 — kdyby počet znal předem, mohl by si
@@ -8900,12 +8922,36 @@ var TPL_GEO = {
         function pvLyricsHtml(rec) {
           var t = pvT();
           var lyr = rec.lyrics || (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs);
+          /* pojistka úprav textu: dokud zákazník nevyčerpal povolené
+             žádosti o úpravu, vidí pod textem formulář žádosti; po
+             vyčerpání už žádost nejde podat a ukáže se jen vlídná
+             hláška, že text je konečný (vynucuje i pvBindLyrics) */
+          var reqHtml;
+          if ((rec.lyricsChanges || 0) < PV_LYRICS_CHANGES_MAX) {
+            reqHtml = '<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">' +
+              '<h3 style="font-size:17px;margin-bottom:6px">' + t.lyricsReqH + "</h3>" +
+              '<p class="pv-note">' + t.lyricsReqP + "</p>" +
+              '<label for="pv-lyrics-note" style="display:block;font-weight:700;margin:12px 0 8px">' + t.lyricsReqLabel + "</label>" +
+              '<textarea class="pv-lyrics" id="pv-lyrics-note" rows="3" style="min-height:80px"></textarea>' +
+              '<p class="pv-gate-err" id="pv-lyrics-req-err">' + t.lyricsReqErr + "</p>" +
+              '<div style="margin-top:12px"><button type="button" class="btn btn-ghost" id="pv-lyrics-req">' + t.lyricsReqBtn + "</button></div></div>";
+          } else {
+            reqHtml = '<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><p class="pv-note">' + t.lyricsFinal + "</p></div>";
+          }
           return pvStepsHtml(t, 0) +
             '<div class="pv-head"><h2>' + t.lyricsH + "</h2><p>" + t.lyricsP + "</p></div>" +
             '<div class="pv-card"><label for="pv-lyrics" style="display:block;font-weight:700;margin-bottom:10px">' + t.lyricsLabel + "</label>" +
             '<textarea class="pv-lyrics" id="pv-lyrics" rows="12">' + pvEsc(lyr) + "</textarea>" +
             '<p class="pv-note">' + t.lyricsNote + "</p>" +
-            '<div style="margin-top:16px"><button type="button" class="btn btn-accent" id="pv-lyrics-send">' + t.lyricsSend + "</button></div></div>" +
+            '<div style="margin-top:16px"><button type="button" class="btn btn-accent" id="pv-lyrics-send">' + t.lyricsSend + "</button></div>" + reqHtml + "</div>" +
+            '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
+        }
+        function pvLyricsWaitHtml(rec) {
+          var t = pvT();
+          return pvStepsHtml(t, 0) +
+            '<div class="pv-card" style="text-align:center">' +
+            '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
+            "<h3>" + t.lyricsWaitH + "</h3><p>" + t.lyricsWaitP + "</p></div>" +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvProdHtml(rec) {
@@ -9202,7 +9248,7 @@ var TPL_GEO = {
                   var r = pvGetRec(pvEmail);
                   if (!r) return 0;
                   var used = (r.plays && r.plays[key]) || 0;
-                  return Math.max(0, PV_FREE_PLAYS + (r.bonus || 0) - used);
+                  return Math.max(0, PV_FREE_PLAYS - used);
                 },
                 function () {
                   var r = pvGetRec(pvEmail);
@@ -9232,14 +9278,14 @@ var TPL_GEO = {
           var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
           wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub));
           /* jazyková verze má stejný limit volných přehrání jako hlavní
-             písnička — vlastní počítadlo i vlastní bonus z obnovení */
+             písnička — vlastní počítadlo, stejně tvrdý limit */
           if (st === "lv-listen1" || st === "lv-listen2") {
             var pl = pvPlayers[pvPlayers.length - 1];
             if (pl) pvLimitPlayer(pl,
               function () {
                 var r = pvGetRec(pvEmail);
                 if (!r || !r.langVer) return 0;
-                return Math.max(0, PV_FREE_PLAYS + (r.langVer.bonus || 0) - (r.langVer.plays || 0));
+                return Math.max(0, PV_FREE_PLAYS - (r.langVer.plays || 0));
               },
               function () {
                 var r = pvGetRec(pvEmail);
@@ -9268,6 +9314,8 @@ var TPL_GEO = {
             if (rec.addonLangIdx === undefined) { rec.addonLangIdx = 2; dirty = true; }
             if (!rec.plays) { rec.plays = { a: 0, b: 0 }; dirty = true; }
             if (rec.bonus === undefined) { rec.bonus = 0; dirty = true; }
+            if (rec.lyricsChanges === undefined) { rec.lyricsChanges = 0; dirty = true; }
+            if (rec.lyricsWait === undefined) { rec.lyricsWait = 0; dirty = true; }
             if (dirty) pvPutRec(pvEmail, rec);
           }
           var st = pvStateOf(rec);
@@ -9276,7 +9324,10 @@ var TPL_GEO = {
           pvChip.hidden = !pvEmail;
           if (pvEmail) pvChip.textContent = pvEmail;
           if (!pvEmail || !rec) { pvBody.innerHTML = pvGateHtml(!!err); pvBindGate(); return; }
-          if (st === "text") { pvBody.innerHTML = pvLyricsHtml(rec); pvBindLyrics(rec); pvBindSwitch(); return; }
+          if (st === "text") {
+            if (rec.lyricsWait) { pvBody.innerHTML = pvLyricsWaitHtml(rec); pvBindSwitch(); return; }
+            pvBody.innerHTML = pvLyricsHtml(rec); pvBindLyrics(rec); pvBindSwitch(); return;
+          }
           if (st === "vyroba") { pvBody.innerHTML = pvProdHtml(rec); pvBindSwitch(); return; }
           if (st === "paid") {
             pvBody.innerHTML = pvPaidHtml(rec);
@@ -9302,8 +9353,8 @@ var TPL_GEO = {
               var r = pvGetRec(pvEmail);
               if (!r || r.phase === 2) return;
               r.phase = 2; r.act = Date.now();
-              /* obnovení přidá i 1 volné přehrání každé verze navíc */
-              r.bonus = (r.bonus || 0) + 1;
+              /* obnovení prodlužuje jen čas — volná přehrání nepřidává,
+                 limit 2× na verzi je tvrdý a dál odemkne jen platba */
               pvPutRec(pvEmail, r);
               pvRender();
               pvEl.scrollTop = 0;
@@ -9487,8 +9538,7 @@ var TPL_GEO = {
             var r = pvGetRec(pvEmail); if (!r || !r.langVer) return;
             r.langVer.phase = 2;
             r.langVer.act = Date.now();
-            /* obnovení přidá i 1 volné přehrání navíc */
-            r.langVer.bonus = (r.langVer.bonus || 0) + 1;
+            /* obnovení prodlužuje jen čas — volná přehrání nepřidává */
             pvPutRec(pvEmail, r);
             pvRender();
           });
@@ -9531,6 +9581,37 @@ var TPL_GEO = {
             r.stage = "vyroba";
             r.stageAt = Date.now();
             pvPutRec(pvEmail, r);
+            pvRender();
+            pvEl.scrollTop = 0;
+          });
+          var reqBtn = document.getElementById("pv-lyrics-req");
+          if (reqBtn) reqBtn.addEventListener("click", function () {
+            var r = pvGetRec(pvEmail); if (!r) return;
+            /* limit úprav se vynucuje ve stavu zakázky (počítadlo
+               v záznamu), ne jen nepřítomností tlačítka v UI */
+            if ((r.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX) { pvRender(); return; }
+            var noteEl = document.getElementById("pv-lyrics-note");
+            var note = noteEl ? noteEl.value.trim() : "";
+            var err = document.getElementById("pv-lyrics-req-err");
+            if (!note) { if (err) err.classList.add("show"); if (noteEl) noteEl.focus(); return; }
+            if (err) err.classList.remove("show");
+            if (ta) r.lyrics = ta.value;
+            r.lyricsNote = note;
+            r.lyricsChanges = (r.lyricsChanges || 0) + 1;
+            r.lyricsWait = 1;
+            r.lyricsWaitAt = Date.now();
+            pvPutRec(pvEmail, r);
+            if (!r.demo && typeof postToForminit === "function") {
+              postToForminit({
+                "fi-text-odesilatel": "MNOK – Písnička na přání",
+                "fi-text-predmet": "Žádost o úpravu textu (objednávka " + r.code + ")",
+                "fi-sender-email": pvEmail, "fi-text-replyto": pvEmail,
+                "fi-text-typ": "Úprava textu — žádost zákazníka",
+                "fi-text-cisloobjednavky": r.code,
+                "fi-text-poznamkaupravy": note,
+                "fi-text-aktualnitext": r.lyrics || ""
+              }).catch(function () {});
+            }
             pvRender();
             pvEl.scrollTop = 0;
           });
@@ -9695,6 +9776,14 @@ var TPL_GEO = {
           if (!pvOpenFlag || !pvEmail) return;
           var rec = pvGetRec(pvEmail);
           if (!rec) return;
+          /* ukázkový režim: upravený návrh textu se po chvíli „vrátí"
+             zpět do schvalování, ať jde limit úprav projít celý */
+          if (rec.stage === "text" && rec.lyricsWait && rec.demo && Date.now() - (rec.lyricsWaitAt || 0) > 20000) {
+            rec.lyricsWait = 0;
+            pvPutRec(pvEmail, rec);
+            pvRender();
+            return;
+          }
           /* ukázkový režim: výroba se sama dokončí, ať jde projít celý tok */
           if (rec.stage === "vyroba" && rec.demo && Date.now() - (rec.stageAt || 0) > 20000) {
             rec.stage = "hotovo";
