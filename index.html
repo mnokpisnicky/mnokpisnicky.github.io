@@ -7270,28 +7270,127 @@ var TPL_GEO = {
            hlídá jednorázovost, takže opakované volání (fronta) e-maily
            nerozešle dvakrát. Selhání tady objednávku nikdy neblokuje. */
         var POTVRZENI_URL = "https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/potvrzeni";
+        /* Fronta potvrzení v localStorage (oprava 29. 12. 2026 večer):
+           původní volání workeru viselo na promise, která zanikla při
+           přesměrování na potvrzovací stránku (50 ms po odeslání), a na
+           opakování z fronty objednávek s odstupem 120 s — když zákazník
+           potvrzovací stránku rychle zavřel, potvrzení se nikdy
+           neodeslalo a zákazník nedostal e-mail. Teď se údaje potvrzení
+           ukládají do vlastní fronty v localStorage a odeslání se
+           opakuje při každém načtení kterékoli stránky s tímto skriptem
+           (objednávka, zaplaceno, order-ok), při návratu online i při
+           návratu na stránku, dokud worker neodpoví HTTP 200. Worker si
+           podle čísla objednávky hlídá jednorázovost, takže opakované
+           volání e-maily nerozešle dvakrát. */
+        var POTVRZENI_QUEUE_KEY = "mnok_potvrzeni_pending_v1";
+        function readPotvrzeniQueue() {
+          try { return JSON.parse(window.localStorage.getItem(POTVRZENI_QUEUE_KEY) || "[]"); } catch (e) { return []; }
+        }
+        function writePotvrzeniQueue(items) {
+          try { window.localStorage.setItem(POTVRZENI_QUEUE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+        function sendPotvrzeni(item) {
+          return fetch(POTVRZENI_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item.data),
+            keepalive: true
+          }).then(function (res) {
+            if (res.status === 200) return true;
+            if (res.status === 400) return true; /* worker záznam trvale odmítl — neopakovat donekonečna */
+            return false;
+          }).catch(function () { return false; });
+        }
+        var flushingPotvrzeni = false;
+        function flushPotvrzeniQueue() {
+          if (flushingPotvrzeni || typeof fetch !== "function") return;
+          var q = readPotvrzeniQueue();
+          if (!q.length) return;
+          var now = Date.now();
+          var due = [];
+          for (var i = 0; i < q.length; i++) {
+            if (!q[i].lastAttempt || now - q[i].lastAttempt >= 15000) due.push(q[i]);
+          }
+          if (!due.length) return;
+          flushingPotvrzeni = true;
+          for (var j = 0; j < due.length; j++) due[j].lastAttempt = now;
+          writePotvrzeniQueue(q);
+          var chain = Promise.resolve();
+          due.forEach(function (item) {
+            chain = chain.then(function () {
+              return sendPotvrzeni(item).then(function (done) {
+                if (done) {
+                  var cur = readPotvrzeniQueue();
+                  var rest = [];
+                  for (var k = 0; k < cur.length; k++) { if (cur[k].kod !== item.kod) rest.push(cur[k]); }
+                  writePotvrzeniQueue(rest);
+                }
+              });
+            });
+          });
+          chain.then(function () { flushingPotvrzeni = false; }, function () { flushingPotvrzeni = false; });
+        }
+        function queuePotvrzeni(data) {
+          if (!data || !data.kod || !data.email) return;
+          var q = readPotvrzeniQueue();
+          var exists = false;
+          for (var i = 0; i < q.length; i++) { if (q[i].kod === data.kod) exists = true; }
+          if (!exists) { q.push({ kod: data.kod, data: data, lastAttempt: 0 }); writePotvrzeniQueue(q); }
+          flushPotvrzeniQueue();
+        }
         function oznamPotvrzeni(body) {
           try {
             var kod = body["fi-text-cisloobjednavky"];
             var email = body["fi-sender-email"];
-            if (!kod || !email || typeof fetch !== "function") return;
-            fetch(POTVRZENI_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                kod: kod,
-                email: email,
-                jmeno: body["fi-sender-fullName"] || "",
-                celkem: body["fi-text-celkem"] || "",
-                platba: body["fi-text-platba"] || "",
-                rezim: body["fi-text-rezim"] || "",
-                jazyk: body["fi-text-jazykstranky"] || "CZ",
-                shrnuti: body["fi-text-polozka1"] || ""
-              }),
-              keepalive: true
-            }).catch(function () {});
+            if (!kod || !email) return;
+            queuePotvrzeni({
+              kod: kod,
+              email: email,
+              jmeno: body["fi-sender-fullName"] || "",
+              celkem: body["fi-text-celkem"] || "",
+              platba: body["fi-text-platba"] || "",
+              rezim: body["fi-text-rezim"] || "",
+              jazyk: body["fi-text-jazykstranky"] || "CZ",
+              shrnuti: body["fi-text-polozka1"] || ""
+            });
           } catch (e) {}
         }
+        /* Potvrzovací stránky (zaplaceno / order-ok): hned po načtení
+           zkusí potvrzení odeslat samy, nezávisle na frontě objednávek.
+           Data vezmou z fronty objednávek v localStorage (plný payload
+           podle čísla z URL), a když tam objednávka není, aspoň z
+           parametrů URL (kod, email, rezim, celkem). */
+        function potvrzeniZUrl() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var kod = params.get("kod");
+            if (!kod) return;
+            var q = readQueue();
+            for (var i = 0; i < q.length; i++) {
+              if (q[i].orderCode === kod && q[i].payload) {
+                oznamPotvrzeni(toFiBody(q[i].payload));
+                return;
+              }
+            }
+            var email = params.get("email");
+            if (email) {
+              queuePotvrzeni({
+                kod: kod,
+                email: email,
+                jmeno: "",
+                celkem: params.get("celkem") || "",
+                platba: "",
+                rezim: params.get("rezim") || "",
+                jazyk: (params.get("jazyk") || params.get("lang") || "cs").toUpperCase() === "EN" ? "EN" : "CZ",
+                shrnuti: ""
+              });
+            }
+          } catch (e) {}
+        }
+        window.addEventListener("online", flushPotvrzeniQueue);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) flushPotvrzeniQueue(); });
+        flushPotvrzeniQueue();
+        potvrzeniZUrl();
         var flushingQueue = false;
         function flushPendingOrders() {
           if (flushingQueue || typeof fetch !== "function") return;
@@ -7497,6 +7596,7 @@ var TPL_GEO = {
           var paidUrl = new URL("assets/zaplaceno.html", document.baseURI).href
             + "?lang=" + (en ? "en" : "cs")
             + "&kod=" + encodeURIComponent(currentOrder.code)
+            + "&email=" + encodeURIComponent(email)
             + (firstRovnou < 0 ? "&ukazka=1" : "");
           /* když se teď neplatí nic (jen ukázky, nebo vše kryje poukaz),
              platební stránka se přeskočí rovnou na potvrzení */
@@ -7570,6 +7670,11 @@ var TPL_GEO = {
              hlídá evidence objednávek u příjmu, stejně jako u ZDARMA kódů */
           if (refAppliedNow && typeof refMarkUsed === "function") refMarkUsed();
           addToQueue({ orderCode: orderCode, payload: payload, createdAt: Date.now(), lastAttempt: Date.now(), attempts: 1 });
+          /* potvrzení objednávky e-mailem: údaje se hned (ještě před
+             přesměrováním) uloží do fronty potvrzení v localStorage,
+             takže odeslání workeru se dokončí i po odchodu ze stránky —
+             z potvrzovací stránky nebo při příští návštěvě webu */
+          try { oznamPotvrzeni(toFiBody(payload)); } catch (e) {}
           if (partnerMode && typeof window.mnokPartnerRedeem === "function") window.mnokPartnerRedeem(partnerKod, orderCode);
           /* objednávka je bezpečně ve frontě — košík se vyprázdní, aby se
              stejné písničky neobjednaly dvakrát */
