@@ -1098,6 +1098,20 @@
       @keyframes pvPulse { 0%, 100% { transform: scale(0.7); opacity: 0.45; } 50% { transform: scale(1.15); opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { .pv-prod-dots i { animation: none; } }
       .pv-dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+      /* zákazníkova stránka: náhled jeho kartičky (motiv + fotka + jeho QR)
+         a QR kód stránky — před zaplacením s vodoznakem, po zaplacení
+         se stejný náhled odemkne ke stažení hotové kartičky */
+      .pv-cardqr { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+      .pv-cardprev { position: relative; width: 228px; max-width: 62vw; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); flex: none; background: #0d1830; }
+      .pv-cardprev img.pv-cp-motif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .pv-cardprev img.pv-cp-photo { position: absolute; object-fit: cover; }
+      .pv-cardprev img.pv-cp-qr { position: absolute; background: #fff; border-radius: 5%; aspect-ratio: 1 / 1; }
+      .pv-cardprev .pv-cp-wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      .pv-cardprev .pv-cp-wm span { transform: rotate(-24deg); font-weight: 800; letter-spacing: 0.32em; font-size: 25px; color: rgba(255, 255, 255, 0.6); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 255, 255, 0.55); padding: 6px 12px 6px 18px; border-radius: 10px; background: rgba(10, 16, 30, 0.28); }
+      .pv-qrcol { flex: 1 1 200px; min-width: 180px; }
+      .pv-qrbox { background: #fff; border-radius: 14px; padding: 10px; width: 176px; max-width: 100%; }
+      .pv-qrbox img { width: 100%; height: auto; display: block; }
+      .pv-qrurl { font-size: 13px; color: var(--muted); word-break: break-all; margin-top: 8px; }
       .pv-note { margin-top: 10px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
       /* viditelná věta před zaplacením: kartička jako soubor odchází až po platbě */
       .pv-card-note { margin: 0 0 18px; background: rgba(56, 225, 255, 0.09); border: 1.5px solid rgba(94, 200, 255, 0.45); border-radius: 12px; padding: 13px 16px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink); }
@@ -7343,6 +7357,18 @@ var TPL_GEO = {
             var kod = body["fi-text-cisloobjednavky"];
             var email = body["fi-sender-email"];
             if (!kod || !email) return;
+            /* hned při vzniku objednávky vzniká i zákazníkova stránka a jeho
+               QR kód (Milanův model): worker si založí záznam zakaznik:<kod>;
+               volání je idempotentní a jeho selhání objednávku neblokuje —
+               stránka si vznik záznamu pojistí i při svém otevření */
+            try {
+              fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/qr", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kod: kod, email: email }),
+                keepalive: true
+              }).catch(function () {});
+            } catch (e) {}
             queuePotvrzeni({
               kod: kod,
               email: email,
@@ -8722,6 +8748,11 @@ var TPL_GEO = {
             playsOut: "Poslech zdarma už máte vyčerpaný — po zaplacení se vám písnička odemkne napořád, k poslechu i ke stažení.",
             noDl: "Přehrávač je jen na poslech — písničku si stáhnete po zaplacení na této stránce.",
             cardAfterPay: "Svou hrací kartičku s QR kódem a vlastní fotkou dostanete po zaplacení.",
+            qrH: "Vaše stránka a QR kód",
+            qrP: "Tohle je QR kód vaší zakázky — míří přímo na tuhle vaši stránku, kde máte uložený text i hudbu. Stejný kód je i na vaší hrací kartičce, takže si stránku kdykoliv otevřete i naskenováním kartičky.",
+            qrBoxNote: "Naskenováním se otevře tahle vaše stránka:",
+            cardPrevWm: "NÁHLED",
+            cardPrevLock: "Hotovou kartičku bez vodoznaku si stáhnete tady na stránce po zaplacení — a pošleme vám ji i e-mailem jako PDF.",
             motifH: "Motiv kartičky", motifP: "Vyberte si motiv hrací kartičky s QR kódem — po zaplacení ji podle vaší volby hned vyrobíme a pošleme do e-mailu jako PDF.",
             photoH: "Vaše fotka na kartičku a obal", photoP: "Fotka se vloží do vybraného motivu a použije se i jako obal singlu na platformách. Bez fotky nevadí — kartička jde i jen s QR kódem a věnováním.",
             photoBtn: "Přidat vlastní fotku", photoNone: "Zatím není vybraná žádná fotka.",
@@ -8862,6 +8893,11 @@ var TPL_GEO = {
             playsOut: "Your free listening is used up — after payment the song unlocks for good, to listen to and to download.",
             noDl: "The player is for listening only — you can download the song on this page after payment.",
             cardAfterPay: "You'll receive your playing card with the QR code and your photo after payment.",
+            qrH: "Your page and QR code",
+            qrP: "This is the QR code of your order — it leads straight to this page of yours, where your lyrics and music are stored. The same code is also on your playing card, so you can open the page any time by scanning the card.",
+            qrBoxNote: "Scanning it opens this page of yours:",
+            cardPrevWm: "PREVIEW",
+            cardPrevLock: "You can download the finished card without the watermark right here on this page after payment — and we will also e-mail it to you as a PDF.",
             motifH: "Card design", motifP: "Pick the design of your QR playing card — after payment we will make it right away to your choice and e-mail it as a PDF.",
             photoH: "Your photo for the card and cover", photoP: "The photo goes into the chosen design and is also used as the single's cover art on the platforms. No photo is fine too — the card also works with just the QR code and your dedication.",
             photoBtn: "Add your own photo", photoNone: "No photo chosen yet.",
@@ -9393,7 +9429,7 @@ var TPL_GEO = {
             '<div class="pv-players" id="pv-players"></div>' +
             '<p class="pv-nodl"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.3v5.4c0 4.9 3.2 8.6 7.5 10.8 4.3-2.2 7.5-5.9 7.5-10.8V5.3L12 2.5Z" stroke="#7d94b8" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12.1 2.3 2.3 4.2-4.4" stroke="#7d94b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + t.noDl + "</span></p>" +
             '<p class="pv-card-note">' + t.cardAfterPay + "</p>" +
-            pvChoicesHtml(rec) + pvLvHtml(rec) + pvPayHtml(rec, st) + pvShareHtml(rec) +
+            pvChoicesHtml(rec) + pvCardQrHtml(rec, false) + pvLvHtml(rec) + pvPayHtml(rec, st) + pvShareHtml(rec) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvLockSvg() {
@@ -9407,6 +9443,7 @@ var TPL_GEO = {
             '<div class="pv-lock-price">' + pvTotalText(rec) + "<small>" + t.lockPriceNote + "</small></div>" +
             '<button type="button" class="btn btn-accent" id="pv-activate">' + t.activateBtn + "</button>" +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p></div>" +
+            pvCardQrHtml(rec, false) +
             pvShareHtml(rec);
         }
         function pvEndedHtml(rec) {
@@ -9449,6 +9486,7 @@ var TPL_GEO = {
             '<textarea class="pv-lyrics" id="pv-lyrics" rows="12">' + pvEsc(lyr) + "</textarea>" +
             '<p class="pv-note">' + t.lyricsNote + "</p>" +
             '<div style="margin-top:16px"><button type="button" class="btn btn-accent" id="pv-lyrics-send">' + t.lyricsSend + "</button></div>" + reqHtml + "</div>" +
+            pvCardQrHtml(rec, false) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvLyricsWaitHtml(rec) {
@@ -9483,6 +9521,7 @@ var TPL_GEO = {
             '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
             '<div class="pv-prod-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
             "<h3>" + t.prodH + "</h3><p>" + t.prodP + "</p></div>" +
+            pvCardQrHtml(rec, false) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvLvHtml(rec) {
@@ -9636,6 +9675,120 @@ var TPL_GEO = {
           return '<div class="pv-card"><h3>' + t.vchH + "</h3><p>" + t.vchP + '</p><div class="vch-lens" style="margin-top:14px">' + lens + "</div>" +
             '<div style="margin-top:14px"><button type="button" class="btn btn-accent" id="pv-vch-create">' + t.vchBuyBtn + "</button></div>" + done + "</div>";
         }
+        /* ---- zákazníkova stránka a jeho QR kód (Milanův model, 29. 12. 2026) ----
+           QR kód vzniká hned při objednávce (worker /api/objednavka/qr si
+           založí záznam zakaznik:<kod>) a míří na tuhle jednu stránku
+           zákazníka: https://mnokmusic.com/?kod=<číslo>#nahled. Na stránce
+           zákazník svůj QR vidí u náhledu své kartičky (motiv + jeho fotka
+           + QR v rámečku motivu) — před zaplacením jen jako náhled
+           s vodoznakem, po zaplacení si hotovou kartičku stáhne přímo tu.
+           Stav zaplacení si stránka ověřuje u workeru (GET /api/zakaznik);
+           když obchod platbu potvrdí, stránka se sama přepne do stavu
+           „zaplaceno" a odemkne stažení i zvolené zveřejnění. */
+        var PV_WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
+        function pvPageUrl(rec) { return "https://mnokmusic.com/?kod=" + encodeURIComponent(rec.code) + "#nahled"; }
+        function pvQrSvgUrl(rec) { return PV_WORKER + "/api/qr-svg?d=" + encodeURIComponent(pvPageUrl(rec)); }
+        function pvCardQrHtml(rec, paid) {
+          var t = pvT();
+          var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
+          var photoSrc = pvPhotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif));
+          var prev = '<div class="pv-cardprev"><img class="pv-cp-motif" src="' + tplSrc(rec.motif) + '" alt="" />';
+          if (geo) {
+            var gw = geo[0], gq = geo[1];
+            prev += '<img class="pv-cp-photo" src="' + photoSrc + '" alt="" style="left:' + (gw[0] * 100) + "%;top:" + (gw[1] * 100) + "%;width:" + (gw[2] * 100) + "%;height:" + (gw[3] * 100) + '%" />';
+            if (gq && gq[2] > 0) {
+              var sideW = Math.min(gq[2], gq[3] * 1.5), sideH = sideW / 1.5;
+              prev += '<img class="pv-cp-qr" src="' + pvQrSvgUrl(rec) + '" alt="QR" style="left:' + ((gq[0] + (gq[2] - sideW) / 2) * 100) + "%;top:" + ((gq[1] + (gq[3] - sideH) / 2) * 100) + "%;width:" + (sideW * 100) + '%" />';
+            }
+          }
+          if (!paid) prev += '<div class="pv-cp-wm"><span>' + t.cardPrevWm + "</span></div>";
+          prev += "</div>";
+          var col = '<div class="pv-qrcol"><div class="pv-qrbox"><img src="' + pvQrSvgUrl(rec) + '" alt="QR kód vaší stránky" /></div>' +
+            '<p class="pv-qrurl">' + t.qrBoxNote + "<br />" + pvEsc(pvPageUrl(rec)) + "</p>" +
+            (paid
+              ? '<div class="pv-dl-row" style="justify-content:flex-start"><button type="button" class="btn btn-accent" id="pv-card-dl">' + t.paidCardBtn + "</button></div>"
+              : '<p class="pv-note" style="margin-top:10px">' + t.cardPrevLock + "</p>") +
+            "</div>";
+          return '<div class="pv-card"><h3>' + t.qrH + "</h3><p>" + (paid ? t.paidCard : t.qrP) + '</p><div class="pv-cardqr">' + prev + col + "</div></div>";
+        }
+        /* stažení hotové kartičky po zaplacení: složí se na plátně přesně
+           jako náhled výše (motiv + fotka zákazníka + jeho QR), bez vodoznaku */
+        function pvDownloadCard(rec) {
+          var W = 1000, H = 1500;
+          var c = document.createElement("canvas"); c.width = W; c.height = H;
+          var x = c.getContext("2d");
+          function load(src, cors) {
+            return new Promise(function (res, rej) {
+              var im = new Image();
+              if (cors) im.crossOrigin = "anonymous";
+              im.onload = function () { res(im); };
+              im.onerror = rej;
+              im.src = src;
+            });
+          }
+          function cover(im, dx, dy, dw, dh) {
+            var s = Math.max(dw / im.naturalWidth, dh / im.naturalHeight);
+            var sw = dw / s, sh = dh / s;
+            x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, dx, dy, dw, dh);
+          }
+          var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
+          var photoSrc = pvPhotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif));
+          Promise.all([load(tplSrc(rec.motif)), load(photoSrc), load(pvQrSvgUrl(rec), true)]).then(function (ims) {
+            cover(ims[0], 0, 0, W, H);
+            if (geo) {
+              var gw = geo[0], gq = geo[1];
+              cover(ims[1], gw[0] * W, gw[1] * H, gw[2] * W, gw[3] * H);
+              if (gq && gq[2] > 0) {
+                var sideW = Math.min(gq[2], gq[3] * 1.5), side = sideW * W;
+                var qx = (gq[0] + (gq[2] - sideW) / 2) * W, qy = (gq[1] + (gq[3] - sideW / 1.5) / 2) * H;
+                x.fillStyle = "#ffffff"; x.fillRect(qx - 10, qy - 10, side + 20, side + 20);
+                x.drawImage(ims[2], qx, qy, side, side);
+              }
+            }
+            if (c.toBlob) c.toBlob(function (b) { if (b) pvDownloadBlob(b, "karticka-" + rec.code + ".png"); }, "image/png");
+          }).catch(function () {
+            var a = document.createElement("a");
+            a.href = pvQrSvgUrl(rec); a.download = "qr-" + rec.code + ".svg";
+            document.body.appendChild(a); a.click(); a.remove();
+          });
+        }
+        document.addEventListener("click", function (e) {
+          if (e.target && e.target.id === "pv-card-dl" && pvEmail) {
+            var r = pvGetRec(pvEmail);
+            if (r && r.stage === "zaplaceno") pvDownloadCard(r);
+          }
+        });
+        /* vznik stránky/QR u workeru + hlídání stavu zaplacení: stránka si
+           při otevření pojistí, že záznam zakaznik:<kod> existuje (kdyby
+           volání z objednávky nedoběhlo), a dál si ověřuje, jestli obchod
+           platbu už potvrdil — pak se sama přepne na „zaplaceno" */
+        var pvSyncAt = 0, pvSyncBusy = false;
+        function pvSyncZakaznik() {
+          if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
+          var rec0 = pvGetRec(pvEmail);
+          if (!rec0 || !rec0.code || rec0.stage === "zaplaceno") return;
+          var now = Date.now();
+          if (pvSyncBusy || now - pvSyncAt < 20000) return;
+          pvSyncBusy = true; pvSyncAt = now;
+          fetch(PV_WORKER + "/api/objednavka/qr", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kod: rec0.code, email: pvEmail })
+          }).then(function () {
+            return fetch(PV_WORKER + "/api/zakaznik?kod=" + encodeURIComponent(rec0.code) + "&email=" + encodeURIComponent(pvEmail));
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+            pvSyncBusy = false;
+            if (data && data.zaplaceno) {
+              var r = pvGetRec(pvEmail);
+              if (r && r.stage !== "zaplaceno") {
+                r.stage = "zaplaceno";
+                if (!r.paidAt) r.paidAt = Date.now();
+                pvPutRec(pvEmail, r);
+                pvRender();
+                pvEl.scrollTop = 0;
+              }
+            }
+          }).catch(function () { pvSyncBusy = false; });
+        }
         function pvPaidHtml(rec) {
           var t = pvT();
           var checkSvg = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#38e1ff" stroke-width="1.8"/><path d="m8.5 12.4 2.4 2.4 4.6-5" stroke="#38e1ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -9647,10 +9800,9 @@ var TPL_GEO = {
             "<h3>" + t.paidH + "</h3><p>" + t.paidP + "</p>" +
             '<div class="pv-players" id="pv-players" style="text-align:left"></div>' +
             '<div class="pv-dl-row"><a class="btn btn-accent" href="' + PV_SONG.a + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + PV_SONG.b + '" download>' + t.paidDlB + "</a></div>" +
-            "<p>" + t.paidCard + "</p>" +
-            '<div class="pv-dl-row"><a class="btn btn-ghost" href="' + tplSrc(rec.motif) + '" download="karticka.jpg">' + t.paidCardBtn + "</a></div>" +
             '<p class="pv-note">' + pvEsc(streamLine) + "</p>" +
             '<p class="pv-note">' + t.paidForever + "</p></div>" +
+            pvCardQrHtml(rec, true) +
             pvPubHtml(rec) +
             '<div class="pv-card"><h3>' + t.cardNow + "</h3><p><strong>" + pvEsc(tplName(rec.motif)) + "</strong>" + (rec.cardSize ? " · " + pvEsc(rec.cardSize) : "") + (rec.photo ? " · " + pvEsc(rec.photo) : "") + "</p></div>" +
             pvAddonsHtml(rec, "post") +
@@ -9908,7 +10060,14 @@ var TPL_GEO = {
             var email = pvKey(input.value);
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { pvRender(true); var i2 = document.getElementById("pv-email"); if (i2) { i2.value = input.value; i2.focus(); } return; }
             pvEmail = email;
-            if (!pvGetRec(pvEmail)) pvPutRec(pvEmail, pvNewRec(false));
+            if (!pvGetRec(pvEmail)) {
+              var nr = pvNewRec(false);
+              /* příchod přes QR kód / odkaz objednávky (?kod= v adrese):
+                 stránka se sváže se skutečným číslem objednávky, ať QR,
+                 platba i záznam u workeru míří na tutéž zakázku */
+              if (pvKodParam) nr.code = pvKodParam;
+              pvPutRec(pvEmail, nr);
+            }
             pvRender();
             pvEl.scrollTop = 0;
           });
@@ -10323,6 +10482,7 @@ var TPL_GEO = {
         }
         function pvTick() {
           if (!pvOpenFlag || !pvEmail) return;
+          pvSyncZakaznik();
           var rec = pvGetRec(pvEmail);
           if (!rec) return;
           /* ukázkový režim: upravený návrh textu se po chvíli „vrátí"
@@ -10380,6 +10540,13 @@ var TPL_GEO = {
             lc.classList.toggle("urgent", lft < 10 * 60 * 1000);
           }
         }
+        /* číslo objednávky z adresy stránky (?kod=MNOK-…) — nese ho QR kód
+           na kartičce i odkazy v e-mailech; stránka se jím sváže se zakázkou */
+        var pvKodParam = "";
+        try {
+          var pvKodQ = new URLSearchParams(window.location.search).get("kod");
+          if (pvKodQ && /^MNOK-\d{10}$/.test(pvKodQ.toUpperCase())) pvKodParam = pvKodQ.toUpperCase();
+        } catch (e) {}
         function pvOpen(demo) {
           if (demo) { pvEmail = PV_DEMO_EMAIL; pvPutRec(pvEmail, pvNewRec(true)); }
           pvEl.hidden = false;
