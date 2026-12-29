@@ -852,13 +852,13 @@
       }
 
       /* ================================================================
-         SOUKROMÁ NÁHLEDOVÁ STRÁNKA — poslechové okno s časovačem.
+         SOUKROMÁ NÁHLEDOVÁ STRÁNKA.
          Celoobrazovkový pohled (stejný princip jako krok 3 / pokladna):
          zákazník z e-mailového odkazu (#nahled) tu slyší CELOU svoji
          písničku v obou verzích, jen na poslech (přehrávač bez stahování).
-         Okno běží 2 hodiny, po vypršení se stránka zamkne; tlačítkem
-         „Aktivovat písničku a zaplatit" se vrátí poslední 1 hodina.
-         Uvnitř okna si zákazník volí motiv kartičky, fotku na obal
+         Jediný zámek poslechu před zaplacením je počet přehrání
+         (každá verze nejvýš PV_FREE_PLAYS×) — žádné časové okno.
+         Na stránce si zákazník volí motiv kartičky, fotku na obal
          a zveřejnění — po zaplacení je vyřízení okamžité.
          ================================================================ */
       .preview {
@@ -936,7 +936,7 @@
       .pv-time { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .pv-nodl { margin: -6px 0 18px; font-size: 13.5px; color: var(--faint); display: flex; gap: 8px; align-items: center; }
       .pv-nodl svg { width: 17px; height: 17px; flex: none; }
-      /* volby uvnitř okna: motivy, fotka, zveřejnění */
+      /* volby uvnitř náhledu: motivy, fotka, zveřejnění */
       .pv-motifs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
       @media (max-width: 640px) { .pv-motifs { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
       @media (max-width: 400px) { .pv-motifs { grid-template-columns: repeat(2, 1fr); } }
@@ -971,7 +971,7 @@
       .pv-opt strong { display: block; font-size: 16.5px; line-height: 1.35; }
       .pv-opt span { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); line-height: 1.45; }
       .pv-opt.selected { border-color: var(--accent); background: linear-gradient(140deg, rgba(56, 225, 255, 0.16), rgba(16, 28, 52, 0.55) 65%); box-shadow: var(--glow); }
-      /* souhrn a platba uvnitř okna */
+      /* souhrn a platba uvnitř náhledu */
       .pv-pay { border-color: rgba(94, 200, 255, 0.55); box-shadow: var(--glow), inset 0 1px 0 rgba(160, 220, 255, 0.10); }
       .pv-pay .sum-row span:last-child { text-align: right; }
       .pv-pay-btn { width: 100%; margin-top: 18px; font-size: 18px; padding: 16px 22px; }
@@ -2639,10 +2639,10 @@
       </section>
     </main>
 
-    <!-- SOUKROMÁ NÁHLEDOVÁ STRÁNKA: poslechové okno s časovačem.
+    <!-- SOUKROMÁ NÁHLEDOVÁ STRÁNKA.
          Zákazník sem přijde z odkazu v e-mailu (…#nahled). Obsah těla
-         (brána s e-mailem / přehrávače / zamčená stránka) kreslí skript
-         podle stavu okna pro daný e-mail. -->
+         (brána s e-mailem / přehrávače / platba) kreslí skript
+         podle stavu zakázky pro daný e-mail. -->
     <div class="preview" id="nahled" hidden role="dialog" aria-modal="true" aria-label="Soukromá náhledová stránka vaší písničky">
       <div class="pv-in">
         <div class="pv-top">
@@ -8693,22 +8693,18 @@ var TPL_GEO = {
         document.getElementById("lang-en").addEventListener("click", refNoteRender);
 
         /* ================================================================
-           SOUKROMÁ NÁHLEDOVÁ STRÁNKA — poslechové okno s časovačem.
+           SOUKROMÁ NÁHLEDOVÁ STRÁNKA.
            Zákazník sem přijde z odkazu v dodacím e-mailu (…#nahled).
-           Jedna náhledová stránka = jeden e-mail: okno se váže na e-mail,
-           jeho začátek a volby zákazníka se drží v prohlížeči (stejný
-           princip jako fronta objednávek výše), takže okno běží dál
-           i po zavření a znovuotevření stránky.
-           Fáze: 1) poslech 2 hodiny → 2) zamčeno, cena + tlačítko
-           „Aktivovat písničku a zaplatit" → 3) poslední šance 1 hodina
-           (přehrávače + odpočet + platba) → 4) definitivně zamčeno,
-           platba kartou přes Stripe je dál možná.
+           Jedna náhledová stránka = jeden e-mail: stav zakázky a volby
+           zákazníka se drží v prohlížeči (stejný princip jako fronta
+           objednávek výše), takže stránka funguje stejně i po zavření
+           a znovuotevření.
+           Fáze: text ke schválení → výroba → poslech obou verzí
+           (jediný zámek před zaplacením: každou verzi lze přehrát
+           nejvýš PV_FREE_PLAYS×, žádné časové okno) → zaplaceno
+           (poslech i stažení bez omezení).
            ================================================================ */
         var PV_STORE_KEY = "mnok-preview-v1";
-        var PV_WIN1 = 2 * 60 * 60 * 1000;        /* první okno: 2 hodiny */
-        var PV_WIN2 = 60 * 60 * 1000;            /* poslední šance: 1 hodina */
-        var PV_DEMO_WIN1 = 2 * 60 * 1000;        /* ukázkový režim pro kontrolu: 2 minuty */
-        var PV_DEMO_WIN2 = 60 * 1000;            /* ukázkový režim: poslední šance 1 minuta */
         var PV_DEMO_EMAIL = "ukazka@mnok.cz";
         /* Platební odkazy Stripe — stejné jako na potvrzovací stránce
            objednávky (assets/order-ok.html), podle délky písničky. */
@@ -8735,15 +8731,11 @@ var TPL_GEO = {
             gateP: "Tahle stránka vede celou vaši zakázku: nejdřív tu schválíte <strong>text písničky</strong>, po výrobě si obě verze <strong>celé zdarma poslechnete</strong> a platíte, až když se vám písnička líbí. Stránka patří jen vám: otevře se na e-mail, na který jsme vám poslali odkaz.",
             gateLabel: "Váš e-mail", gateBtn: "Otevřít moji zakázku",
             gateErr: "Zadejte prosím platný e-mail — ten, na který jsme vám poslali odkaz.",
-            gateNote: "Jedna náhledová stránka patří k jednomu e-mailu. Dvouhodinové poslechové okno běží až od chvíle, kdy je písnička hotová — ne při úpravě textu.",
-            demoQ: "Jste tu jen na zkoušku?", demoBtn: "Otevřít ukázkový náhled se zkráceným oknem (2 minuty)",
+            gateNote: "Jedna náhledová stránka patří k jednomu e-mailu.",
+            demoQ: "Jste tu jen na zkoušku?", demoBtn: "Otevřít ukázkový náhled",
             demoBadge: "UKÁZKA",
             listenH: "Poslechněte si <em>obě verze</em>",
             listenP: "Celé písničky, od začátku do konce — jen posloucháte, stáhnout zatím nejdou. Vyberte si verzi, která se vám líbí víc; po zaplacení dostanete obě.",
-            countLabel1: "Do konce poslechového okna zbývá",
-            countLabel2: "Poslední šance — okno se zavře za",
-            countNote1: "Až čas vyprší, stránka se zamkne. Uvnitř okna si ještě vyberte motiv kartičky, fotku a zveřejnění — po zaplacení je vyřízení okamžité.",
-            countNote2: "Po vypršení času se poslech zavře definitivně. Zaplaťte včas, ať o svoji písničku nepřijdete.",
             verA: "Verze A", verB: "Verze B", verSub: "celá písnička — jen na poslech",
             playsOut: "Poslech zdarma už máte vyčerpaný — po zaplacení se vám písnička odemkne napořád, k poslechu i ke stažení.",
             noDl: "Přehrávač je jen na poslech — písničku si stáhnete po zaplacení na této stránce.",
@@ -8760,7 +8752,7 @@ var TPL_GEO = {
             streamH: "Zveřejnění na YouTube a platformách", streamP: "Chcete písničku i veřejně? Na našem YouTube kanálu ji zveřejníme zaručeně a zdarma, na přání ji odešleme i na Spotify a další platformy.",
             streamYes: "Ano, zveřejnit", streamYesSub: "Zveřejníme ji pod značkou MNOK na YouTube a odešleme i na další platformy; odkaz na YouTube pošleme hned po zveřejnění, na ostatní platformy podle jejich schválení (obvykle 1–10 dní, bez záruky přijetí).",
             streamNo: "Ne, jen pro mě", streamNoSub: "Písnička zůstane soukromá — jen na této stránce a na vaší kartičce.",
-            payH1: "Líbí se vám? Zaplaťte a je vaše", payH2: "Poslední šance — zaplaťte teď",
+            payH1: "Líbí se vám? Zaplaťte a je vaše",
             sumLength: "Délka", sumMotif: "Motiv kartičky", sumPhoto: "Vaše fotka", sumStream: "Zveřejnění", sumTotal: "Celkem",
             yes: "ano", no: "ne", photoYes: "ano — ", photoNo: "bez fotky",
             payBtn: "Potvrdit a zaplatit",
@@ -8771,13 +8763,7 @@ var TPL_GEO = {
             billFirma: "Název firmy", billIco: "IČO", billOptional: "(nepovinné)", billCompanyH: "Nakupuji na firmu",
             billErr: "Před platbou prosím vyplňte všechny povinné fakturační údaje (jméno, ulice, město, PSČ a země) — bez nich platba nepokračuje.",
             payNote: "Po zaplacení je vyřízení okamžité: kartičku vyrobíme podle vašich voleb výše, písničku vám na této stránce odemkneme ke stažení a zveřejnění zařídíme podle vaší volby — na YouTube zaručeně, na další platformy odesláním k vydání. Údaje karty se k nám nikdy nedostanou.",
-            lockH1: "Poslechové okno vypršelo",
-            lockP1: "Dvě hodiny na poslech obou verzí uplynuly a stránka se zamkla. Písnička je pořád vaše — klikněte na „Obnovit písničku“: vrátí se vám na poslední hodinu, ve které si ji můžete znovu celou poslechnout a zaplatit.",
-            activateBtn: "Obnovit písničku",
-            restoreNote: "Odemkne se po vypršení 2 hodin — pak vám dá poslední 1 hodinu, ve které si písničku můžete znovu celou poslechnout a zaplatit.",
             lockPriceNote: "cena vaší písničky včetně kartičky i zveřejnění",
-            lockH2: "Poslechový náhled skončil",
-            lockP2: "Dvouhodinové okno i poslední hodina už uběhly, takže písničku už tady nejde přehrát. Pokud ji přesto chcete, napište nám na mnokpisnicky@gmail.com — domluvíme se.",
             steps: ["Text písničky", "Výroba", "Poslech a platba", "Zaplaceno"],
             lyricsH: "Text vaší písničky",
             lyricsP: "Tohle je návrh textu podle vašeho příběhu. V klidu si ho přečtěte a upravte, co potřebujete — hudbu začneme dělat, až text schválíte.",
@@ -8795,7 +8781,7 @@ var TPL_GEO = {
             lyricsWaitP: "Děkujeme! Text podle vašeho přání upravíme a upravený návrh se objeví tady na této stránce — dáme vám vědět i e-mailem. Nemusíte tu čekat, stránku můžete klidně zavřít.",
             lyricsWaitBtn: "Zobrazit text písničky",
             prodH: "Výroba písničky",
-            prodP: "Text máme schválený. Právě skládáme a nahráváme obě verze a každou osobně kontrolujeme — výslovnost, kvalitu i to, jestli sedí k vašemu příběhu. Jakmile bude hotovo, pošleme vám e-mail a tady se vám otevře poslechové okno na 2 hodiny.",
+            prodP: "Text máme schválený. Právě skládáme a nahráváme obě verze a každou osobně kontrolujeme — výslovnost, kvalitu i to, jestli sedí k vašemu příběhu. Jakmile bude hotovo, pošleme vám e-mail a tady si obě verze budete moct poslechnout.",
             paidH: "Zaplaceno — děkujeme!",
             paidP: "Vaše písnička je teď vaše. Obě verze si můžete stáhnout tady na stránce:",
             paidCard: "Hrací kartičku s QR kódem a vaší fotkou vám posíláme i do e-mailu jako PDF — a stáhnout si ji můžete rovnou i tady:",
@@ -8815,14 +8801,11 @@ var TPL_GEO = {
             addonKaraoke: "Karaoke video s běžícím textem",
             addonPdf: "Text písně v PDF",
             addonLang: "Použít tenhle text v jiném jazyce",
-            addonLangSub: "Stejný text přeložený do vybraného jazyka, se stejnou melodií. Nová verze má vlastní poslechové okno níže — 199 Kč platíte až po poslechu, jen když se vám bude líbit.",
+            addonLangSub: "Stejný text přeložený do vybraného jazyka, se stejnou melodií. Nová verze se objeví níže — 199 Kč platíte až po poslechu, jen když se vám bude líbit.",
             langCreateBtn: "Vytvořit verzi v tomto jazyce",
             lvH: "Verze v jiném jazyce",
             lvProdP: "Překládáme text a nahráváme verzi v jazyce",
             lvListenP: "Poslechněte si celou verzi — zatím jen na poslech, stažení se odemkne po zaplacení 199 Kč.",
-            lvLockH: "Okno pro tuto verzi vypršelo",
-            lvLockP: "Obnovte si verzi na poslední hodinu poslechu.",
-            lvEndedP: "Poslechový náhled této verze skončil — okno i poslední hodina už uběhly.",
             lvPaidP: "Verze je vaše natrvalo — poslech i stažení bez omezení.",
             lvDlBtn: "Stáhnout tuto verzi (MP3)",
             lvOrderNote: "Objednávku máme — platební odkaz na 199 Kč vám pošleme e-mailem.",
@@ -8880,15 +8863,11 @@ var TPL_GEO = {
             gateP: "This page runs your whole order: first you approve the <strong>lyrics</strong> here, then — once the song is made — you <strong>listen to both versions in full, free of charge</strong>, and you only pay when you love the song. The page is yours alone: it opens with the e-mail address we sent the link to.",
             gateLabel: "Your e-mail", gateBtn: "Open my order",
             gateErr: "Please enter a valid e-mail — the one we sent the link to.",
-            gateNote: "One preview page belongs to one e-mail address. The 2-hour listening window only starts once the song is finished — not while you edit the lyrics.",
-            demoQ: "Just looking around?", demoBtn: "Open the demo preview with a shortened window (2 minutes)",
+            gateNote: "One preview page belongs to one e-mail address.",
+            demoQ: "Just looking around?", demoBtn: "Open the demo preview",
             demoBadge: "DEMO",
             listenH: "Listen to <em>both versions</em>",
             listenP: "The full songs, from start to finish — listening only, downloads open after payment. Pick the version you like more; after payment you will receive both.",
-            countLabel1: "Time left in your listening window",
-            countLabel2: "Last chance — the window closes in",
-            countNote1: "When the time runs out, the page locks. While the window is open, pick your card design, photo and publishing — after payment everything is handled right away.",
-            countNote2: "Once this time runs out, listening closes for good. Pay in time so you don't lose your song.",
             verA: "Version A", verB: "Version B", verSub: "the full song — listening only",
             playsOut: "Your free listening is used up — after payment the song unlocks for good, to listen to and to download.",
             noDl: "The player is for listening only — you can download the song on this page after payment.",
@@ -8905,7 +8884,7 @@ var TPL_GEO = {
             streamH: "Publishing on YouTube and the platforms", streamP: "Want the song public too? We will publish it on our YouTube channel, guaranteed and free, and on request we will also submit it to Spotify and other platforms.",
             streamYes: "Yes, publish it", streamYesSub: "We will publish it under MNOK on YouTube and submit it to other platforms too; we will send the YouTube link right after publishing, and links to other platforms once they approve it (usually 1–10 days, acceptance not guaranteed).",
             streamNo: "No, just for me", streamNoSub: "The song stays private — only on this page and on your card.",
-            payH1: "Love it? Pay and it's yours", payH2: "Last chance — pay now",
+            payH1: "Love it? Pay and it's yours",
             sumLength: "Length", sumMotif: "Card design", sumPhoto: "Your photo", sumStream: "Publishing", sumTotal: "Total",
             yes: "yes", no: "no", photoYes: "yes — ", photoNo: "no photo",
             payBtn: "Confirm and pay",
@@ -8916,13 +8895,7 @@ var TPL_GEO = {
             billFirma: "Company name", billIco: "Company ID (IČO)", billOptional: "(optional)", billCompanyH: "Buying for a company",
             billErr: "Please fill in all the required billing details (name, street, city, postcode and country) before paying — payment cannot continue without them.",
             payNote: "After payment everything is handled right away: we will make the card to your choices above, unlock the song for download on this page and arrange the publishing as you chose — guaranteed on YouTube, and submitted for release on the other platforms. Your card details never reach us.",
-            lockH1: "The listening window has expired",
-            lockP1: "The two hours for listening to both versions are over and the page has locked. The song is still yours — click “Restore my song”: it comes back for one last hour, in which you can listen to it in full again and pay.",
-            activateBtn: "Restore my song",
-            restoreNote: "Unlocks when the 2 hours run out — then it gives you one last hour in which you can listen to the whole song again and pay.",
             lockPriceNote: "the price of your song, including the card and publishing",
-            lockH2: "The listening preview has ended",
-            lockP2: "The two-hour window and the last hour have both passed, so the song can no longer be played here. If you would still like it, write to us at mnokpisnicky@gmail.com and we will sort it out.",
             steps: ["Lyrics", "Production", "Listening & payment", "Paid"],
             lyricsH: "Your song's lyrics",
             lyricsP: "This is a draft of the lyrics based on your story. Take your time, read it through and edit anything you need — we only start making the music once you approve the lyrics.",
@@ -8940,7 +8913,7 @@ var TPL_GEO = {
             lyricsWaitP: "Thank you! We will revise the lyrics as you asked and the revised draft will appear here on this page — we will also let you know by e-mail. You don't need to wait here; feel free to close the page.",
             lyricsWaitBtn: "Show the lyrics",
             prodH: "Making your song",
-            prodP: "Your lyrics are approved. We are now composing and recording both versions and checking each one personally — pronunciation, quality and whether it fits your story. As soon as it is ready, we will e-mail you and your 2-hour listening window will open here.",
+            prodP: "Your lyrics are approved. We are now composing and recording both versions and checking each one personally — pronunciation, quality and whether it fits your story. As soon as it is ready, we will e-mail you and you will be able to listen to both versions here.",
             paidH: "Paid — thank you!",
             paidP: "Your song is yours now. You can download both versions right here:",
             paidCard: "We are also e-mailing you the playing card with the QR code and your photo as a PDF — and you can download it right here too:",
@@ -8960,14 +8933,11 @@ var TPL_GEO = {
             addonKaraoke: "Karaoke video with scrolling lyrics",
             addonPdf: "Song lyrics as a PDF",
             addonLang: "Use this text in another language",
-            addonLangSub: "The same text translated into the language you pick, with the same melody. The new version gets its own listening window below — you pay the 199 Kč only after listening, and only if you like it.",
+            addonLangSub: "The same text translated into the language you pick, with the same melody. The new version will appear below — you pay the 199 Kč only after listening, and only if you like it.",
             langCreateBtn: "Create the version in this language",
             lvH: "Version in another language",
             lvProdP: "We are translating the text and recording the version in",
             lvListenP: "Listen to the full version — listening only for now, the download unlocks after paying 199 Kč.",
-            lvLockH: "The window for this version has expired",
-            lvLockP: "Restore the version for one last hour of listening.",
-            lvEndedP: "The listening preview of this version has ended — the window and the last hour have both passed.",
             lvPaidP: "The version is yours for good — listening and downloading without limits.",
             lvDlBtn: "Download this version (MP3)",
             lvOrderNote: "Order received — we will e-mail you the payment link for the 199 Kč.",
@@ -9065,44 +9035,25 @@ var TPL_GEO = {
             bonusBundle: 0, bonusCredit: 0, refCount: 0, addonOrderNote: 0
           };
         }
-        function pvWin1(rec) { return rec.demo ? PV_DEMO_WIN1 : PV_WIN1; }
-        function pvWin2(rec) { return rec.demo ? PV_DEMO_WIN2 : PV_WIN2; }
+        /* žádný časový zámek: hotová nezaplacená zakázka zůstává
+           ve stavu poslechu; jediný zámek před zaplacením je počet
+           přehrání každé verze (PV_FREE_PLAYS) v přehrávači */
         function pvStateOf(rec) {
           if (!rec) return "gate";
           if (rec.stage === "text") return "text";
           if (rec.stage === "vyroba") return "vyroba";
           if (rec.stage === "zaplaceno") return "paid";
-          var now = Date.now();
-          if (rec.phase === 2) return now < rec.act + pvWin2(rec) ? "listen2" : "ended";
-          return now < rec.start + pvWin1(rec) ? "listen1" : "locked1";
+          return "listen";
         }
-        /* jazyková verze má vlastní stejný cyklus: výroba → okno 2 h →
-           obnova na 1 h → po zaplacení natrvalo */
+        /* jazyková verze má vlastní stejný cyklus: výroba → poslech
+           (stejný limit počtu přehrání, žádné časové okno) → po
+           zaplacení natrvalo */
         function pvLvStateOf(rec) {
           var lv = rec && rec.langVer;
           if (!lv) return "";
           if (lv.stage === "vyroba") return "lv-vyroba";
           if (lv.stage === "zaplaceno") return "lv-paid";
-          var now = Date.now();
-          if (lv.phase === 2) return now < lv.act + pvWin2(rec) ? "lv-listen2" : "lv-ended";
-          return now < lv.start + pvWin1(rec) ? "lv-listen1" : "lv-locked";
-        }
-        function pvLvDeadline(rec) {
-          var st = pvLvStateOf(rec);
-          if (st === "lv-listen1") return rec.langVer.start + pvWin1(rec);
-          if (st === "lv-listen2") return rec.langVer.act + pvWin2(rec);
-          return 0;
-        }
-        function pvDeadline(rec) {
-          var st = pvStateOf(rec);
-          if (st === "listen1") return rec.start + pvWin1(rec);
-          if (st === "listen2") return rec.act + pvWin2(rec);
-          return 0;
-        }
-        function pvFmtClock(ms) {
-          var s = Math.max(0, Math.ceil(ms / 1000));
-          var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
-          return h + ":" + (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
+          return "lv-listen";
         }
         function pvFmtDur(s) {
           if (!isFinite(s) || s < 0) s = 0;
@@ -9243,9 +9194,8 @@ var TPL_GEO = {
            celá přehrát jen PV_FREE_PLAYS× — počítadlo je u každé verze
            zvlášť, ale zákazník počet zbývajících přehrání NEVIDÍ
            (pravidlo 21. 12. 2026). Limit je tvrdý: po vyčerpání se
-           přehrávač zamkne a dál písničku odemkne jen platba; „Obnovit
-           písničku" (poslední hodina) prodlužuje jen čas, další volná
-           přehrání NEPŘIDÁVÁ. Po zaplacení se nepočítá nic a přehrávání
+           přehrávač zamkne a dál písničku odemkne jen platba.
+           Po zaplacení se nepočítá nic a přehrávání
            je bez omezení. Přehrání se započítá při spuštění od začátku
            skladby; pauza a pokračování uprostřed další přehrání neubírá.
            Žádný zvukový vodoznak se nepřidává. */
@@ -9302,14 +9252,6 @@ var TPL_GEO = {
             "<p style=\"margin-top:14px\">" + t.gateNote + "</p>" +
             '<p class="pv-demo-link">' + t.demoQ + ' <button type="button" id="pv-demo">' + t.demoBtn + "</button></p>" +
             "</div>";
-        }
-        function pvCountHtml(rec, st) {
-          var t = pvT();
-          var last = st === "listen2";
-          return '<div class="pv-card pv-count-wrap' + (last ? " pv-banner-last" : "") + '">' +
-            '<div class="pv-count-label">' + (last ? t.countLabel2 : t.countLabel1) + "</div>" +
-            '<div class="pv-count" id="pv-count">' + pvFmtClock(pvDeadline(rec) - Date.now()) + "</div>" +
-            '<p class="pv-count-note">' + (last ? t.countNote2 : t.countNote1) + "</p></div>";
         }
         function pvChoicesHtml(rec) {
           var t = pvT();
@@ -9383,7 +9325,7 @@ var TPL_GEO = {
           PV_ADDONS.forEach(function (a) {
             if (rec.addons && rec.addons[a.id]) rows += '<div class="sum-row"><span>' + t[a.nameKey] + "</span><span>+" + a.price + " Kč</span></div>";
           });
-          return '<div class="pv-card pv-pay"><h3>' + (st === "listen2" ? t.payH2 : t.payH1) + "</h3>" + rows +
+          return '<div class="pv-card pv-pay"><h3>' + t.payH1 + "</h3>" + rows +
             '<div class="sum-total"><span>' + t.sumTotal + '</span><span class="total">' + pvTotalText(rec) + "</span></div>" +
             pvBillHtml(rec) +
             '<a class="btn btn-accent pv-pay-btn" id="pv-pay-link" href="' + pvPayUrl(rec, pvEmail) + '" target="_blank" rel="noopener">' + t.payBtn + "</a>" +
@@ -9424,33 +9366,11 @@ var TPL_GEO = {
           return pvStepsHtml(t, 2) +
             '<div class="pv-head"><div class="pv-mascot-head">' + pvMascotSvg("celebrate") + "</div><h2>" + t.listenH + (rec.demo ? '<span class="pv-demo-badge">' + t.demoBadge + "</span>" : "") + "</h2>" +
             "<p><strong>„" + pvEsc(title) + "“</strong> — " + t.listenP + "</p></div>" +
-            pvCountHtml(rec, st) +
-            (st === "listen1" ? '<div class="pv-card pv-restore-card"><button type="button" class="btn btn-ghost" disabled>' + t.activateBtn + '</button><p class="pv-note">' + t.restoreNote + "</p></div>" : "") +
             '<div class="pv-players" id="pv-players"></div>' +
             '<p class="pv-nodl"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.3v5.4c0 4.9 3.2 8.6 7.5 10.8 4.3-2.2 7.5-5.9 7.5-10.8V5.3L12 2.5Z" stroke="#7d94b8" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12.1 2.3 2.3 4.2-4.4" stroke="#7d94b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + t.noDl + "</span></p>" +
             '<p class="pv-card-note">' + t.cardAfterPay + "</p>" +
             pvChoicesHtml(rec) + pvCardQrHtml(rec, false) + pvLvHtml(rec) + pvPayHtml(rec, st) + pvShareHtml(rec) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
-        }
-        function pvLockSvg() {
-          return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="#38e1ff" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#38e1ff" stroke-width="1.8"/><circle cx="12" cy="15.2" r="1.6" fill="#38e1ff"/></svg>';
-        }
-        function pvLockHtml(rec, st) {
-          var t = pvT();
-          return pvStepsHtml(t, 2) + '<div class="pv-card pv-lock"><div class="pv-lock-ic">' + pvLockSvg() + "</div>" +
-            "<h3>" + t.lockH1 + "</h3><p>" + t.lockP1 + "</p>" +
-            '<p class="pv-card-note">' + t.cardAfterPay + "</p>" +
-            '<div class="pv-lock-price">' + pvTotalText(rec) + "<small>" + t.lockPriceNote + "</small></div>" +
-            '<button type="button" class="btn btn-accent" id="pv-activate">' + t.activateBtn + "</button>" +
-            '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p></div>" +
-            pvCardQrHtml(rec, false) +
-            pvShareHtml(rec);
-        }
-        function pvEndedHtml(rec) {
-          var t = pvT();
-          return pvStepsHtml(t, 2) + '<div class="pv-card pv-lock"><div class="pv-lock-ic">' + pvLockSvg() + "</div>" +
-            "<h3>" + t.lockH2 + "</h3><p>" + t.lockP2 + "</p>" +
-            '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p></div>";
         }
         function pvStepsHtml(t, active) {
           var out = '<div class="pv-steps">';
@@ -9537,16 +9457,7 @@ var TPL_GEO = {
             return head + "<p>" + t.lvPaidP + '</p><div class="pv-players" id="pv-lv-players"></div>' +
               '<div class="pv-dl-row"><a class="btn btn-accent" href="' + PV_SONG.b + '" download>' + t.lvDlBtn + "</a></div></div>";
           }
-          if (st === "lv-ended") return head + "<p>" + t.lvEndedP + "</p></div>";
-          if (st === "lv-locked") {
-            return head + '<div class="pv-lock-ic">' + pvLockSvg() + "</div><h3>" + t.lvLockH + "</h3><p>" + t.lvLockP + "</p>" +
-              '<div class="pv-lock-price">' + PV_LANG_PRICE + " Kč<small>" + t.lockPriceNote + "</small></div>" +
-              '<button type="button" class="btn btn-accent" id="pv-lv-activate">' + t.activateBtn + "</button></div>";
-          }
-          var last = st === "lv-listen2";
           return head + "<p>" + t.lvListenP + "</p>" +
-            '<div class="pv-count-label">' + (last ? t.countLabel2 : t.countLabel1) + '</div>' +
-            '<div class="pv-count" id="pv-lv-count">' + pvFmtClock(pvLvDeadline(rec) - Date.now()) + "</div>" +
             '<div class="pv-players" id="pv-lv-players"></div>' +
             '<div class="sum-row"><span>' + t.lvH + "</span><span>" + PV_LANG_PRICE + " Kč</span></div>" +
             '<div style="margin-top:14px"><button type="button" class="btn btn-accent" id="pv-lv-pay">' + t.payBtn + " — " + PV_LANG_PRICE + " Kč</button></div>" +
@@ -9946,13 +9857,13 @@ var TPL_GEO = {
           var wrap = document.getElementById("pv-lv-players");
           if (!wrap || !rec.langVer) return;
           var st = pvLvStateOf(rec);
-          if (st !== "lv-listen1" && st !== "lv-listen2" && st !== "lv-paid") return;
+          if (st !== "lv-listen" && st !== "lv-paid") return;
           var t = pvT();
           var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
           wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub));
           /* jazyková verze má stejný limit volných přehrání jako hlavní
              písnička — vlastní počítadlo, stejně tvrdý limit */
-          if (st === "lv-listen1" || st === "lv-listen2") {
+          if (st === "lv-listen") {
             var pl = pvPlayers[pvPlayers.length - 1];
             if (pl) pvLimitPlayer(pl,
               function () {
@@ -10020,7 +9931,7 @@ var TPL_GEO = {
             pvBindSwitch();
             return;
           }
-          if (st === "listen1" || st === "listen2") {
+          if (st === "listen") {
             pvBody.innerHTML = pvListenHtml(rec, st);
             pvBuildPlayers(rec, true, snap, true);
             pvBuildLvPlayer(rec);
@@ -10028,25 +9939,6 @@ var TPL_GEO = {
             pvBindLv(rec);
             return;
           }
-          if (st === "locked1") {
-            pvBody.innerHTML = pvLockHtml(rec, st);
-            pvBindShare(rec);
-            var act = document.getElementById("pv-activate");
-            if (act) act.addEventListener("click", function () {
-              var r = pvGetRec(pvEmail);
-              if (!r || r.phase === 2) return;
-              r.phase = 2; r.act = Date.now();
-              /* obnovení prodlužuje jen čas — volná přehrání nepřidává,
-                 limit 2× na verzi je tvrdý a dál odemkne jen platba */
-              pvPutRec(pvEmail, r);
-              pvRender();
-              pvEl.scrollTop = 0;
-            });
-            pvBindSwitch();
-            return;
-          }
-          pvBody.innerHTML = pvEndedHtml(rec);
-          pvBindSwitch();
         }
         function pvBindSwitch() {
           var sw = document.getElementById("pv-switch");
@@ -10223,15 +10115,6 @@ var TPL_GEO = {
           });
         }
         function pvBindLv(rec) {
-          var act = document.getElementById("pv-lv-activate");
-          if (act) act.addEventListener("click", function () {
-            var r = pvGetRec(pvEmail); if (!r || !r.langVer) return;
-            r.langVer.phase = 2;
-            r.langVer.act = Date.now();
-            /* obnovení prodlužuje jen čas — volná přehrání nepřidává */
-            pvPutRec(pvEmail, r);
-            pvRender();
-          });
           var pay = document.getElementById("pv-lv-pay");
           if (pay) pay.addEventListener("click", function () {
             var r = pvGetRec(pvEmail); if (!r || !r.langVer) return;
@@ -10506,7 +10389,7 @@ var TPL_GEO = {
             return;
           }
           if (rec.langVer && rec.langVer.stage === "vyroba" && rec.demo && Date.now() - (rec.langVer.stageAt || 0) > 20000) {
-            rec.langVer.stage = "okno";
+            rec.langVer.stage = "hotovo";
             rec.langVer.stageAt = Date.now();
             rec.langVer.start = Date.now();
             rec.langVer.phase = 1;
@@ -10525,20 +10408,6 @@ var TPL_GEO = {
           var st = pvStateOf(rec);
           var lvSt = pvLvStateOf(rec);
           if (st !== pvState || lvSt !== pvLvState) { pvRender(); return; }
-          if (st === "listen1" || st === "listen2") {
-            var c = document.getElementById("pv-count");
-            if (c) {
-              var left = pvDeadline(rec) - Date.now();
-              c.textContent = pvFmtClock(left);
-              c.classList.toggle("urgent", left < 10 * 60 * 1000);
-            }
-          }
-          var lc = document.getElementById("pv-lv-count");
-          if (lc && (lvSt === "lv-listen1" || lvSt === "lv-listen2")) {
-            var lft = pvLvDeadline(rec) - Date.now();
-            lc.textContent = pvFmtClock(lft);
-            lc.classList.toggle("urgent", lft < 10 * 60 * 1000);
-          }
         }
         /* číslo objednávky z adresy stránky (?kod=MNOK-…) — nese ho QR kód
            na kartičce i odkazy v e-mailech; stránka se jím sváže se zakázkou */
