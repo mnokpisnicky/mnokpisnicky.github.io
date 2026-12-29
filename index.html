@@ -9620,7 +9620,7 @@ var TPL_GEO = {
            „zaplaceno" a odemkne stažení i zvolené zveřejnění. */
         var PV_WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
         function pvPageUrl(rec) { return "https://mnokmusic.com/?kod=" + encodeURIComponent(rec.code) + "#nahled"; }
-        function pvQrSvgUrl(rec) { return PV_WORKER + "/api/qr-svg?d=" + encodeURIComponent(pvPageUrl(rec)); }
+        function pvQrSvgUrl(rec) { return PV_WORKER + "/api/qr-svg?d=" + encodeURIComponent(pvPageUrl(rec)) + "&v=2"; }
         function pvCardQrHtml(rec, paid) {
           var t = pvT();
           var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
