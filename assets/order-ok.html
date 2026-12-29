@@ -318,9 +318,38 @@
               noPhotoBody["fi-text-fotka"] = "POZOR: fotka k této objednávce NEDORAZILA — odeslání přílohy přes Forminit selhalo. Vyžádejte si ji prosím od zákazníka e-mailem.";
               noPhotoBody["fi-text-fotkadoruceni"] = "nedorazila — příloha se neodeslala, vyžádat od zákazníka e-mailem";
               return sendForminitRequest(noPhotoBody, null, null, false);
-            });
+            }).then(function (data) { oznamPotvrzeni(body); return data; });
           }
-          return sendForminitRequest(body, null, null, true);
+          return sendForminitRequest(body, null, null, true).then(function (data) { oznamPotvrzeni(body); return data; });
+        }
+        /* Potvrzení objednávky e-mailem (od 29. 12. 2026): po potvrzeném
+           přijetí objednávky Forminitem se workeru mnok-partner oznámí
+           hotová objednávka a ten přes Brevo pošle zákazníkovi
+           potvrzovací e-mail a obchodu záložní oznámení do Gmailu.
+           Worker si podle čísla objednávky hlídá jednorázovost.
+           Selhání tady objednávku nikdy neblokuje. */
+        var POTVRZENI_URL = "https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/potvrzeni";
+        function oznamPotvrzeni(body) {
+          try {
+            var kod = body["fi-text-cisloobjednavky"];
+            var email = body["fi-sender-email"];
+            if (!kod || !email || typeof fetch !== "function") return;
+            fetch(POTVRZENI_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                kod: kod,
+                email: email,
+                jmeno: body["fi-sender-fullName"] || "",
+                celkem: body["fi-text-celkem"] || "",
+                platba: body["fi-text-platba"] || "",
+                rezim: body["fi-text-rezim"] || "",
+                jazyk: body["fi-text-jazykstranky"] || "CZ",
+                shrnuti: body["fi-text-polozka1"] || ""
+              }),
+              keepalive: true
+            }).catch(function () {});
+          } catch (e) {}
         }
         var flushingQueue = false;
         function flushPendingOrders() {
