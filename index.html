@@ -8935,6 +8935,10 @@ var TPL_GEO = {
             paidPdfBtn: "Stáhnout text písně (PDF)",
             addonsBuyBtn: "Dokupit vybrané příplatky",
             addonsOrderNote: "Objednávku příplatků jsme přijali — platební odkaz vám pošleme e-mailem. Po zaplacení se vám příplatky objeví tady na stránce.",
+            addonBuyBtn: "Koupit",
+            addonBuyNote: "Platba kartou přes Stripe. Po zaplacení se vám příplatek odemkne tady na stránce — stav se aktualizuje sám, stačí se sem vrátit.",
+            karaokePrep: "Karaoke video pro vás připravujeme — jakmile bude hotové, objeví se tu tlačítko ke stažení.",
+            karaokeDlBtn: "Stáhnout karaoke video (MP4)",
             paidForever: "Stránka vám zůstává natrvalo — po naskenování QR kódu z kartičky tu máte písničku pořád: k poslechu i ke stažení.",
             changeCardBtn: "Změnit hrací kartičku — zdarma",
             cardNow: "Vaše kartička teď",
@@ -9071,6 +9075,10 @@ var TPL_GEO = {
             paidPdfBtn: "Download the lyrics (PDF)",
             addonsBuyBtn: "Buy the selected add-ons",
             addonsOrderNote: "Add-on order received — we will e-mail you the payment link. After payment the add-ons will appear here on this page.",
+            addonBuyBtn: "Buy",
+            addonBuyNote: "Card payment via Stripe. After payment the add-on unlocks right here on this page — the status updates on its own, just come back to this page.",
+            karaokePrep: "We are preparing your karaoke video — as soon as it is ready, a download button will appear here.",
+            karaokeDlBtn: "Download the karaoke video (MP4)",
             paidForever: "This page stays yours for good — after scanning the QR code on your card, your song is always here: to listen to and to download.",
             changeCardBtn: "Change the playing card — free",
             cardNow: "Your card right now",
@@ -9128,6 +9136,60 @@ var TPL_GEO = {
           { id: "karaoke", price: 129, nameKey: "addonKaraoke" },
           { id: "pdf", price: 59, nameKey: "addonPdf" }
         ];
+        /* DOKOUPENÍ PŘÍPLATKŮ ZE STRÁNKY (Milan, 30. 12. 2026): ve fázi
+           poslechu i po zaplacení si zákazník karaoke video a text v PDF
+           dokupuje přímo tady — každý příplatek vlastním platebním
+           odkazem Stripe v měně zákazníka, s referencí
+           <číslo objednávky>-KARAOKE / <číslo objednávky>-PDF, podle
+           které hlídka platbu ve Stripe spáruje a příplatek v záznamu
+           zakázky u workeru odemkne. Ceny jsou pevné cenové body podle
+           měny (stejný princip jako cena písničky), takže zobrazená
+           cena vždy přesně sedí s částkou odkazu. Stav příplatků drží
+           server (rec.priplatky ze synchronizace s workerem) — co
+           zákazník už má (z původní objednávky, dokoupené, nebo
+           zdarma z doporučení), se znovu nenabízí. */
+        var PV_ADDON_PRICES = {
+          karaoke: { CZK: 129, EUR: 5, USD: 6, PLN: 23, HUF: 1900 },
+          pdf: { CZK: 59, EUR: 2, USD: 3, PLN: 11, HUF: 900 }
+        };
+        var PV_ADDON_LINKS = {
+          karaoke: {
+            CZK: "https://buy.stripe.com/7sY8wIa3B0UX3cmeIa3gk0g",
+            EUR: "https://buy.stripe.com/cNicMYdfNeLNcMW9nQ3gk0h",
+            USD: "https://buy.stripe.com/28E8wI6RpdHJfZ82Zs3gk0i",
+            PLN: "https://buy.stripe.com/eVq14ggrZ8np14ecA23gk0j",
+            HUF: "https://buy.stripe.com/4gMaEQ4Jh7jl4gqdE63gk0k"
+          },
+          pdf: {
+            CZK: "https://buy.stripe.com/5kQ8wIcbJ7jlbISarU3gk0l",
+            EUR: "https://buy.stripe.com/bJe00cejR335dR043w3gk0m",
+            USD: "https://buy.stripe.com/bJe5kw4JhgTV8wG6bE3gk0n",
+            PLN: "https://buy.stripe.com/9B64gscbJ7jldR08jM3gk0o",
+            HUF: "https://buy.stripe.com/14A4gs1x5eLNeV47fI3gk0p"
+          }
+        };
+        function pvAddonPrice(id) {
+          var p = PV_ADDON_PRICES[id];
+          if (!p) return 0;
+          return p[currentCur] != null ? p[currentCur] : p.CZK;
+        }
+        function pvAddonPayUrl(rec, id) {
+          var links = PV_ADDON_LINKS[id] || {};
+          var link = links[currentCur] || links.CZK;
+          var ref = rec.code + (id === "karaoke" ? "-KARAOKE" : "-PDF");
+          return link + "?client_reference_id=" + encodeURIComponent(ref) + "&prefilled_email=" + encodeURIComponent(pvEmail || "");
+        }
+        /* stav příplatku ze serverového záznamu (rec.priplatky plní
+           pvSyncZakaznik z GET /api/zakaznik); u ukázky a starých
+           záznamů se spadne na lokální rec.owned */
+        function pvAddonState(rec, id) {
+          var pr = rec.priplatky && rec.priplatky[id];
+          if (pr && typeof pr === "object") {
+            return { vlastni: !!pr.vlastni, zdroj: pr.zdroj || "", vyroba: pr.vyroba || "", url: pr.url || "" };
+          }
+          if (rec.owned && rec.owned[id]) return { vlastni: true, zdroj: "", vyroba: "", url: "" };
+          return { vlastni: false, zdroj: "", vyroba: "", url: "" };
+        }
         var PV_LANG_PRICE = 199;
         var PV_LYRICS = {
           cs: "Ještě jednou se na mě podívej,\nnež se ráno rozplyne v šedý den.\nTahle noc je naše, jen ty a já,\nhudba hraje a čas se zastavuje.\n\n[Refrén]\nTahle noc je naše, tanči se mnou dál,\nhvězdy nad námi a město už dávno spí.\nTahle noc je naše, ať nikdy nekončí,\ndrž mě pevně a nic víc si nepřej.",
@@ -9140,10 +9202,11 @@ var TPL_GEO = {
         }
         function pvAddonsTotal(rec) { var s = 0; PV_ADDONS.forEach(function (a) { if (rec.addons && rec.addons[a.id]) s += a.price; }); return s; }
         function pvTotalText(rec) {
-          var base = lenPrice(LENGTHS[PV_SONG.lenIdx]);
-          var add = pvAddonsTotal(rec);
-          if (currentLang === "en") return fmt(base) + (add ? " + " + fmtCur(curConv(add)) : "");
-          return fmt(base + curConv(add));
+          /* celkem = jen základní cena písničky: příplatky se od
+             30. 12. 2026 nekupují v této platbě, ale samostatnými
+             odkazy v sekci příplatků — zobrazená částka proto přesně
+             odpovídá částce hlavního platebního odkazu */
+          return fmt(lenPrice(LENGTHS[PV_SONG.lenIdx]));
         }
         function pvRefLink(rec) { return "https://mnokmusic.com/?ref=" + (rec.refCode || ""); }
         function pvNewRec(demo) {
@@ -9153,7 +9216,7 @@ var TPL_GEO = {
             stage: "text", stageAt: Date.now(), lyrics: "", pick: "",
             lyricsChanges: 0, lyricsWait: 0, lyricsWaitAt: 0, lyricsNote: "",
             lyricsState: "ceka", lyricsApprovedAt: 0,
-            addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0,
+            addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0, priplatky: null,
             plays: { a: 0, b: 0 }, bonus: 0,
             review: null, published: 0, langVer: null, addonLangIdx: 2,
             cardSizeIdx: null, cardSize: "", refCode: pvGenRefCode(), billing: null,
@@ -9401,28 +9464,44 @@ var TPL_GEO = {
             '<span class="pv-switch"><input type="checkbox" id="pv-stream-toggle"' + (rec.stream ? " checked" : "") + '><span class="pv-track" aria-hidden="true"></span></span></label></div>' +
             pvAddonsHtml(rec, "pre");
         }
+        /* Sekce příplatků (fáze poslechu i zaplaceno): stav každého
+           příplatku určuje serverový záznam zakázky (pvAddonState).
+           Nevlastněný příplatek = vlastní platební odkaz Stripe
+           v měně zákazníka s referencí objednávky; vlastněný = už se
+           nenabízí, jen se ukáže jako zakoupený a jde použít (PDF se
+           stáhne hned, karaoke po vyrobení hlídkou). */
         function pvAddonsHtml(rec, mode) {
           var t = pvT();
-          var owned = rec.owned || {};
           var rows = "";
           PV_ADDONS.forEach(function (a) {
             var name = t[a.nameKey];
-            if (mode === "post" && owned[a.id]) {
+            var st = pvAddonState(rec, a.id);
+            if (st.vlastni) {
               rows += '<div class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + name + '</strong><small>' + t.ownedLabel + '</small></span><span class="pv-addon-owned">✓ ' + t.ownedLabel + "</span></div>";
-              if (a.id === "pdf") rows += '<div class="pv-addon-dl"><button type="button" class="btn btn-ghost btn-small" id="pv-pdf-dl">' + t.paidPdfBtn + "</button></div>";
+              if (a.id === "pdf") {
+                rows += '<div class="pv-addon-dl"><button type="button" class="btn btn-ghost btn-small" id="pv-pdf-dl">' + t.paidPdfBtn + "</button></div>";
+              }
+              if (a.id === "karaoke") {
+                if (st.vyroba === "hotovo" && st.url) {
+                  rows += '<div class="pv-addon-dl"><a class="btn btn-accent btn-small" id="pv-karaoke-dl" href="' + pvEsc(st.url) + '" download="karaoke-' + pvEsc(rec.code) + '.mp4">' + t.karaokeDlBtn + "</a></div>";
+                } else {
+                  rows += '<p class="pv-note">' + t.karaokePrep + "</p>";
+                }
+              }
               return;
             }
-            var on = rec.addons && rec.addons[a.id];
-            rows += '<label class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + name + '</strong><small>+' + fmtCur(curConv(a.price)) + '</small></span>' +
-              '<span class="pv-switch"><input type="checkbox" data-addon="' + a.id + '"' + (on ? " checked" : "") + '><span class="pv-track" aria-hidden="true"></span></span></label>';
+            var priceTxt = fmtCur(pvAddonPrice(a.id));
+            if (rec.demo) {
+              rows += '<div class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + name + '</strong><small>' + priceTxt + '</small></span>' +
+                '<button type="button" class="btn btn-accent btn-small" data-addon-buy="' + a.id + '">' + t.addonBuyBtn + " — " + priceTxt + "</button></div>";
+            } else {
+              rows += '<div class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + name + '</strong><small>' + priceTxt + '</small></span>' +
+                '<a class="btn btn-accent btn-small" href="' + pvAddonPayUrl(rec, a.id) + '" target="_blank" rel="noopener">' + t.addonBuyBtn + " — " + priceTxt + "</a></div>";
+            }
           });
+          rows += '<p class="pv-note">' + t.addonBuyNote + "</p>";
           rows += pvLangRowHtml(rec);
-          var foot = "";
-          if (mode === "post") {
-            foot = '<div style="margin-top:16px"><button type="button" class="btn btn-accent" id="pv-addons-buy">' + t.addonsBuyBtn + "</button></div>" +
-              (rec.addonOrderNote ? '<p class="pv-note">' + t.addonsOrderNote + "</p>" : "");
-          }
-          return '<div class="pv-card"><h3>' + t.addonsH + "</h3>" + rows + foot + "</div>";
+          return '<div class="pv-card"><h3>' + t.addonsH + "</h3>" + rows + "</div>";
         }
         function pvLangRowHtml(rec) {
           var t = pvT();
@@ -9447,15 +9526,12 @@ var TPL_GEO = {
             '<div class="sum-row"><span>' + t.sumMotif + '</span><span id="pv-sum-motif">' + pvEsc(tplName(rec.motif)) + "</span></div>" +
             '<div class="sum-row"><span>' + t.sumPhoto + '</span><span id="pv-sum-photo">' + (rec.photo ? pvEsc(t.photoYes + rec.photo) : t.photoNo) + "</span></div>" +
             '<div class="sum-row"><span>' + t.sumStream + '</span><span id="pv-sum-stream">' + (rec.stream ? t.yes : t.no) + "</span></div>";
-          PV_ADDONS.forEach(function (a) {
-            if (rec.addons && rec.addons[a.id]) rows += '<div class="sum-row"><span>' + t[a.nameKey] + "</span><span>+" + fmtCur(curConv(a.price)) + "</span></div>";
-          });
           return '<div class="pv-card pv-pay"><h3>' + t.payH1 + "</h3>" + rows +
             '<div class="sum-total"><span>' + t.sumTotal + '</span><span class="total">' + pvTotalText(rec) + "</span></div>" +
             pvBillHtml(rec) +
             '<a class="btn btn-accent pv-pay-btn" id="pv-pay-link" href="' + pvPayUrl(rec, pvEmail) + '" target="_blank" rel="noopener">' + t.payBtn + "</a>" +
             '<p class="pv-bill-err" id="pv-bill-err" role="alert" hidden>' + t.billErr + "</p>" +
-            '<p class="pv-pay-note">' + t.payNote + (pvAddonsTotal(rec) ? " " + t.payNoteAddons : "") + "</p></div>";
+            '<p class="pv-pay-note">' + t.payNote + "</p></div>";
         }
         /* fakturační údaje jako povinný krok těsně před platbou na
            zákaznické stránce — stejná fi-text-fakt* pole jako v objednávce
@@ -9986,6 +10062,31 @@ var TPL_GEO = {
               r.stageAt = Date.now();
               zmena = true;
             }
+            /* příplatky: stav drží server stejně jako text a platba —
+               co hlídka po spárování platby (nebo po vyrobení
+               karaoke) zapíše do záznamu u workeru, stránka při
+               každé synchronizaci převezme a překreslí */
+            if (data.priplatky) {
+              var rp = (r.priplatky && typeof r.priplatky === "object") ? r.priplatky : {};
+              ["karaoke", "pdf"].forEach(function (id) {
+                var s = data.priplatky[id];
+                if (!s) return;
+                var l = (rp[id] && typeof rp[id] === "object") ? rp[id] : {};
+                if (!!s.vlastni !== !!l.vlastni) { l.vlastni = !!s.vlastni; zmena = true; }
+                if ((s.zdroj || "") !== (l.zdroj || "")) { l.zdroj = s.zdroj || ""; zmena = true; }
+                if (id === "karaoke") {
+                  if ((s.vyroba || "") !== (l.vyroba || "")) { l.vyroba = s.vyroba || ""; zmena = true; }
+                  if ((s.url || "") !== (l.url || "")) { l.url = s.url || ""; zmena = true; }
+                }
+                rp[id] = l;
+              });
+              r.priplatky = rp;
+              var ow = {
+                karaoke: rp.karaoke && rp.karaoke.vlastni ? 1 : 0,
+                pdf: rp.pdf && rp.pdf.vlastni ? 1 : 0
+              };
+              if (!r.owned || r.owned.karaoke !== ow.karaoke || r.owned.pdf !== ow.pdf) r.owned = ow;
+            }
             if (zmena) {
               pvPutRec(pvEmail, r);
               pvRender();
@@ -10366,26 +10467,38 @@ var TPL_GEO = {
             pvPutRec(pvEmail, r);
             var ss = document.getElementById("pv-sum-stream"); if (ss) ss.textContent = r.stream ? t.yes : t.no;
           });
-          pvBindAddonToggles();
+          pvBindPriplatky(rec);
           pvBindLangCreate();
           pvBindPayBilling(rec);
           var payLink = document.getElementById("pv-pay-link");
           if (payLink && rec.demo) payLink.addEventListener("click", function () {
             var r = pvGetRec(pvEmail); if (!r) return;
-            r.owned = { karaoke: (r.addons && r.addons.karaoke) ? 1 : 0, pdf: (r.addons && r.addons.pdf) ? 1 : 0 };
             r.stage = "zaplaceno";
             r.paidAt = Date.now();
             pvPutRec(pvEmail, r);
             setTimeout(function () { pvRender(); pvEl.scrollTop = 0; }, 900);
           });
         }
-        function pvBindAddonToggles() {
-          var boxes = pvBody.querySelectorAll("[data-addon]");
-          for (var i = 0; i < boxes.length; i++) {
-            boxes[i].addEventListener("change", function () {
-              var r = pvGetRec(pvEmail); if (!r) return;
-              if (!r.addons) r.addons = { karaoke: 0, pdf: 0 };
-              r.addons[this.getAttribute("data-addon")] = this.checked ? 1 : 0;
+        /* obsluha sekce příplatků: stažení PDF textu (funguje ve fázi
+           poslechu i po zaplacení, jakmile je PDF vlastněné) a —
+           jen v ukázkovém režimu — simulované dokoupení tlačítkem
+           (skutečný zákazník platí odkazem Stripe a odemčení mu
+           zapíše server po spárování platby hlídkou) */
+        function pvBindPriplatky(rec) {
+          var pdfBtn = document.getElementById("pv-pdf-dl");
+          if (pdfBtn) pdfBtn.addEventListener("click", function () {
+            var r = pvGetRec(pvEmail); if (!r) return;
+            try { pvDownloadBlob(pvLyricsPdfBlob(r), "text-pisnicky.pdf"); } catch (e) {}
+          });
+          var buys = pvBody.querySelectorAll("[data-addon-buy]");
+          for (var i = 0; i < buys.length; i++) {
+            buys[i].addEventListener("click", function () {
+              var r = pvGetRec(pvEmail); if (!r || !r.demo) return;
+              var id = this.getAttribute("data-addon-buy");
+              if (!r.priplatky || typeof r.priplatky !== "object") r.priplatky = {};
+              r.priplatky[id] = { vlastni: true, zdroj: "dokoupeno", vyroba: id === "karaoke" ? "ceka" : "", url: "", at: Date.now() };
+              if (!r.owned) r.owned = {};
+              r.owned[id] = 1;
               pvPutRec(pvEmail, r);
               pvRender();
             });
@@ -10556,44 +10669,9 @@ var TPL_GEO = {
           });
         }
         function pvBindPaid(rec) {
-          pvBindAddonToggles();
+          pvBindPriplatky(rec);
           pvBindLangCreate();
           pvBindLv(rec);
-          var buy = document.getElementById("pv-addons-buy");
-          if (buy) buy.addEventListener("click", function () {
-            var r = pvGetRec(pvEmail); if (!r) return;
-            var sel = [];
-            PV_ADDONS.forEach(function (a) { if (r.addons && r.addons[a.id]) sel.push(a); });
-            if (!sel.length) return;
-            if (r.demo) {
-              if (!r.owned) r.owned = {};
-              sel.forEach(function (a) { r.owned[a.id] = 1; r.addons[a.id] = 0; });
-              pvPutRec(pvEmail, r);
-              pvRender();
-              return;
-            }
-            r.addonOrderNote = 1;
-            pvPutRec(pvEmail, r);
-            if (typeof postToForminit === "function") {
-              var names = sel.map(function (a) { return pvT()[a.nameKey] + " (+" + a.price + " Kč)"; }).join(", ");
-              var tot = sel.reduce(function (s, a) { return s + a.price; }, 0);
-              postToForminit({
-                "fi-text-odesilatel": "MNOK – Písnička na přání",
-                "fi-text-predmet": "Dokoupení příplatků (zakázka " + r.code + ")",
-                "fi-sender-email": pvEmail, "fi-text-replyto": pvEmail,
-                "fi-text-typ": "Dokoupení příplatků",
-                "fi-text-polozky": names,
-                "fi-text-zakazka": r.code,
-                "fi-text-celkem": tot + " Kč"
-              }).catch(function () {});
-            }
-            pvRender();
-          });
-          var pdfBtn = document.getElementById("pv-pdf-dl");
-          if (pdfBtn) pdfBtn.addEventListener("click", function () {
-            var r = pvGetRec(pvEmail); if (!r) return;
-            try { pvDownloadBlob(pvLyricsPdfBlob(r), "text-pisnicky.pdf"); } catch (e) {}
-          });
           var stars = pvBody.querySelectorAll(".pv-star");
           for (var s = 0; s < stars.length; s++) {
             stars[s].addEventListener("click", function () {
@@ -10669,6 +10747,15 @@ var TPL_GEO = {
           if (rec.stage === "text" && rec.lyricsWait && rec.demo && Date.now() - (rec.lyricsWaitAt || 0) > 20000) {
             rec.lyricsWait = 0;
             if (rec.lyricsState === "uprava") rec.lyricsState = (rec.lyricsChanges || 0) >= PV_LYRICS_CHANGES_MAX ? "konecny" : "ceka";
+            pvPutRec(pvEmail, rec);
+            pvRender();
+            return;
+          }
+          /* ukázkový režim: dokoupené karaoke se po chvíli „vyrobí"
+             a jde stáhnout (soubor je ukázkový klip maskota) */
+          if (rec.demo && rec.priplatky && rec.priplatky.karaoke && rec.priplatky.karaoke.vlastni && rec.priplatky.karaoke.vyroba === "ceka" && Date.now() - (rec.priplatky.karaoke.at || 0) > 20000) {
+            rec.priplatky.karaoke.vyroba = "hotovo";
+            rec.priplatky.karaoke.url = PV_MASCOT_VIDEOS.dance;
             pvPutRec(pvEmail, rec);
             pvRender();
             return;
