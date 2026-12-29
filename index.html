@@ -1042,6 +1042,7 @@
 
       /* ---------- dárkové poukazy: nákup v sekci poukazu + uplatnění v kroku 3 ---------- */
       .vch-buy { margin-top: 20px; }
+      .voucher-co2 { margin-top: 14px; color: var(--muted); font-size: 15.5px; max-width: 42em; }
       .vch-lens { display: flex; flex-wrap: wrap; gap: 10px; }
       .vch-len {
         font-family: var(--font-body); font-weight: 700; font-size: 15.5px; color: var(--ink);
@@ -2336,6 +2337,7 @@
           <div class="dl-demo">
             <h3 data-i18n="voucherH2" style="font-size: clamp(26px, 3.8vw, 34px);">Nevíte, co dát? Darujte písničku.</h3>
             <p data-i18n="voucherP">Poukaz na písničku na přání: 299 Kč — délka písničky cca 1:30–4 minuty. Platnost 12 měsíců od zakoupení. Po zaplacení vám kód poukazu pošleme e-mailem ihned — obdarovaný si pak písničku objedná s kódem z jakéhokoli zařízení a už nic neplatí.</p>
+            <p class="voucher-co2" data-i18n="voucherCo2">Když u nás koupíte dárek, koupíte ho tím i všem ostatním — z každého prodeje přispíváme na odstraňování CO₂.</p>
             <div class="vch-buy" id="vch-buy">
               <div class="vch-lens" id="vch-lens" role="group" aria-label="Délka písničky poukazu"></div>
               <div class="vch-row">
@@ -6418,6 +6420,7 @@ var TPL_GEO = {
           cartLaterLabel: "To pay after listening to the preview",
           voucherH2: "Don't know what to give? Give a song.",
           voucherP: "Gift voucher for a custom song: €12 — song length approx. 1:30–4 min. Valid for 12 months from purchase. After payment we will e-mail you the voucher code right after payment — the recipient then orders their song with the code from any device and pays nothing more.",
+          voucherCo2: "When you buy a gift from us, you are buying one for everyone else too — from every sale we contribute to CO₂ removal.",
           voucherBtn: "Buy a voucher",
           howH2: "How it works",
           step1h: "Choose the occasion",
