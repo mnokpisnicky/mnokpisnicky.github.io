@@ -1135,7 +1135,6 @@
       .ed-topbar-title { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
       .ed-topbar-btns { display: flex; align-items: center; gap: 8px; flex: none; }
       #editor:not(.ed-open) .editor-controls { display: none; }
-      #editor:not(.ed-open) .ed-motif-field { display: none; }
       #editor:not(.ed-open) .editor-hint { display: none; }
       #editor:not(.ed-open) .ed-text-tools { display: none !important; }
       #editor:not(.ed-open) .editor-preview { position: static !important; }
@@ -1207,7 +1206,6 @@
       .mode-len-row .mlen-check { flex: none; width: 16px; text-align: center; font-weight: 800; color: var(--accent); visibility: hidden; }
       .mode-len-row.selected .mlen-check { visibility: visible; }
       /* v režimu „rovnou“ jsou fakturační údaje povinné — hvězdička u popisků */
-      .bill-block.rovnou .bill-grid.req-grid label::after { content: " *"; color: var(--coral); }
 
       /* ---------- rozpis slev a doporučení ve shrnutí ---------- */
       .sum-save { margin-top: 14px; background: rgba(56, 225, 255, 0.1); border: 1.5px solid var(--accent); border-radius: 12px; padding: 13px 16px; }
@@ -1364,6 +1362,8 @@
       .dup-confirm-in p { font-size: 16.5px; line-height: 1.55; margin: 0 0 18px; color: var(--ink); }
       .dup-confirm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
       .dup-confirm-actions .btn { flex: 1 1 160px; }
+      .ed-step-h { font-family: var(--font-display); font-weight: 800; font-size: 17.5px; color: var(--ink); }
+      .photo-flash { outline: 2.5px solid var(--coral); outline-offset: 5px; border-radius: 10px; }
       /* druhý řádek v sekci poukazu: přidání poukazu do společného košíku */
       .vch-cart-note { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; flex: 1 1 220px; }
       .cart-empty { color: var(--muted); font-size: 16.5px; padding: 18px 0 6px; }
@@ -1538,7 +1538,7 @@
         <div class="wrap">
           <div class="sec-head">
             <h2 data-i18n="orderH2">Objednávka</h2>
-            <p data-i18n="orderP">Tři kroky: nejdřív všechno o písničce, pak vaše údaje a shrnutí s cenou — a kartičku s fotkou si v klidu navrhnete až po odeslání objednávky.</p>
+            <p data-i18n="orderP">Tři kroky: nejdřív si navrhnete QR hrací kartičku — vyberete motiv a přidáte fotku — pak složíte písničku a nakonec vyplníte vaše údaje a shrnutí s cenou. Jméno a adresu pro fakturu potřebujeme u každé objednávky, i u ukázky zdarma.</p>
             <p class="ref-note" id="ref-note" hidden></p>
           </div>
           <form id="order-form" method="POST" action="https://forminit.com/f/1dchpcfpwqr" enctype="multipart/form-data" novalidate>
@@ -1600,12 +1600,136 @@
               </label>
             </div>
           </div>
-          <!-- KROK 1: všechno o písničce hned na začátku -->
-          <div class="step-block" id="krok-1">
+          <div class="step-block" id="krok-karticka">
             <div class="step-head">
               <span class="num" aria-hidden="true">1</span>
               <div>
-                <h3 data-i18n="step1H">Krok 1: Všechno o písničce</h3>
+                <h3>Krok 1: Dárková kartička — nejdřív motiv a fotka</h3>
+                <p>Objednávka začíná kartičkou: nejdřív si vyberete motiv a přidáte svou fotku — teprve pak skládáte písničku. Kartičku si navrhujete teď, později už ji přes web nepůjde změnit.</p>
+              </div>
+            </div>
+          <div id="editor" class="editor-block">
+          <div class="ed-topbar"><span class="ed-topbar-title">Editor hrací kartičky</span><span class="ed-topbar-btns"><button type="button" class="btn btn-ghost btn-small" id="ed-cancel-top">Zavřít</button><button type="button" class="btn btn-accent btn-small" id="ed-done-top">Hotovo</button></span></div>
+          <div class="sec-head">
+            <h2 data-i18n="editorH2">Vaše kartička — motiv, fotka a věnování</h2>
+            <p>Kartičku si navrhujete teď, rovnou při objednávce: nejdřív vyberte motiv, pak přidejte svou fotku a nakonec doladěte nadpis a věnování. Když vlastní fotku nenahrajete, použijeme ukázkovou fotku podle zvoleného motivu. Náhled je zatím s vodoznakem — hotovou kartičku v PDF dostanete po zaplacení e-mailem a ke stažení na své zákaznické stránce.</p>
+          </div>
+          <div class="editor-grid">
+            <div class="editor-top">
+              <div class="ed-step-h">1. krok — vyberte motiv kartičky</div>
+              <div class="field ed-motif-field">
+                <label for="ed-motif">Motiv kartičky</label>
+                <select id="ed-motif"></select>
+                <span class="hint">Stejných 300 motivů jako v galerii výše, včetně 3D řady.</span>
+              </div>
+              <div class="ed-step-h">2. krok — přidejte svou fotku</div>
+              <div class="field" id="ed-photo-field">
+                <label>Vaše fotka</label>
+                <label class="ed-photo-btn" for="ed-photo">Vybrat fotku z telefonu / počítače</label>
+                <input type="file" id="ed-photo" name="fi-file-attachments[]" accept="image/*,.heic,.heif" />
+                <span class="hint" id="ed-photo-send-hint">Fotka se odešle spolu s vaší objednávkou — potřebujeme ji, abychom z ní mohli vyrobit vaši kartičku. Přidáním písničky do košíku s jejím odesláním souhlasíte.</span>
+                <span class="ed-photo-name" id="ed-photo-name">Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.</span>
+              </div>
+            </div>
+            <div id="ed-sticky-sentinel" aria-hidden="true" style="height:1px"></div>
+            <div class="editor-preview">
+              <canvas id="ed-canvas" width="900" height="1350" aria-label="Živý náhled dárkové kartičky"></canvas>
+              <label class="ed-add-photo" id="ed-add-photo-btn" for="ed-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span id="ed-add-photo-label">Přidat vlastní fotku</span></label>
+              <p class="editor-hint">Fotku posouváte prstem přímo po ní: jedním prstem posun, dvěma přiblížení. Každý text na kartičce — nadpis i oba řádky věnování — klepnutím vyberete, prstem přetáhnete a dvěma prsty nebo tlačítky +/− zvětšíte či zmenšíte. Jinde na kartičce se stránka posouvá normálně.</p>
+              <div class="ed-text-tools" id="ed-text-tools" hidden>
+                <span class="ed-tt-label" id="ed-tt-label">Vybraný text</span>
+                <button type="button" class="ed-tool-btn" id="ed-tt-minus" aria-label="Zmenšit vybraný text">−</button>
+                <span class="ed-tt-size" id="ed-tt-size">100 %</span>
+                <button type="button" class="ed-tool-btn" id="ed-tt-plus" aria-label="Zvětšit vybraný text">+</button>
+                <button type="button" class="ed-tool-btn" id="ed-tt-done">Hotovo</button>
+              </div>
+            </div>
+            <div class="ed-launch"><button type="button" class="btn btn-accent" id="ed-open-btn">Upravit kartičku</button><span class="ed-launch-note">Motiv, texty a jejich velikost i pozici, barvu a styl písma i velikost kartičky upravíte v editoru přes celou obrazovku — fotku stačí nahrát tady a náhled vidíte hned.</span></div>
+            <div class="editor-controls">
+              <div class="field">
+                <label for="ed-zoom">Přiblížení a oddálení fotky</label>
+                <input type="range" id="ed-zoom" min="0.05" max="3" step="0.01" value="1" disabled />
+                <span class="hint" id="ed-zoom-hint">Doprava přiblížíte, doleva oddálíte — až tak, že je v okně vidět celá fotka. Volné místo kolem ní vyplní rozostřená verze téže fotky.</span>
+              </div>
+              <div class="field">
+                <label>Úpravy fotky</label>
+                <div class="ed-tools">
+                  <button type="button" class="ed-tool-btn" id="ed-fit" disabled>Celá fotka</button>
+                  <button type="button" class="ed-tool-btn" id="ed-rot-l" disabled>Otočit doleva</button>
+                  <button type="button" class="ed-tool-btn" id="ed-rot-r" disabled>Otočit doprava</button>
+                  <button type="button" class="ed-tool-btn" id="ed-flip" disabled>Převrátit (zrcadlo)</button>
+                  <button type="button" class="ed-tool-btn" id="ed-reset" disabled>Vycentrovat / reset</button>
+                </div>
+                <span class="hint">Fotku oříznete tažením prstem přímo v náhledu. Otočení, zrcadlo i filtry se projeví v náhledu i v uloženém obrázku.</span>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="ed-bright">Jas fotky</label>
+                  <input type="range" id="ed-bright" min="50" max="150" step="1" value="100" disabled />
+                </div>
+                <div class="field">
+                  <label for="ed-contrast">Kontrast fotky</label>
+                  <input type="range" id="ed-contrast" min="50" max="150" step="1" value="100" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <label for="ed-title">Nadpis kartičky</label>
+                <input type="text" id="ed-title" maxlength="42" value="Písnička jen pro tebe" />
+                <span class="hint">Šablony mají nahoře volné místo — nadpis se do něj kreslí přímo. Napište si ho podle sebe, třeba jméno oslavence.</span>
+              </div>
+              <div class="field">
+                <label for="ed-ded">Věnování na kartičku — 1. řádek</label>
+                <input type="text" id="ed-ded" maxlength="60" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
+              </div>
+              <div class="field">
+                <label for="ed-ded2">Věnování na kartičku — 2. řádek</label>
+                <input type="text" id="ed-ded2" maxlength="60" placeholder="Třeba název písničky — nebo cokoliv chcete" />
+                <span class="hint" id="ed-ded2-hint">Každý řádek věnování jde na náhledu upravit samostatně: klepnutím ho vyberete, prstem nebo myší přetáhnete a dvěma prsty (nebo tlačítky +/− u náhledu) změníte jeho velikost. Stejně funguje i nadpis kartičky.</span>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="ed-color">Barva písma věnování</label>
+                  <select id="ed-color">
+                    <option>Zlatá</option>
+                    <option>Bílá</option>
+                    <option>Černá</option>
+                    <option>Růžová</option>
+                    <option>Modrá</option>
+                    <option>Červená</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ed-font">Styl písma věnování</label>
+                  <select id="ed-font">
+                    <option>Elegantní psací</option>
+                    <option>Moderní</option>
+                    <option>Hravé dětské</option>
+                    <option>Tučné nadpisové</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ed-moved" id="ed-moved-fields"></div>
+              <p class="editor-note"><strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku dostanete po zaplacení. Fotka, kterou tu nahrajete, se odešle spolu s objednávkou; kartičku si navrhujete teď při objednávce a později už ji nepůjde změnit.</p>
+              <div class="ed-actions">
+                <button type="button" class="btn btn-ghost" id="ed-view">Zobrazit náhled</button>
+                <button type="button" class="btn btn-ghost" id="ed-download">Stáhnout náhled</button>
+                <button type="button" class="btn btn-accent" id="ed-apply">Přidat do košíku s tímto motivem</button>
+              </div>
+            </div>
+          </div>
+          <div class="ed-modal" id="ed-modal" role="dialog" aria-modal="true" aria-label="Náhled kartičky na celou obrazovku" hidden>
+            <button type="button" class="ed-modal-close" id="ed-modal-close" aria-label="Zavřít náhled">×</button>
+            <img id="ed-modal-img" alt="Hotová dárková kartička — náhled na celou obrazovku" />
+            <p class="ed-modal-hint">Takto bude vaše kartička vypadat. Uložíte si ji dlouhým podržením obrázku a volbou „Uložit obrázek".</p>
+          </div>
+          </div>
+          </div>
+          <!-- KROK 2: všechno o písničce (až po kartičce) -->
+          <div class="step-block" id="krok-1">
+            <div class="step-head">
+              <span class="num" aria-hidden="true">2</span>
+              <div>
+                <h3 data-i18n="step1H">Krok 2: Všechno o písničce</h3>
                 <p data-i18n="step1P">Pro koho písnička je, o čem má být, v jakém stylu (pop, rap, rock, romantický, vtipný…) a jazyce — a jestli ji máme zveřejnit na YouTube (a na přání odeslat i na další platformy).</p>
               </div>
             </div>
@@ -1706,18 +1830,6 @@
           </div>
           <!-- KROK 2: editor kartičky -->
           
-          <div class="step-block" id="krok-karticka">
-            <div class="step-head">
-              <span class="num" aria-hidden="true">2</span>
-              <div>
-                <h3>Krok 2: Dárková kartička</h3>
-                <p>Teď ji řešit nemusíte — nejdřív odešlete objednávku a kartičku si navrhnete až potom, v klidu a bez spěchu.</p>
-              </div>
-            </div>
-            <div class="mode-len-list">
-              <div class="mode-len-row selected" aria-pressed="true"><span class="mlen-dot" aria-hidden="true"></span><span class="mlen-len">Kartičku si navrhnu po odeslání objednávky</span><span class="mlen-check" aria-hidden="true">✓</span></div>
-            </div>
-          </div>
           <div class="step-block" id="krok-2">
               <div class="card-pick" id="card-pick">
                 <img id="card-pick-img" alt="" />
@@ -1739,7 +1851,7 @@
                 <div class="field">
                   <label for="f-card">Dárková kartička s QR kódem — motiv</label>
                   <select id="f-card" name="fi-text-motiv"></select>
-                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv vyberete i kliknutím na náhled v galerii níže. Fotku a doladění kartičky vyřešíte v editoru po odeslání objednávky.</span>
+                  <span class="hint" id="f-card-hint">Kartička je v ceně. Motiv vyberete i kliknutím na náhled v galerii níže — a fotku k němu přidáte hned v kroku 1 výše, rovnou při objednávce.</span>
                 </div>
                 <div class="field">
                   <label for="f-card-size">Velikost kartičky</label>
@@ -1754,7 +1866,7 @@
                 <div class="field full">
                   <label for="f-card-title">Nadpis na kartičce</label>
                   <input type="text" id="f-card-title" name="fi-text-nadpis" maxlength="42" value="Písnička jen pro tebe" />
-                  <span class="hint">Nadpis nahoře na kartičce — napište si ho podle sebe, třeba jméno oslavence. Vyzkoušet si ho můžete v editoru po odeslání objednávky.</span>
+                  <span class="hint">Nadpis nahoře na kartičce — napište si ho podle sebe, třeba jméno oslavence. Vyzkoušet si ho můžete v náhledu editoru v kroku 1.</span>
                 </div>
                 <div class="field full">
                   <label for="f-card-text">Vlastní přání / věnování na kartičku — 1. řádek</label>
@@ -1826,27 +1938,27 @@
                   </div>
                   <div class="bill-block">
                     <h3 id="bill-h">Fakturační údaje</h3>
-                    <p class="bill-note" id="bill-note">Stačí vyplnit až před platbou — pro ukázku zdarma nám stačí e-mail.</p>
+                    <p class="bill-note" id="bill-note">Fakturační údaje jsou povinné u každé objednávky — bez jména a adresy nejde objednávku odeslat, ani ukázku zdarma. Potřebujeme je pro vystavení faktury.</p>
                     <div class="bill-grid req-grid">
                       <div class="field">
-                        <label for="f-fakt-jmeno">Jméno a příjmení kupujícího</label>
-                        <input type="text" id="f-fakt-jmeno" name="fi-text-faktjmeno" autocomplete="name" placeholder="Např. Jana Nováková" />
+                        <label for="f-fakt-jmeno">Jméno a příjmení kupujícího <span class="req">*</span></label>
+                        <input type="text" id="f-fakt-jmeno" name="fi-text-faktjmeno" autocomplete="name" placeholder="Např. Jana Nováková" required />
                       </div>
                       <div class="field">
-                        <label for="f-fakt-ulice">Ulice a číslo popisné</label>
-                        <input type="text" id="f-fakt-ulice" name="fi-text-faktulice" autocomplete="street-address" placeholder="Např. Dlouhá 12" />
+                        <label for="f-fakt-ulice">Ulice a číslo popisné <span class="req">*</span></label>
+                        <input type="text" id="f-fakt-ulice" name="fi-text-faktulice" autocomplete="street-address" placeholder="Např. Dlouhá 12" required />
                       </div>
                       <div class="field">
-                        <label for="f-fakt-mesto">Město</label>
-                        <input type="text" id="f-fakt-mesto" name="fi-text-faktmesto" autocomplete="address-level2" placeholder="Např. Brno" />
+                        <label for="f-fakt-mesto">Město <span class="req">*</span></label>
+                        <input type="text" id="f-fakt-mesto" name="fi-text-faktmesto" autocomplete="address-level2" placeholder="Např. Brno" required />
                       </div>
                       <div class="field">
-                        <label for="f-fakt-psc">PSČ</label>
-                        <input type="text" id="f-fakt-psc" name="fi-text-faktpsc" autocomplete="postal-code" placeholder="Např. 602 00" />
+                        <label for="f-fakt-psc">PSČ <span class="req">*</span></label>
+                        <input type="text" id="f-fakt-psc" name="fi-text-faktpsc" autocomplete="postal-code" placeholder="Např. 602 00" required />
                       </div>
                       <div class="field">
-                        <label for="f-fakt-zeme">Země</label>
-                        <input type="text" id="f-fakt-zeme" name="fi-text-faktzeme" autocomplete="country-name" placeholder="Např. Česká republika" />
+                        <label for="f-fakt-zeme">Země <span class="req">*</span></label>
+                        <input type="text" id="f-fakt-zeme" name="fi-text-faktzeme" autocomplete="country-name" placeholder="Např. Česká republika" required />
                       </div>
                     </div>
                     <h4 id="bill-company-h">Nakupuji na firmu <span class="bill-opt">(nepovinné)</span></h4>
@@ -2110,140 +2222,6 @@
           </div>
         </div>
       </section>
-      <!-- KARTIČKA PO OBJEDNÁVCE (krok až po odeslání objednávky, nasazeno 28. 12. 2026) -->
-      <section id="karticka-editor" hidden>
-        <div class="wrap">
-          <div class="sec-head">
-            <h2>Návrh kartičky k vaší objednávce</h2>
-            <p>Objednávku už máte odeslanou — kartičku si navrhujete až teď. Vyplňte číslo objednávky a e-mail z objednávky, v editoru nahrajte fotku a upravte texty a nakonec klikněte na „Uložit kartičku k objednávce".</p>
-          </div>
-          <div class="fields">
-            <div class="field">
-              <label for="nahled-kod">Číslo vaší objednávky</label>
-              <input type="text" id="nahled-kod" placeholder="např. MNOK-2612281234" />
-              <span class="hint">Najdete ho na stránce po odeslání objednávky a v potvrzovacím e-mailu.</span>
-            </div>
-            <div class="field">
-              <label for="nahled-email">Váš e-mail z objednávky</label>
-              <input type="email" id="nahled-email" placeholder="vas@email.cz" />
-            </div>
-          </div>
-          <div id="editor" class="editor-block">
-          <div class="ed-topbar"><span class="ed-topbar-title">Editor hrací kartičky</span><span class="ed-topbar-btns"><button type="button" class="btn btn-ghost btn-small" id="ed-cancel-top">Zavřít</button><button type="button" class="btn btn-accent btn-small" id="ed-done-top">Hotovo</button></span></div>
-          <div class="sec-head">
-            <h2 data-i18n="editorH2">Vaše kartička — fotka a věnování</h2>
-            <p>Objednávku už máte odeslanou — teď si v klidu navrhněte kartičku. Nahrajte vlastní fotku a hned vidíte náhled kartičky — zatím s vodoznakem, hotovou kartičku bez vodoznaku pošleme po zaplacení. Motiv, nadpis, věnování i všechny další volby kartičky si nastavíte v editoru přes celou obrazovku. Až budete hotovi, klikněte dole na „Uložit kartičku k objednávce" — návrh se odešle k vaší objednávce, takže na hotové kartičce bude přesně ta vaše fotka.</p>
-          </div>
-          <div class="editor-grid">
-            <div class="editor-top">
-              <div class="field ed-motif-field">
-                <label for="ed-motif">Motiv kartičky</label>
-                <select id="ed-motif"></select>
-                <span class="hint">Stejných 300 motivů jako v galerii výše, včetně 3D řady.</span>
-              </div>
-              <div class="field" id="ed-photo-field">
-                <label>Vaše fotka</label>
-                <label class="ed-photo-btn" for="ed-photo">Vybrat fotku z telefonu / počítače</label>
-                <input type="file" id="ed-photo" name="fi-file-attachments[]" accept="image/*,.heic,.heif" />
-                <span class="hint" id="ed-photo-send-hint">Fotka se odešle spolu s návrhem kartičky k vaší objednávce — potřebujeme ji, abychom z ní mohli vyrobit vaši kartičku. Uložením kartičky s jejím odesláním souhlasíte.</span>
-                <span class="ed-photo-name" id="ed-photo-name">Zatím není vybraná žádná fotka — v náhledu je prázdné bílé pole.</span>
-              </div>
-            </div>
-            <div id="ed-sticky-sentinel" aria-hidden="true" style="height:1px"></div>
-            <div class="editor-preview">
-              <canvas id="ed-canvas" width="900" height="1350" aria-label="Živý náhled dárkové kartičky"></canvas>
-              <label class="ed-add-photo" id="ed-add-photo-btn" for="ed-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span id="ed-add-photo-label">Přidat vlastní fotku</span></label>
-              <p class="editor-hint">Fotku posouváte prstem přímo po ní: jedním prstem posun, dvěma přiblížení. Každý text na kartičce — nadpis i oba řádky věnování — klepnutím vyberete, prstem přetáhnete a dvěma prsty nebo tlačítky +/− zvětšíte či zmenšíte. Jinde na kartičce se stránka posouvá normálně.</p>
-              <div class="ed-text-tools" id="ed-text-tools" hidden>
-                <span class="ed-tt-label" id="ed-tt-label">Vybraný text</span>
-                <button type="button" class="ed-tool-btn" id="ed-tt-minus" aria-label="Zmenšit vybraný text">−</button>
-                <span class="ed-tt-size" id="ed-tt-size">100 %</span>
-                <button type="button" class="ed-tool-btn" id="ed-tt-plus" aria-label="Zvětšit vybraný text">+</button>
-                <button type="button" class="ed-tool-btn" id="ed-tt-done">Hotovo</button>
-              </div>
-            </div>
-            <div class="ed-launch"><button type="button" class="btn btn-accent" id="ed-open-btn">Upravit kartičku</button><span class="ed-launch-note">Motiv, texty a jejich velikost i pozici, barvu a styl písma i velikost kartičky upravíte v editoru přes celou obrazovku — fotku stačí nahrát tady a náhled vidíte hned.</span></div>
-            <div class="editor-controls">
-              <div class="field">
-                <label for="ed-zoom">Přiblížení a oddálení fotky</label>
-                <input type="range" id="ed-zoom" min="0.05" max="3" step="0.01" value="1" disabled />
-                <span class="hint" id="ed-zoom-hint">Doprava přiblížíte, doleva oddálíte — až tak, že je v okně vidět celá fotka. Volné místo kolem ní vyplní rozostřená verze téže fotky.</span>
-              </div>
-              <div class="field">
-                <label>Úpravy fotky</label>
-                <div class="ed-tools">
-                  <button type="button" class="ed-tool-btn" id="ed-fit" disabled>Celá fotka</button>
-                  <button type="button" class="ed-tool-btn" id="ed-rot-l" disabled>Otočit doleva</button>
-                  <button type="button" class="ed-tool-btn" id="ed-rot-r" disabled>Otočit doprava</button>
-                  <button type="button" class="ed-tool-btn" id="ed-flip" disabled>Převrátit (zrcadlo)</button>
-                  <button type="button" class="ed-tool-btn" id="ed-reset" disabled>Vycentrovat / reset</button>
-                </div>
-                <span class="hint">Fotku oříznete tažením prstem přímo v náhledu. Otočení, zrcadlo i filtry se projeví v náhledu i v uloženém obrázku.</span>
-              </div>
-              <div class="two">
-                <div class="field">
-                  <label for="ed-bright">Jas fotky</label>
-                  <input type="range" id="ed-bright" min="50" max="150" step="1" value="100" disabled />
-                </div>
-                <div class="field">
-                  <label for="ed-contrast">Kontrast fotky</label>
-                  <input type="range" id="ed-contrast" min="50" max="150" step="1" value="100" disabled />
-                </div>
-              </div>
-              <div class="field">
-                <label for="ed-title">Nadpis kartičky</label>
-                <input type="text" id="ed-title" maxlength="42" value="Písnička jen pro tebe" />
-                <span class="hint">Šablony mají nahoře volné místo — nadpis se do něj kreslí přímo. Napište si ho podle sebe, třeba jméno oslavence.</span>
-              </div>
-              <div class="field">
-                <label for="ed-ded">Věnování na kartičku — 1. řádek</label>
-                <input type="text" id="ed-ded" maxlength="60" placeholder="Např. Všechno nejlepší k narozeninám, mami!" />
-              </div>
-              <div class="field">
-                <label for="ed-ded2">Věnování na kartičku — 2. řádek</label>
-                <input type="text" id="ed-ded2" maxlength="60" placeholder="Třeba název písničky — nebo cokoliv chcete" />
-                <span class="hint" id="ed-ded2-hint">Každý řádek věnování jde na náhledu upravit samostatně: klepnutím ho vyberete, prstem nebo myší přetáhnete a dvěma prsty (nebo tlačítky +/− u náhledu) změníte jeho velikost. Stejně funguje i nadpis kartičky.</span>
-              </div>
-              <div class="two">
-                <div class="field">
-                  <label for="ed-color">Barva písma věnování</label>
-                  <select id="ed-color">
-                    <option>Zlatá</option>
-                    <option>Bílá</option>
-                    <option>Černá</option>
-                    <option>Růžová</option>
-                    <option>Modrá</option>
-                    <option>Červená</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="ed-font">Styl písma věnování</label>
-                  <select id="ed-font">
-                    <option>Elegantní psací</option>
-                    <option>Moderní</option>
-                    <option>Hravé dětské</option>
-                    <option>Tučné nadpisové</option>
-                  </select>
-                </div>
-              </div>
-              <div class="ed-moved" id="ed-moved-fields"></div>
-              <p class="editor-note"><strong>Takto bude kartička vypadat.</strong> Náhled je jen ukázka s vodoznakem — hotovou kartičku v plné kvalitě a bez vodoznaku pošleme po zaplacení. Fotku nahrajete tady v editoru a odešle se spolu s objednávkou.</p>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-ghost" id="ed-view">Zobrazit náhled</button>
-                <button type="button" class="btn btn-ghost" id="ed-download">Stáhnout náhled</button>
-                <button type="button" class="btn btn-accent" id="ed-apply">Přidat do košíku s tímto motivem</button>
-              </div>
-            </div>
-          </div>
-          <div class="ed-modal" id="ed-modal" role="dialog" aria-modal="true" aria-label="Náhled kartičky na celou obrazovku" hidden>
-            <button type="button" class="ed-modal-close" id="ed-modal-close" aria-label="Zavřít náhled">×</button>
-            <img id="ed-modal-img" alt="Hotová dárková kartička — náhled na celou obrazovku" />
-            <p class="ed-modal-hint">Takto bude vaše kartička vypadat. Uložíte si ji dlouhým podržením obrázku a volbou „Uložit obrázek".</p>
-          </div>
-          </div>
-          <p class="vch-msg" id="nahled-save-msg" hidden></p>
-        </div>
-      </section>
 
       <!-- DÁRKOVÁ KARTIČKA -->
       <section id="karticka">
@@ -2404,6 +2382,19 @@
           <div class="dup-confirm-actions">
             <button type="button" class="btn btn-ghost" id="del-confirm-no">Ne</button>
             <button type="button" class="btn btn-accent" id="del-confirm-yes">Ano</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPOZORNĚNÍ NA CHYBĚJÍCÍ FOTKU: bez vlastní fotky musí zákazník
+           výslovně zvolit — vrátit se k nahrání, nebo vědomě pokračovat
+           s ukázkovou fotkou motivu (Milan, 29. 12. 2026) -->
+      <div class="dup-confirm" id="photo-confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="photo-confirm-text">
+        <div class="dup-confirm-in">
+          <p id="photo-confirm-text">Nevybrali jste vlastní fotku do QR hrací kartičky.</p>
+          <div class="dup-confirm-actions">
+            <button type="button" class="btn btn-ghost" id="photo-confirm-upload">Nahrát fotku</button>
+            <button type="button" class="btn btn-accent" id="photo-confirm-sample">Pokračovat s ukázkovou fotkou</button>
           </div>
         </div>
       </div>
@@ -4045,7 +4036,7 @@ var TPL_GEO = {
           var ch = document.getElementById("f-card-hint");
           if (ch) ch.textContent = qr
             ? (en ? "The card is included. You can also pick a design by clicking a preview in the gallery below. With the no-photo variant there is no photo to send — the window will hold just the QR code." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii níže. U varianty bez fotky fotku posílat nemusíte — v okénku bude jen QR kód.")
-            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery below. You upload the photo for the card yourself in the card editor after sending your order — pick it there, see it in the preview right away, and it is sent to your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii níže. Fotku si do kartičky nahrajete sami v editoru kartičky po odeslání objednávky — vyberete ji tam, hned ji uvidíte v náhledu a odešle se k vaší objednávce.");
+            : (en ? "The card is included. You can also pick a design by clicking a preview in the gallery below. You add the photo right in step 1 of the order — pick it there, see it in the preview right away, and it is sent with your order." : "Kartička je v ceně. Motiv si můžete vybrat i kliknutím na náhled v galerii níže. Fotku si do kartičky nahrajete sami v editoru kartičky v kroku 1 objednávky — vyberete ji tam, hned ji uvidíte v náhledu a odešle se s vaší objednávkou.");
           var epf = document.getElementById("ed-photo-field");
           if (epf) epf.hidden = qr;
           var apb = document.getElementById("ed-add-photo-btn");
@@ -4643,6 +4634,49 @@ var TPL_GEO = {
           dupConfirmCb = null;
           if (cb) cb(yes);
         }
+        /* upozornění na chybějící vlastní fotku kartičky: zákazník se musí
+           výslovně rozhodnout — „Nahrát fotku" ho vrátí k nahrání,
+           „Pokračovat s ukázkovou fotkou" vědomě pokračuje s ukázkovou
+           fotkou motivu. Tiše projít nesmí, slepá blokace taky ne. */
+        var photoConfirmCb = null;
+        var photoWarnBypass = false;
+        function cardNeedsPhotoWarn() {
+          if (typeof isNoCard === "function" && isNoCard()) return false;
+          if (typeof isQrOnly === "function" && isQrOnly()) return false;
+          return !(typeof ed !== "undefined" && ed && ed.photo && !ed.isSample);
+        }
+        function askPhotoConfirm(cb) {
+          var ov = document.getElementById("photo-confirm");
+          if (!ov) { cb(false); return; }
+          var en = currentLang === "en";
+          var txt = document.getElementById("photo-confirm-text");
+          if (txt) txt.textContent = en
+            ? "You haven't chosen your own photo for the QR playing card. If you don't upload one, we will make the card with the sample photo for the chosen design. Would you rather upload your own photo, or continue with the sample photo?"
+            : "Nevybrali jste vlastní fotku do QR hrací kartičky. Když žádnou nenahrajete, vyrobíme kartičku s ukázkovou fotkou podle zvoleného motivu. Chcete radši nahrát vlastní fotku, nebo pokračovat s ukázkovou fotkou?";
+          var upB = document.getElementById("photo-confirm-upload");
+          if (upB) upB.textContent = en ? "Upload a photo" : "Nahrát fotku";
+          var smB = document.getElementById("photo-confirm-sample");
+          if (smB) smB.textContent = en ? "Continue with the sample photo" : "Pokračovat s ukázkovou fotkou";
+          photoConfirmCb = cb;
+          ov.hidden = false;
+        }
+        function photoConfirmResolve(upload) {
+          var ov = document.getElementById("photo-confirm");
+          if (ov) ov.hidden = true;
+          var cb = photoConfirmCb;
+          photoConfirmCb = null;
+          if (cb) cb(upload);
+        }
+        function focusCardPhoto() {
+          var pf = document.getElementById("ed-photo-field");
+          if (pf) {
+            pf.scrollIntoView({ behavior: "smooth", block: "center" });
+            pf.classList.add("photo-flash");
+            setTimeout(function () { pf.classList.remove("photo-flash"); }, 3000);
+          }
+          var fi = document.getElementById("ed-photo");
+          if (fi) setTimeout(function () { try { fi.click(); } catch (e) {} }, 500);
+        }
         /* odstranění položky (křížek, nebo minus na množství 1) se vždy
            nejdřív potvrdí otázkou — bez potvrzení se položka nesmaže.
            Platí pro všechny položky: písničky v obou režimech i poukazy. */
@@ -4763,8 +4797,16 @@ var TPL_GEO = {
         if (delNoBtn) delNoBtn.addEventListener("click", function () { delConfirmResolve(false); });
         var delOvEl = document.getElementById("del-confirm");
         if (delOvEl) delOvEl.addEventListener("click", function (e) { if (e.target === delOvEl) delConfirmResolve(false); });
+        var photoUpBtn = document.getElementById("photo-confirm-upload");
+        if (photoUpBtn) photoUpBtn.addEventListener("click", function () { photoConfirmResolve(true); });
+        var photoSmBtn = document.getElementById("photo-confirm-sample");
+        if (photoSmBtn) photoSmBtn.addEventListener("click", function () { photoConfirmResolve(false); });
+        var photoOvEl = document.getElementById("photo-confirm");
+        if (photoOvEl) photoOvEl.addEventListener("click", function (e) { if (e.target === photoOvEl) photoConfirmResolve(true); });
         document.addEventListener("keydown", function (e) {
           if (e.key !== "Escape") return;
+          var pov = document.getElementById("photo-confirm");
+          if (pov && !pov.hidden) { photoConfirmResolve(true); return; }
           var dov = document.getElementById("dup-confirm");
           if (dov && !dov.hidden) { dupConfirmResolve(false); return; }
           var lev = document.getElementById("del-confirm");
@@ -4917,6 +4959,20 @@ var TPL_GEO = {
             return;
           }
           if (addErr) addErr.classList.remove("show");
+          /* bez vlastní fotky musí zákazník výslovně zvolit: vrátit se
+             k nahrání fotky, nebo vědomě pokračovat s ukázkovou fotkou
+             motivu (Milan, 29. 12. 2026). Po volbě „ukázková" se u téže
+             konfigurace znovu neptáme (photoWarnBypass se spotřebuje
+             v dokončení přidání). */
+          if (!photoWarnBypass && cardNeedsPhotoWarn()) {
+            askPhotoConfirm(function (upload) {
+              if (upload) { focusCardPhoto(); return; }
+              photoWarnBypass = true;
+              addToCart();
+            });
+            return;
+          }
+          photoWarnBypass = false;
           /* vlastní fotka zákazníka se k položce přiloží, když ji má
              nahranou. Bez ní se písnička do košíku přidá také — tvrdá
              blokace vypadala jako nefunkční tlačítko (Milan hlásil
@@ -6390,15 +6446,15 @@ var TPL_GEO = {
           occNote: "We tune the song's emotion to the occasion — and you can still adjust it afterwards.",
           barPrice: "from €12",
           cardH2: "The gift card with a QR code",
-          editorH2: "Your card — photo and dedication",
+          editorH2: "Your card — design, photo and dedication",
           orderH2: "Order your song",
           sumTotal: "Total",
           navOrderForm: "Order",
           navPreview: "My song",
           navTerms: "Terms",
           navFaq: "FAQ",
-          orderP: "Three steps: first everything about the song, then your details and the summary with the price — and you design the card with your photo after sending the order, at your leisure.",
-          step1H: "Step 1: All about the song",
+          orderP: "Three steps: first you design your QR playing card — pick a design and add a photo — then you put together the song, and finally your details and the summary with the price. We need your name and address for the invoice with every order, including the free preview.",
+          step1H: "Step 2: All about the song",
           step1P: "Who the song is for, what it should be about, in which style (pop, rap, rock, romantic, funny…) and language — and whether we should publish it on YouTube (and, on request, submit it to other platforms too).",
           step3H: "Step 3: Your details and summary",
           step3P: "Just your name and e-mail, so we know where to send the card and the link to your page. Before you submit, check the summary — it shows the price you will pay by card via Stripe.",
@@ -6579,11 +6635,11 @@ var TPL_GEO = {
           document.getElementById("f-card-text").placeholder = en ? "e.g. Happy birthday, Mum!" : "Např. Všechno nejlepší k narozeninám, mami!";
           document.getElementById("f-card-text2").placeholder = en ? "e.g. the song title — or anything you like" : "Třeba název písničky — nebo cokoliv chcete";
           var hintCard = document.querySelector("#f-card") ? document.getElementById("f-card").parentElement.querySelector(".hint") : null;
-          if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery below. You upload the photo in the editor after sending your order — you will see it in the preview and it is sent to your order." : "Kartička je v ceně. Motiv vyberete i kliknutím na náhled v galerii níže. Fotku a doladění kartičky vyřešíte v editoru po odeslání objednávky.";
+          if (hintCard) hintCard.textContent = en ? "The card is included in the price. You can also pick a design by clicking a preview in the gallery below — and add your photo right in step 1 of the order, you will see it in the preview and it is sent with your order." : "Kartička je v ceně. Motiv vyberete i kliknutím na náhled v galerii níže — a fotku k němu přidáte hned v kroku 1 výše, rovnou při objednávce.";
           var hintSize = document.getElementById("f-card-size").parentElement.querySelector(".hint");
           if (hintSize) hintSize.textContent = en ? "The card arrives as a print-ready PDF in exactly this size. The card is exactly the size of the frame — just print it without cropping and pop it in." : "Kartička přijde jako PDF připravené k tisku přesně v této velikosti. Kartička má přesně rozměr rámečku — stačí vytisknout bez ořezu a vložit.";
           var hintTitle = document.getElementById("f-card-title").parentElement.querySelector(".hint");
-          if (hintTitle) hintTitle.textContent = en ? "The headline at the top of the card — write it your way, e.g. the birthday person's name. You can try it in the card editor after sending your order." : "Nadpis nahoře na kartičce — napište si ho podle sebe, třeba jméno oslavence. Vyzkoušet si ho můžete v editoru po odeslání objednávky.";
+          if (hintTitle) hintTitle.textContent = en ? "The headline at the top of the card — write it your way, e.g. the birthday person's name. You can try it in the editor preview in step 1." : "Nadpis nahoře na kartičce — napište si ho podle sebe, třeba jméno oslavence. Vyzkoušet si ho můžete v náhledu editoru v kroku 1.";
           var hintText = document.getElementById("f-card-text").parentElement.querySelector(".hint");
           if (hintText) hintText.textContent = en ? "A short text printed on the card in the free space by the photo, so it never covers anything. Leave empty if you don't want a dedication." : "Krátký text na kartičku do volného místa u fotky — tak, aby nic nepřekrýval. Nechte prázdné, pokud věnování nechcete.";
           var hintText2 = document.getElementById("f-card-text2").parentElement.querySelector(".hint");
@@ -7102,11 +7158,12 @@ var TPL_GEO = {
         flushPendingOrders();
 
         /* ---------- režim objednávky (přepínač na začátku formuláře) ----------
-           „ukazka" = dosavadní průběh (text zdarma ke schválení, poslech,
-           platí se až pak; fakturační údaje ve formuláři nepovinné).
-           „rovnou“ = zákazník nic neschvaluje: fakturační údaje jsou ve
-           formuláři POVINNÉ a po odeslání jde objednávka rovnou k platbě
-           (stejné přesměrování na platební stránku jako dosud).
+           „ukazka" = text zdarma ke schválení, poslech, platí se až pak.
+           „rovnou“ = zákazník nic neschvaluje a po odeslání jde objednávka
+           rovnou k platbě (stejné přesměrování na platební stránku jako
+           dosud). Fakturační údaje (jméno a adresa) jsou POVINNÉ v OBOU
+           režimech (Milan, 29. 12. 2026) — bez nich nejde objednávku
+           odeslat vůbec, ani ukázku zdarma; firma/IČO zůstávají volitelné.
            Zvolený režim odchází s objednávkou přes Forminit jako hodnota
            rádia fi-text-rezim — je součástí FormData formuláře, takže je
            v payloadu hlavní cesty, nouzového odeslání i fronty pokusů. */
@@ -7120,16 +7177,13 @@ var TPL_GEO = {
           var en = currentLang === "en";
           MODE_BILL_IDS.forEach(function (id) {
             var el = document.getElementById(id);
-            if (el) el.required = rovnou;
+            if (el) el.required = true;
             /* hvězdička u popisku musí přesně kopírovat povinnost pole:
                varování/blokace smí být jen u polí s hvězdičkou (pravidlo
-               Milana) — v režimu „rovnou" jsou fakturační pole povinná,
-               takže hvězdičku dostanou, v režimu „ukázka" se zase odebere */
+               Milana) — fakturační pole jsou povinná v obou režimech,
+               hvězdička u nich proto zůstává pořád */
             var lb = document.querySelector('label[for="' + id + '"]');
-            if (lb) {
-              lb.innerHTML = lb.innerHTML.replace(/ <span class="req">\*<\/span>/g, "");
-              if (rovnou) lb.innerHTML += ' <span class="req">*</span>';
-            }
+            if (lb && lb.innerHTML.indexOf('class="req"') < 0) lb.innerHTML += ' <span class="req">*</span>';
           });
           /* pole firmy (Název firmy / IČO) nejsou povinná nikdy — ani
              v režimu „rovnou“: kdo nenakupuje na firmu, objednávku
@@ -7141,9 +7195,9 @@ var TPL_GEO = {
           var billBlock = document.querySelector(".bill-block");
           if (billBlock) billBlock.classList.toggle("rovnou", rovnou);
           var note = document.getElementById("bill-note");
-          if (note) note.textContent = rovnou
-            ? (en ? "In this mode the billing details are required — after submitting the order you go straight to payment." : "V tomto režimu jsou fakturační údaje povinné — po odeslání objednávky jdete rovnou k platbě.")
-            : (en ? "You only need to fill these in before payment — for the free preview, your e-mail is all we need." : "Stačí vyplnit až před platbou — pro ukázku zdarma nám stačí e-mail.");
+          if (note) note.textContent = en
+            ? "Billing details are required for every order — without a name and address the order cannot be submitted, not even the free preview. We need them to issue the invoice."
+            : "Fakturační údaje jsou povinné u každé objednávky — bez jména a adresy nejde objednávku odeslat, ani ukázku zdarma. Potřebujeme je pro vystavení faktury.";
           form.querySelectorAll(".mode-opt").forEach(function (o) {
             var inp = o.querySelector("input");
             o.classList.toggle("selected", !!(inp && inp.checked));
@@ -9306,8 +9360,7 @@ var TPL_GEO = {
             '<p class="pv-note">' + pvEsc(streamLine) + "</p>" +
             '<p class="pv-note">' + t.paidForever + "</p></div>" +
             pvPubHtml(rec) +
-            '<div class="pv-card"><h3>' + t.changeCardBtn + "</h3><p>" + t.cardNow + ": <strong>" + pvEsc(tplName(rec.motif)) + "</strong>" + (rec.cardSize ? " · " + pvEsc(rec.cardSize) : "") + (rec.photo ? " · " + pvEsc(rec.photo) : "") + "</p>" +
-            '<div class="pv-share-row"><button type="button" class="btn btn-accent" id="pv-card-edit">' + t.changeCardBtn + '</button><button type="button" class="btn btn-ghost" id="pv-photo-edit">' + t.changePhoto + "</button></div></div>" +
+            '<div class="pv-card"><h3>' + t.cardNow + "</h3><p><strong>" + pvEsc(tplName(rec.motif)) + "</strong>" + (rec.cardSize ? " · " + pvEsc(rec.cardSize) : "") + (rec.photo ? " · " + pvEsc(rec.photo) : "") + "</p></div>" +
             pvAddonsHtml(rec, "post") +
             pvLvHtml(rec) +
             pvReviewHtml(rec) +
@@ -9879,10 +9932,6 @@ var TPL_GEO = {
             var r = pvGetRec(pvEmail); if (!r) return;
             try { pvDownloadBlob(pvLyricsPdfBlob(r), "text-pisnicky.pdf"); } catch (e) {}
           });
-          var ce = document.getElementById("pv-card-edit");
-          if (ce) ce.addEventListener("click", function () { openCardEditor(true); });
-          var pe = document.getElementById("pv-photo-edit");
-          if (pe) pe.addEventListener("click", function () { openCardEditor(true); });
           var stars = pvBody.querySelectorAll(".pv-star");
           for (var s = 0; s < stars.length; s++) {
             stars[s].addEventListener("click", function () {
@@ -10273,70 +10322,6 @@ var TPL_GEO = {
       } catch (e) {}
     })();
   </script>
-    <script>
-    /* Krok s editorem kartičky až po objednávce + odeslání návrhu kartičky */
-    (function () {
-      var q = new URLSearchParams(window.location.search);
-      var sec = document.getElementById("karticka-editor");
-      var kodEl = document.getElementById("nahled-kod");
-      var emailEl = document.getElementById("nahled-email");
-      if (q.get("kod") && kodEl) kodEl.value = q.get("kod");
-      if (q.get("email") && emailEl) emailEl.value = q.get("email");
-      if (sec && (q.get("kod") || window.location.hash === "#karticka-editor")) sec.hidden = false;
-      var apply = document.getElementById("ed-apply");
-      if (!apply) return;
-      var btn = apply.cloneNode(true);
-      btn.textContent = "Uložit kartičku k objednávce";
-      apply.parentNode.replaceChild(btn, apply);
-      function val(id) { var e = document.getElementById(id); return e ? (e.value || "").trim() : ""; }
-      function selText(id) { var e = document.getElementById(id); return (e && e.selectedIndex >= 0) ? e.options[e.selectedIndex].text : ""; }
-      btn.addEventListener("click", function () {
-        var msg = document.getElementById("nahled-save-msg");
-        function show(t) { if (msg) { msg.hidden = false; msg.textContent = t; msg.scrollIntoView({ behavior: "smooth", block: "center" }); } }
-        var kod = val("nahled-kod"), email = val("nahled-email");
-        if (sec) sec.hidden = false;
-        if (!kod) { show("Vyplňte prosím číslo vaší objednávky — najdete ho na stránce po odeslání objednávky a v potvrzovacím e-mailu."); return; }
-        if (!email || email.indexOf("@") < 0) { show("Vyplňte prosím e-mail, který jste zadali v objednávce."); return; }
-        var fd = new FormData();
-        fd.append("fi-sender-fullName", "Kartička k objednávce " + kod);
-        fd.append("fi-sender-email", email);
-        fd.append("fi-text-odesilatel", "MNOK – Písnička na přání");
-        fd.append("fi-text-predmet", "Kartička k objednávce " + kod);
-        fd.append("fi-text-objednavka", kod);
-        fd.append("fi-text-motiv", selText("ed-motif") || selText("f-card"));
-        fd.append("fi-text-velikost", selText("f-card-size"));
-        fd.append("fi-text-nadpis", val("ed-title") || val("f-card-title"));
-        fd.append("fi-text-venovani", val("ed-ded") || val("f-card-text"));
-        fd.append("fi-text-venovani2", val("ed-ded2") || val("f-card-text2"));
-        fd.append("fi-text-barva", selText("ed-color") || selText("f-card-color"));
-        fd.append("fi-text-pismo", selText("ed-font") || selText("f-card-font"));
-        var photoInput = document.getElementById("ed-photo");
-        if (photoInput && photoInput.files && photoInput.files[0]) {
-          fd.append("fi-file-attachments[]", photoInput.files[0], photoInput.files[0].name);
-        }
-        var canvas = document.getElementById("ed-canvas");
-        if (canvas && canvas.toDataURL) {
-          try {
-            var dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-            var bin = atob(dataUrl.split(",")[1]);
-            var arr = new Uint8Array(bin.length);
-            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            fd.append("fi-file-attachments[]", new Blob([arr], { type: "image/jpeg" }), "karticka-nahled-" + kod + ".jpg");
-          } catch (e) {}
-        }
-        btn.disabled = true;
-        show("Odesílám návrh kartičky…");
-        fetch("https://forminit.com/f/1dchpcfpwqr", { method: "POST", body: fd })
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            show("Hotovo — návrh kartičky jsme poslali k objednávce " + kod + ". Děkujeme!");
-          })
-          .catch(function () {
-            btn.disabled = false;
-            show("Návrh se nepodařilo odeslat. Zkuste to prosím ještě jednou, nebo nám napište na mnokpisnicky@gmail.com.");
-          });
-      });
-    })();
-    </script>
+    
 </body>
 </html>
