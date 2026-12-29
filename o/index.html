@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vaše osobní stránka – MNOK Písnička na přání</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0b10; --panel: #181420; --panel-2: #1f1a2b; --line: #2c2539;
+    --ink: #f6f1e7; --muted: #b3a898; --accent: #ffb03a; --accent-ink: #1c1206;
+    --ok: #7dd87d; --bad: #ff9a7a; --radius: 18px;
+    --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: 30px; margin: 10px 0 6px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 16px; font-family: var(--font-body); }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 999px; padding: 13px 24px; font-size: 16px; font-weight: 700; font-family: var(--font-body); width: 100%; margin-top: 16px; }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); }
+  .btn[disabled] { opacity: .55; cursor: wait; }
+  .msg { margin: 12px 0 0; font-weight: 600; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 14.5px; }
+  .logo { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  .platba-udaj { font-size: 18px; margin: 6px 0; }
+  .platba-udaj strong { color: var(--accent); }
+  img.qr { width: 220px; height: 220px; background: #fff; border-radius: 12px; display: block; margin: 14px auto; padding: 6px; }
+  .stav-badge { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--panel-2); border: 1.5px solid var(--accent); color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">MNOK <span id="logo-suffix">– Písnička na přání</span></div>
+
+  <div id="loading" class="card"><p class="hint">Načítám…</p></div>
+
+  <div id="chyba" class="card" hidden>
+    <h2 id="chyba-nadpis">Stránka nenalezena</h2>
+    <p class="hint" id="chyba-text">Odkaz z kartičky se nepodařilo načíst. Zkuste prosím QR kód naskenovat znovu.</p>
+  </div>
+
+  <!-- formulář zadání -->
+  <div id="formular" hidden>
+    <h1 id="f-nadpis">Vaše písnička na přání</h1>
+    <p class="sub" id="f-uvod"></p>
+    <div class="card">
+      <form id="obj-form">
+        <label for="prokoho" id="l-prokoho">Pro koho je písnička? *</label>
+        <input type="text" id="prokoho" required />
+        <label for="prilezitost" id="l-prilezitost">Příležitost</label>
+        <input type="text" id="prilezitost" />
+        <label for="styl" id="l-styl">Styl hudby</label>
+        <input type="text" id="styl" list="styly" placeholder="Pop, Rock, Country…" />
+        <datalist id="styly"><option value="Pop"></option><option value="Rock"></option><option value="Country"></option><option value="Folk"></option><option value="Romantická balada"></option><option value="Taneční"></option></datalist>
+        <label for="pribeh" id="l-pribeh">Váš příběh a co má v textu zaznít *</label>
+        <textarea id="pribeh" required></textarea>
+        <label for="nazev" id="l-nazev">Název písničky (nepovinné)</label>
+        <input type="text" id="nazev" />
+        <label for="jazyk" id="l-jazyk">Jazyk písničky</label>
+        <select id="jazyk"></select>
+        <label for="hlas" id="l-hlas">Kdo bude zpívat</label>
+        <select id="hlas"></select>
+        <button type="submit" class="btn btn-accent" id="submit-btn">Odeslat objednávku</button>
+        <p class="msg" id="form-msg" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- platba / stav -->
+  <div id="stav-box" hidden>
+    <h1 id="s-nadpis">Děkujeme za objednávku</h1>
+    <p class="sub"><span id="s-cislo-label">Číslo objednávky:</span> <strong id="s-cislo"></strong> &nbsp;<span class="stav-badge" id="s-stav"></span></p>
+    <div class="card" id="platba-card">
+      <h2 id="p-nadpis">Platba převodem</h2>
+      <p class="hint" id="p-uvod">Objednávku uhraďte prosím převodem. Jakmile platba dorazí, pustíme se do výroby vaší písničky.</p>
+      <p class="platba-udaj"><span id="p-castka-label">Částka:</span> <strong id="p-castka"></strong></p>
+      <p class="platba-udaj"><span id="p-ucet-label">Účet:</span> <strong id="p-ucet"></strong></p>
+      <p class="platba-udaj"><span id="p-vs-label">Variabilní symbol:</span> <strong id="p-vs"></strong></p>
+      <img class="qr" id="p-qr" alt="QR platba" hidden />
+    </div>
+    <div class="card" id="zaplaceno-card" hidden>
+      <h2 id="z-nadpis">Platba dorazila – děkujeme!</h2>
+      <p class="hint" id="z-text">Vaši písničku připravujeme. Text vám pošleme ke schválení a hotovou písničku dostanete e-mailem.</p>
+    </div>
+    <div class="card">
+      <h2 id="shr-nadpis">Vaše zadání</h2>
+      <p class="hint" id="shr-text"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = "https://mnok-partner.mnokpisnicky.workers.dev";
+  var T = {
+    cs: { znacka: "Písnička na přání", fNadpis: "Vaše písnička na přání", prokoho: "Pro koho je písnička? *", prilezitost: "Příležitost", styl: "Styl hudby", pribeh: "Váš příběh a co má v textu zaznít *", nazev: "Název písničky (nepovinné)", jazyk: "Jazyk písničky", hlas: "Kdo bude zpívat", hlasy: ["Ženský hlas", "Mužský hlas", "Duet"], odeslat: "Odeslat objednávku", odesilam: "Odesílám…", sNadpis: "Děkujeme za objednávku", cislo: "Číslo objednávky:", pNadpis: "Platba převodem", pUvod: "Objednávku uhraďte prosím převodem. Jakmile platba dorazí, pustíme se do výroby vaší písničky.", castka: "Částka:", ucet: "Účet:", vs: "Variabilní symbol:", zNadpis: "Platba dorazila – děkujeme!", zText: "Vaši písničku připravujeme. Text vám pošleme ke schválení a hotovou písničku dostanete e-mailem.", shr: "Vaše zadání", stavy: { zadana: "čeká na platbu", text_ke_schvaleni: "text ke schválení", text_schvalen: "text schválený", zaplacena: "zaplaceno", hotovo: "hotovo", zrusena: "zrušeno" }, chybaNadpis: "Stránka nenalezena", chybaText: "Odkaz z kartičky se nepodařilo načíst. Zkuste prosím QR kód naskenovat znovu.", pres: "přes prodejnu" },
+    sk: { znacka: "Pesnička na želanie", fNadpis: "Vaša pesnička na želanie", prokoho: "Pre koho je pesnička? *", prilezitost: "Príležitosť", styl: "Štýl hudby", pribeh: "Váš príbeh a čo má v texte zaznieť *", nazev: "Názov pesničky (nepovinné)", jazyk: "Jazyk pesničky", hlas: "Kto bude spievať", hlasy: ["Ženský hlas", "Mužský hlas", "Duet"], odeslat: "Odoslať objednávku", odesilam: "Odosielam…", sNadpis: "Ďakujeme za objednávku", cislo: "Číslo objednávky:", pNadpis: "Platba prevodom", pUvod: "Objednávku uhraďte prosím prevodom. Hneď ako platba dorazí, pustíme sa do výroby vašej pesničky.", castka: "Suma:", ucet: "Účet:", vs: "Variabilný symbol:", zNadpis: "Platba dorazila – ďakujeme!", zText: "Vašu pesničku pripravujeme. Text vám pošleme na schválenie a hotovú pesničku dostanete e-mailom.", shr: "Vaše zadanie", stavy: { zadana: "čaká na platbu", text_ke_schvaleni: "text na schválenie", text_schvalen: "text schválený", zaplacena: "zaplatené", hotovo: "hotové", zrusena: "zrušené" }, chybaNadpis: "Stránka sa nenašla", chybaText: "Odkaz z kartičky sa nepodarilo načítať. Skúste prosím QR kód naskenovať znova.", pres: "cez predajňu" },
+    de: { znacka: "Ein Lied nach Wunsch", fNadpis: "Ihr Lied nach Wunsch", prokoho: "Für wen ist das Lied? *", prilezitost: "Anlass", styl: "Musikstil", pribeh: "Ihre Geschichte und was im Text vorkommen soll *", nazev: "Titel des Liedes (optional)", jazyk: "Sprache des Liedes", hlas: "Wer soll singen", hlasy: ["Frauenstimme", "Männerstimme", "Duett"], odeslat: "Bestellung senden", odesilam: "Sende…", sNadpis: "Vielen Dank für Ihre Bestellung", cislo: "Bestellnummer:", pNadpis: "Zahlung per Überweisung", pUvod: "Bitte überweisen Sie den Betrag. Sobald die Zahlung eingetroffen ist, beginnen wir mit Ihrem Lied.", castka: "Betrag:", ucet: "Konto:", vs: "Verwendungszweck:", zNadpis: "Zahlung eingetroffen – vielen Dank!", zText: "Wir bereiten Ihr Lied vor. Den Text senden wir Ihnen zur Freigabe und das fertige Lied erhalten Sie per E-Mail.", shr: "Ihre Angaben", stavy: { zadana: "Zahlung ausstehend", text_ke_schvaleni: "Text zur Freigabe", text_schvalen: "Text freigegeben", zaplacena: "bezahlt", hotovo: "fertig", zrusena: "storniert" }, chybaNadpis: "Seite nicht gefunden", chybaText: "Der Link von der Karte konnte nicht geladen werden. Bitte scannen Sie den QR-Code erneut.", pres: "über das Geschäft" },
+    pl: { znacka: "Piosenka na życzenie", fNadpis: "Twoja piosenka na życzenie", prokoho: "Dla kogo jest piosenka? *", prilezitost: "Okazja", styl: "Styl muzyki", pribeh: "Twoja historia i co ma znaleźć się w tekście *", nazev: "Tytuł piosenki (opcjonalnie)", jazyk: "Język piosenki", hlas: "Kto ma śpiewać", hlasy: ["Głos żeński", "Głos męski", "Duet"], odeslat: "Wyślij zamówienie", odesilam: "Wysyłam…", sNadpis: "Dziękujemy za zamówienie", cislo: "Numer zamówienia:", pNadpis: "Płatność przelewem", pUvod: "Prosimy o wpłatę przelewem. Gdy tylko płatność dotrze, zaczniemy tworzyć Twoją piosenkę.", castka: "Kwota:", ucet: "Konto:", vs: "Tytuł przelewu:", zNadpis: "Płatność dotarła – dziękujemy!", zText: "Przygotowujemy Twoją piosenkę. Tekst wyślemy Ci do akceptacji, a gotową piosenkę otrzymasz e-mailem.", shr: "Twoje dane", stavy: { zadana: "oczekuje na płatność", text_ke_schvaleni: "tekst do akceptacji", text_schvalen: "tekst zaakceptowany", zaplacena: "opłacone", hotovo: "gotowe", zrusena: "anulowane" }, chybaNadpis: "Nie znaleziono strony", chybaText: "Nie udało się wczytać linku z kartki. Zeskanuj kod QR jeszcze raz.", pres: "w sklepie" },
+    hu: { znacka: "Dal kívánságra", fNadpis: "A dalod kívánságra", prokoho: "Kinek készül a dal? *", prilezitost: "Alkalom", styl: "Zenei stílus", pribeh: "A történeted és ami szerepeljen a szövegben *", nazev: "A dal címe (nem kötelező)", jazyk: "A dal nyelve", hlas: "Ki énekeljen", hlasy: ["Női hang", "Férfi hang", "Duett"], odeslat: "Megrendelés elküldése", odesilam: "Küldöm…", sNadpis: "Köszönjük a megrendelést", cislo: "Megrendelés száma:", pNadpis: "Fizetés átutalással", pUvod: "Kérjük, utald át az összeget. Amint a fizetés megérkezik, elkezdjük készíteni a dalodat.", castka: "Összeg:", ucet: "Számlaszám:", vs: "Közlemény:", zNadpis: "A fizetés megérkezett – köszönjük!", zText: "Készítjük a dalodat. A szöveget elküldjük jóváhagyásra, a kész dalt e-mailben kapod meg.", shr: "A megadott adatok", stavy: { zadana: "fizetésre vár", text_ke_schvaleni: "szöveg jóváhagyásra vár", text_schvalen: "szöveg jóváhagyva", zaplacena: "kifizetve", hotovo: "kész", zrusena: "törölve" }, chybaNadpis: "Az oldal nem található", chybaText: "A kártyán lévő linket nem sikerült betölteni. Kérjük, olvasd be újra a QR-kódot.", pres: "az üzletben" }
+  };
+  var JAZYKY_PISNICKY = ["Čeština", "Slovenčina", "English", "Deutsch", "Polski", "Magyar", "Українська", "Italiano", "Français", "Español"];
+  var LOCALES = { cs: "cs-CZ", sk: "sk-SK", de: "de-DE", pl: "pl-PL", hu: "hu-HU" };
+  var VYCHOZI_JAZYK = { cs: "Čeština", sk: "Slovenčina", de: "Deutsch", pl: "Polski", hu: "Magyar" };
+  function $(id) { return document.getElementById(id); }
+  function fmt(n, mena, jazyk) {
+    try { return new Intl.NumberFormat(LOCALES[jazyk] || "cs-CZ", { style: "currency", currency: mena, useGrouping: false }).format(n).replace(/[  ]/g, " "); }
+    catch (e) { return n + " " + mena; }
+  }
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var t = T.cs, data = null;
+  function ukazChybu() { $("loading").hidden = true; $("formular").hidden = true; $("stav-box").hidden = true; $("chyba").hidden = false; }
+  function vyplnStav() {
+    $("loading").hidden = true;
+    $("formular").hidden = true;
+    $("stav-box").hidden = false;
+    $("s-nadpis").textContent = t.sNadpis;
+    $("s-cislo-label").textContent = t.cislo;
+    $("s-cislo").textContent = data.cisloObjednavky;
+    $("s-stav").textContent = t.stavy[data.stav] || data.stav;
+    var zaplaceno = data.zaplaceno || data.stav === "zaplacena" || data.stav === "hotovo";
+    $("platba-card").hidden = !!zaplaceno;
+    $("zaplaceno-card").hidden = !zaplaceno;
+    if (!zaplaceno && data.platba) {
+      $("p-castka").textContent = fmt(data.platba.castka, data.platba.mena, data.jazyk);
+      $("p-ucet").textContent = data.platba.ucet || data.platba.iban || "";
+      $("p-vs").textContent = data.platba.vs;
+      if (data.platba.qrPayload) {
+        $("p-qr").src = API + "/api/qr-svg?d=" + encodeURIComponent(data.platba.qrPayload);
+        $("p-qr").hidden = false;
+      }
+    }
+    var o = data.objednavka || {};
+    $("shr-text").textContent = [o.prokoho, o.prilezitost, o.styl, o.jazyk, o.hlas].filter(Boolean).join(" · ");
+  }
+  function nacti() {
+    fetch(API + "/api/osobni/" + token)
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.j.ok) { ukazChybu(); return; }
+        data = res.j;
+        t = T[data.jazyk] || T.cs;
+        document.documentElement.lang = data.jazyk;
+        $("logo-suffix").textContent = "– " + t.znacka;
+        $("chyba-nadpis").textContent = t.chybaNadpis;
+        $("chyba-text").textContent = t.chybaText;
+        $("p-nadpis").textContent = t.pNadpis;
+        $("p-uvod").textContent = t.pUvod;
+        $("p-castka-label").textContent = t.castka;
+        $("p-ucet-label").textContent = t.ucet;
+        $("p-vs-label").textContent = t.vs;
+        $("z-nadpis").textContent = t.zNadpis;
+        $("z-text").textContent = t.zText;
+        $("shr-nadpis").textContent = t.shr;
+        if (data.cisloObjednavky) { vyplnStav(); return; }
+        // formulář
+        $("f-nadpis").textContent = t.fNadpis;
+        $("f-uvod").textContent = data.partner.nazev + " · " + fmt(data.cena, data.mena, data.jazyk) + " (" + t.pres + ")";
+        $("l-prokoho").textContent = t.prokoho;
+        $("l-prilezitost").textContent = t.prilezitost;
+        $("l-styl").textContent = t.styl;
+        $("l-pribeh").textContent = t.pribeh;
+        $("l-nazev").textContent = t.nazev;
+        $("l-jazyk").textContent = t.jazyk;
+        $("l-hlas").textContent = t.hlas;
+        var selJ = $("jazyk");
+        JAZYKY_PISNICKY.forEach(function (j) { var op = document.createElement("option"); op.value = j; op.textContent = j; selJ.appendChild(op); });
+        selJ.value = VYCHOZI_JAZYK[data.jazyk] || "Čeština";
+        var selH = $("hlas");
+        t.hlasy.forEach(function (h) { var op = document.createElement("option"); op.value = h; op.textContent = h; selH.appendChild(op); });
+        $("submit-btn").textContent = t.odeslat;
+        $("loading").hidden = true;
+        $("formular").hidden = false;
+      })
+      .catch(ukazChybu);
+  }
+  if (!token) { ukazChybu(); } else { nacti(); }
+  $("obj-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = $("submit-btn");
+    btn.disabled = true;
+    btn.textContent = t.odesilam;
+    var msg = $("form-msg");
+    msg.hidden = true;
+    fetch(API + "/api/osobni/" + token + "/objednat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        prokoho: $("prokoho").value, pribeh: $("pribeh").value,
+        prilezitost: $("prilezitost").value, styl: $("styl").value,
+        jazyk: $("jazyk").value, hlas: $("hlas").value, nazev: $("nazev").value
+      })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = t.odeslat;
+        if (res.j && res.j.ok) {
+          data.cisloObjednavky = res.j.cisloObjednavky;
+          data.platba = res.j.platba;
+          data.stav = "zadana";
+          data.zaplaceno = false;
+          data.objednavka = { prokoho: $("prokoho").value, prilezitost: $("prilezitost").value, styl: $("styl").value, jazyk: $("jazyk").value, hlas: $("hlas").value };
+          vyplnStav();
+          window.scrollTo(0, 0);
+        } else {
+          msg.textContent = (res.j && res.j.chyba) || "Objednávku se nepodařilo odeslat.";
+          msg.className = "msg bad";
+          msg.hidden = false;
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = t.odeslat;
+        msg.textContent = "Spojení se nezdařilo. Zkuste to prosím znovu.";
+        msg.className = "msg bad";
+        msg.hidden = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>

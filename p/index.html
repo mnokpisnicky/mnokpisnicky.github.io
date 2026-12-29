@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Písnička na přání přes prodejnu – MNOK</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0b10; --panel: #181420; --panel-2: #1f1a2b; --line: #2c2539;
+    --ink: #f6f1e7; --muted: #b3a898; --accent: #ffb03a; --accent-ink: #1c1206;
+    --ok: #7dd87d; --bad: #ff9a7a; --radius: 18px;
+    --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: 32px; margin: 10px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 16px; font-family: var(--font-body); }
+  input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 999px; padding: 13px 24px; font-size: 16px; font-weight: 700; font-family: var(--font-body); width: 100%; margin-top: 16px; }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); }
+  .btn[disabled] { opacity: .55; cursor: wait; }
+  .msg { margin: 12px 0 0; font-weight: 600; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 14.5px; }
+  .logo { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  .cena { font-family: var(--font-display); font-size: 40px; font-weight: 800; color: var(--accent); }
+  .cena s { color: var(--muted); font-size: 22px; font-weight: 600; margin-left: 10px; }
+  .prodejna { font-weight: 700; }
+  img.maskot { width: 150px; height: 150px; object-fit: cover; border-radius: 16px; display: block; margin: 4px auto 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">MNOK <span id="logo-suffix">– Písnička na přání</span></div>
+
+  <div id="loading" class="card"><p class="hint" id="loading-text">Načítám…</p></div>
+
+  <div id="main" hidden>
+    <h1 id="nadpis">Písnička na přání</h1>
+    <p class="sub"><span id="uvod">Osobní písnička vytvořená podle vašeho příběhu – jako dárek, který opravdu potěší. Doporučuje</span> <span class="prodejna" id="prodejna-nazev"></span> (<span id="prodejna-cislo"></span>).</p>
+    <div class="card">
+      <img class="maskot" src="/assets/karticka-ukazka.png" alt="" onerror="this.style.display='none'" />
+      <div class="cena"><span id="cena"></span><s id="cena-bezna"></s></div>
+      <p class="hint" id="cena-pozn">Zvýhodněná cena přes tuto prodejnu. Platí se až po zadání objednávky.</p>
+      <form id="vstup-form">
+        <label for="email" id="email-label">Váš e-mail</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="vas@email.cz" />
+        <button type="submit" class="btn btn-accent" id="submit-btn">Poslat mi aktivovanou kartičku</button>
+        <p class="msg" id="form-msg" hidden></p>
+      </form>
+      <div id="hotovo" hidden>
+        <p class="msg ok" id="hotovo-text">Hotovo! Aktivovanou kartičku jsme vám právě poslali e-mailem. Najdete v ní QR kód a odkaz na vaši osobní stránku, kde zadáte příběh a vyberete styl písničky.</p>
+      </div>
+      <p class="hint" id="jak-to-funguje">Jak to funguje: 1) Pošleme vám e-mailem aktivovanou kartičku. 2) Na osobní stránce zadáte příběh. 3) Písničku si nejdřív poslechnete a teprve potom zaplatíte.</p>
+    </div>
+  </div>
+
+  <div id="chyba" class="card" hidden>
+    <h2 id="chyba-nadpis">Odkaz se nepodařilo načíst</h2>
+    <p class="hint" id="chyba-text">Zkuste prosím QR kód naskenovat znovu, nebo pokračujte rovnou na <a href="https://mnokmusic.com/" style="color:var(--accent)">mnokmusic.com</a>.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = "https://mnok-partner.mnokpisnicky.workers.dev";
+  var T = {
+    cs: { znacka: "Písnička na přání", uvod: "Osobní písnička vytvořená podle vašeho příběhu – jako dárek, který opravdu potěší. Doporučuje", prodejnaC: "partnerská prodejna č.", cenaPozn: "Zvýhodněná cena přes tuto prodejnu. Platí se až po zadání objednávky.", email: "Váš e-mail", tlacitko: "Poslat mi aktivovanou kartičku", hotovo: "Hotovo! Aktivovanou kartičku jsme vám právě poslali e-mailem. Najdete v ní QR kód a odkaz na vaši osobní stránku, kde zadáte příběh a vyberete styl písničky.", jak: "Jak to funguje: 1) Pošleme vám e-mailem aktivovanou kartičku. 2) Na osobní stránce zadáte příběh. 3) Písničku si nejdřív poslechnete a teprve potom zaplatíte.", chyba: "Odkaz se nepodařilo načíst", posilam: "Posílám…" },
+    sk: { znacka: "Pesnička na želanie", uvod: "Osobná pesnička vytvorená podľa vášho príbehu – ako darček, ktorý naozaj poteší. Odporúča", prodejnaC: "partnerská predajňa č.", cenaPozn: "Zvýhodnená cena cez túto predajňu. Platí sa až po zadaní objednávky.", email: "Váš e-mail", tlacitko: "Poslať mi aktivovanú kartičku", hotovo: "Hotovo! Aktivovanú kartičku sme vám práve poslali e-mailom. Nájdete v nej QR kód a odkaz na vašu osobnú stránku, kde zadáte príbeh a vyberiete štýl pesničky.", jak: "Ako to funguje: 1) Pošleme vám e-mailom aktivovanú kartičku. 2) Na osobnej stránke zadáte príbeh. 3) Pesničku si najprv vypočujete a až potom zaplatíte.", chyba: "Odkaz sa nepodarilo načítať", posilam: "Posielam…" },
+    de: { znacka: "Ein Lied nach Wunsch", uvod: "Ein persönliches Lied nach Ihrer Geschichte – ein Geschenk, das wirklich Freude macht. Empfohlen von", prodejnaC: "Partnergeschäft Nr.", cenaPozn: "Vorzugspreis über dieses Geschäft. Gezahlt wird erst nach der Bestellung.", email: "Ihre E-Mail", tlacitko: "Aktivierte Karte zusenden", hotovo: "Fertig! Wir haben Ihnen die aktivierte Karte gerade per E-Mail geschickt. Darin finden Sie den QR-Code und den Link zu Ihrer persönlichen Seite, auf der Sie Ihre Geschichte eingeben und den Stil wählen.", jak: "So funktioniert es: 1) Wir senden Ihnen die aktivierte Karte per E-Mail. 2) Auf Ihrer persönlichen Seite geben Sie Ihre Geschichte ein. 3) Sie hören das Lied zuerst an und zahlen erst danach.", chyba: "Der Link konnte nicht geladen werden", posilam: "Sende…" },
+    pl: { znacka: "Piosenka na życzenie", uvod: "Osobista piosenka stworzona na podstawie Twojej historii – prezent, który naprawdę cieszy. Poleca", prodejnaC: "sklep partnerski nr", cenaPozn: "Cena promocyjna w tym sklepie. Płatność dopiero po złożeniu zamówienia.", email: "Twój e-mail", tlacitko: "Wyślij mi aktywowaną kartkę", hotovo: "Gotowe! Właśnie wysłaliśmy Ci aktywowaną kartkę e-mailem. Znajdziesz w niej kod QR i link do swojej osobistej strony, na której wpiszesz historię i wybierzesz styl piosenki.", jak: "Jak to działa: 1) Wyślemy Ci aktywowaną kartkę e-mailem. 2) Na osobistej stronie wpiszesz swoją historię. 3) Najpierw posłuchasz piosenki i dopiero potem zapłacisz.", chyba: "Nie udało się wczytać linku", posilam: "Wysyłam…" },
+    hu: { znacka: "Dal kívánságra", uvod: "Személyes dal a te történeted alapján – ajándék, ami igazán örömet okoz. Ajánlja:", prodejnaC: "partnerüzlet, száma:", cenaPozn: "Kedvezményes ár ezen az üzleten keresztül. Fizetni csak a megrendelés leadása után kell.", email: "Az e-mail-címed", tlacitko: "Küldd el az aktivált kártyát", hotovo: "Kész! Az aktivált kártyát épp most küldtük el e-mailben. Benne megtalálod a QR-kódot és a személyes oldalad linkjét, ahol megadhatod a történetet és kiválaszthatod a dal stílusát.", jak: "Így működik: 1) E-mailben elküldjük az aktivált kártyát. 2) A személyes oldaladon megadod a történetet. 3) A dalt először meghallgatod, és csak utána fizetsz.", chyba: "A linket nem sikerült betölteni", posilam: "Küldöm…" }
+  };
+  var LOCALES = { cs: "cs-CZ", sk: "sk-SK", de: "de-DE", pl: "pl-PL", hu: "hu-HU" };
+  function $(id) { return document.getElementById(id); }
+  function fmt(n, mena, jazyk) {
+    try { return new Intl.NumberFormat(LOCALES[jazyk] || "cs-CZ", { style: "currency", currency: mena, useGrouping: false }).format(n).replace(/[  ]/g, " "); }
+    catch (e) { return n + " " + mena; }
+  }
+  var params = new URLSearchParams(location.search);
+  var pid = (params.get("p") || "").replace(/\D/g, "");
+  var jazyk = "cs", t = T.cs;
+  function ukazChybu() { $("loading").hidden = true; $("main").hidden = true; $("chyba").hidden = false; }
+  if (!pid) { ukazChybu(); return; }
+  fetch(API + "/api/prodejna/" + pid)
+    .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+    .then(function (res) {
+      if (res.status !== 200 || !res.j.ok) { ukazChybu(); return; }
+      var d = res.j;
+      jazyk = d.jazyk || "cs";
+      t = T[jazyk] || T.cs;
+      document.documentElement.lang = jazyk;
+      $("logo-suffix").textContent = "– " + t.znacka;
+      $("nadpis").textContent = t.znacka;
+      $("uvod").textContent = t.uvod;
+      $("prodejna-nazev").textContent = d.nazev;
+      $("prodejna-cislo").textContent = t.prodejnaC + " " + d.id;
+      $("cena").textContent = fmt(d.cena, d.mena, jazyk);
+      $("cena-bezna").textContent = fmt(d.beznaCena, d.mena, jazyk);
+      $("cena-pozn").textContent = t.cenaPozn;
+      $("email-label").textContent = t.email;
+      $("submit-btn").textContent = t.tlacitko;
+      $("hotovo-text").textContent = t.hotovo;
+      $("jak-to-funguje").textContent = t.jak;
+      $("chyba-nadpis").textContent = t.chyba;
+      $("loading").hidden = true;
+      $("main").hidden = false;
+    })
+    .catch(ukazChybu);
+  $("vstup-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = $("submit-btn");
+    btn.disabled = true;
+    btn.textContent = t.posilam;
+    var msg = $("form-msg");
+    msg.hidden = true;
+    fetch(API + "/api/vstup/" + pid, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = t.tlacitko;
+        if (res.j && res.j.ok && res.j.emailPoslan) {
+          $("vstup-form").hidden = true;
+          $("hotovo").hidden = false;
+        } else {
+          msg.textContent = (res.j && res.j.chyba) || "E-mail se nepodařilo odeslat. Zkuste to prosím znovu.";
+          msg.className = "msg bad";
+          msg.hidden = false;
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = t.tlacitko;
+        msg.textContent = "Spojení se nezdařilo. Zkuste to prosím znovu.";
+        msg.className = "msg bad";
+        msg.hidden = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>

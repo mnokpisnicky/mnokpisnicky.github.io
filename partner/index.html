@@ -162,6 +162,17 @@
     </div>
 
     <div class="card">
+      <h2 id="obj-title">Moje objednávky</h2>
+      <div class="scrollx">
+        <table>
+          <thead><tr><th id="obj-th-cislo">Číslo objednávky</th><th id="obj-th-datum">Datum</th><th id="obj-th-stav">Stav</th><th id="obj-th-cena">Cena</th><th id="obj-th-provize">Provize</th></tr></thead>
+          <tbody id="obj-body"><tr><td colspan="5" class="hint">Načítám…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="hint" id="obj-hint">Objednávky zadané zákazníky přes QR kód vaší prodejny. U každé vidíte její stav a provizi. Osobní údaje zákazníků tu z důvodu ochrany soukromí nevidíte.</p>
+    </div>
+
+    <div class="card">
       <h2>Měsíční součty</h2>
       <div class="scrollx">
         <table>
@@ -170,6 +181,11 @@
         </table>
       </div>
       <p class="hint">Provizi vyplácíme měsíčně. Přehled vám pošleme e-mailem a fakturu za provizi vystavíme vaším jménem rovnou my – stačí ji zkontrolovat, z vaší strany žádné papírování.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="vyplata-title">Jak a kdy se provize vyplácí</h2>
+      <p id="vyplata-text" style="margin:0">Provize se sčítají za kalendářní měsíc. Po jeho skončení vám e-mailem pošleme přehled vašich provizí a fakturu za provizi vystavíme rovnou my vaším jménem (stejný model jako u velkých platforem) – vy ji jen zkontrolujete. Provizi vám potom převedeme na účet uvedený ve smlouvě o spolupráci, a to nejpozději do 14 dnů od vystavení faktury. Z vaší strany žádné papírování.</p>
     </div>
   </div>
 
@@ -185,6 +201,21 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var STAVY = { novy: "nový", aktivovany: "aktivovaný", zaplaceny: "zaplacený", pouzity: "použitý" };
+  /* stavy objednávek z QR vstupu + texty výplaty v jazyce prodejny */
+  var STAVY_OBJ = {
+    cs: { zadana: "zadaná – čeká na platbu", text_ke_schvaleni: "text ke schválení", text_schvalen: "text schválený", zaplacena: "zaplacená", hotovo: "hotová", zrusena: "zrušená" },
+    sk: { zadana: "zadaná – čaká na platbu", text_ke_schvaleni: "text na schválenie", text_schvalen: "text schválený", zaplacena: "zaplatená", hotovo: "hotová", zrusena: "zrušená" },
+    de: { zadana: "erfasst – Zahlung ausstehend", text_ke_schvaleni: "Text zur Freigabe", text_schvalen: "Text freigegeben", zaplacena: "bezahlt", hotovo: "fertig", zrusena: "storniert" },
+    pl: { zadana: "złożona – oczekuje na płatność", text_ke_schvaleni: "tekst do akceptacji", text_schvalen: "tekst zaakceptowany", zaplacena: "opłacona", hotovo: "gotowa", zrusena: "anulowana" },
+    hu: { zadana: "leadva – fizetésre vár", text_ke_schvaleni: "szöveg jóváhagyásra vár", text_schvalen: "szöveg jóváhagyva", zaplacena: "kifizetve", hotovo: "kész", zrusena: "törölve" }
+  };
+  var VYPLATA_TEXTY = {
+    cs: "Provize se sčítají za kalendářní měsíc. Po jeho skončení vám e-mailem pošleme přehled vašich provizí a fakturu za provizi vystavíme rovnou my vaším jménem (stejný model jako u velkých platforem) – vy ji jen zkontrolujete. Provizi vám potom převedeme na účet uvedený ve smlouvě o spolupráci, a to nejpozději do 14 dnů od vystavení faktury. Z vaší strany žádné papírování.",
+    sk: "Provizie sa sčítajú za kalendárny mesiac. Po jeho skončení vám e-mailom pošleme prehľad vašich provízií a faktúru za províziu vystavíme rovno my vaším menom (rovnaký model ako pri veľkých platformách) – vy ju len skontrolujete. Províziu vám potom prevedieme na účet uvedený v dohode o spolupráci, a to najneskôr do 14 dní od vystavenia faktúry. Z vašej strany žiadne papierovanie.",
+    de: "Die Provisionen werden pro Kalendermonat summiert. Nach Monatsende senden wir Ihnen per E-Mail eine Übersicht Ihrer Provisionen und stellen die Provisionsrechnung gleich in Ihrem Namen aus (gleiches Modell wie bei großen Plattformen) – Sie prüfen sie nur. Die Provision überweisen wir Ihnen danach auf das im Kooperationsvertrag angegebene Konto, spätestens 14 Tage nach Ausstellung der Rechnung. Für Sie kein Papierkram.",
+    pl: "Prowizje sumują się za miesiąc kalendarzowy. Po jego zakończeniu wyślemy Państwu e-mailem zestawienie prowizji, a fakturę za prowizję wystawimy od razu w Państwa imieniu (ten sam model co u dużych platform) – Państwo tylko ją sprawdzą. Prowizję przelejemy następnie na konto podane w umowie o współpracy, najpóźniej 14 dni od wystawienia faktury. Z Państwa strony żadnych formalności.",
+    hu: "A jutalékok naptári hónaponként összegződnek. A hónap lezárása után e-mailben elküldjük a jutalékai áttekintését, és a jutalékról szóló számlát rögtön mi állítjuk ki az Ön nevében (ugyanaz a modell, mint a nagy platformoknál) – Önnek csak ellenőriznie kell. A jutalékot ezután a együttműködési szerződésben megadott számlára utaljuk, legkésőbb a számla kiállításától számított 14 napon belül. Az Ön részéről semmilyen papírmunka."
+  };
   /* víceměnová verze: částky se zobrazují v měně partnera (pole mena z /api/me) */
   var MENY = {
     CZK: { locale: "cs-CZ", cena: 250 },
@@ -266,6 +297,28 @@
       tr.children[4].textContent = datum(k.zaplaceno);
       tb.appendChild(tr);
     });
+    var ob = $("obj-body");
+    ob.innerHTML = "";
+    var obj = data.objednavky || [];
+    if (!obj.length) {
+      ob.innerHTML = '<tr><td colspan="5" class="hint">Zatím žádné objednávky přes QR kód.</td></tr>';
+    }
+    var stavyObj = STAVY_OBJ[(data.partner && data.partner.jazyk) || "cs"] || STAVY_OBJ.cs;
+    obj.forEach(function (o) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td></td><td></td><td></td><td></td><td></td>";
+      tr.children[0].textContent = o.cislo;
+      tr.children[1].textContent = datum(o.datum);
+      var st = document.createElement("span");
+      st.className = "stav";
+      st.textContent = stavyObj[o.stav] || o.stav;
+      tr.children[2].appendChild(st);
+      tr.children[3].textContent = fmt(o.cena, o.mena);
+      tr.children[4].textContent = o.provize ? fmt(o.provize, o.mena) : "—";
+      ob.appendChild(tr);
+    });
+    var vyplata = VYPLATA_TEXTY[(data.partner && data.partner.jazyk) || "cs"];
+    if (vyplata) $("vyplata-text").textContent = vyplata;
     var mb = $("mesice-body");
     mb.innerHTML = "";
     var klice = Object.keys(data.mesice).sort().reverse();
