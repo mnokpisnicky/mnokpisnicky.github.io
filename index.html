@@ -8794,6 +8794,8 @@ var TPL_GEO = {
             paidDlA: "Stáhnout verzi A (MP3)",
             paidDlB: "Stáhnout verzi B (MP3)",
             paidCardBtn: "Stáhnout hrací kartičku",
+            paidCardBtnPdf: "Stáhnout kartičku (PDF)",
+            paidCardBtnImg: "Stáhnout kartičku jako obrázek",
             paidStreamYes: "Zveřejnění jste povolili — písničku zveřejníme na našem YouTube kanálu MNOKmusic a odešleme ji i na další platformy. Odkaz na YouTube pošleme hned po zveřejnění, odkazy na další platformy podle jejich schválení (obvykle 1–10 dní; přijetí na nich nemůžeme zaručit).",
             paidStreamNo: "Písnička zůstává jen vaše — bez zveřejnění.",
             changePhoto: "Změnit fotku",
@@ -8928,6 +8930,8 @@ var TPL_GEO = {
             paidDlA: "Download version A (MP3)",
             paidDlB: "Download version B (MP3)",
             paidCardBtn: "Download the playing card",
+            paidCardBtnPdf: "Download the card (PDF)",
+            paidCardBtnImg: "Download the card as an image",
             paidStreamYes: "You allowed publishing — we will publish the song on our MNOKmusic YouTube channel and submit it to other platforms too. We will send the YouTube link right after publishing, and links to other platforms once they approve the song (usually 1–10 days; acceptance there cannot be guaranteed).",
             paidStreamNo: "The song stays yours alone — no publishing.",
             changePhoto: "Change photo",
@@ -9639,7 +9643,7 @@ var TPL_GEO = {
           var col = '<div class="pv-qrcol"><div class="pv-qrbox"><img src="' + pvQrSvgUrl(rec) + '" alt="QR kód vaší stránky" /></div>' +
             '<p class="pv-qrurl">' + t.qrBoxNote + "<br />" + pvEsc(pvPageUrl(rec)) + "</p>" +
             (paid
-              ? '<div class="pv-dl-row" style="justify-content:flex-start"><button type="button" class="btn btn-accent" id="pv-card-dl">' + t.paidCardBtn + "</button></div>"
+              ? '<div class="pv-dl-row" style="justify-content:flex-start"><button type="button" class="btn btn-accent" id="pv-card-dl">' + t.paidCardBtnPdf + '</button><button type="button" class="btn btn-ghost" id="pv-card-dl-img">' + t.paidCardBtnImg + "</button></div>"
               : '<p class="pv-note" style="margin-top:10px">' + t.cardPrevLock + "</p>") +
             "</div>";
           return '<div class="pv-card"><h3>' + t.qrH + "</h3><p>" + (paid ? t.paidCard : t.qrP) + '</p><div class="pv-cardqr">' + prev + col + "</div></div>";
@@ -9672,10 +9676,13 @@ var TPL_GEO = {
           pushStr(xref + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
           return new Blob(parts, { type: "application/pdf" });
         }
-        /* stažení hotové kartičky po zaplacení: složí se na plátně přesně
-           jako náhled výše (motiv + fotka zákazníka + jeho QR), bez vodoznaku,
-           a stáhne se jako PDF */
-        function pvDownloadCard(rec) {
+        /* složení hotové kartičky na plátně po zaplacení: přesně jako
+           náhled výše (motiv + fotka zákazníka + jeho QR), bez vodoznaku,
+           v rozlišení 1000×1500 (delší strana 1500 px — vhodné i do mobilu).
+           Z téhož plátna si zákazník kartičku stáhne buď jako PDF,
+           nebo jako obrázek PNG (Milanův pokyn 30. 12. 2026: formát si
+           zákazník vybírá sám). */
+        function pvBuildCardCanvas(rec) {
           var W = 1000, H = 1500;
           var c = document.createElement("canvas"); c.width = W; c.height = H;
           var x = c.getContext("2d");
@@ -9695,7 +9702,7 @@ var TPL_GEO = {
           }
           var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
           var photoSrc = pvPhotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif));
-          Promise.all([load(tplSrc(rec.motif)), load(photoSrc), load(pvQrSvgUrl(rec), true)]).then(function (ims) {
+          return Promise.all([load(tplSrc(rec.motif)), load(photoSrc), load(pvQrSvgUrl(rec), true)]).then(function (ims) {
             cover(ims[0], 0, 0, W, H);
             if (geo) {
               var gw = geo[0], gq = geo[1];
@@ -9707,17 +9714,45 @@ var TPL_GEO = {
                 x.drawImage(ims[2], qx, qy, side, side);
               }
             }
-            try { pvDownloadBlob(pvCardPdfBlob(c), "karticka-" + rec.code + ".pdf"); } catch (e) {}
-          }).catch(function () {
-            var a = document.createElement("a");
-            a.href = pvQrSvgUrl(rec); a.download = "qr-" + rec.code + ".svg";
-            document.body.appendChild(a); a.click(); a.remove();
+            return c;
           });
         }
+        function pvCardFallback(rec) {
+          var a = document.createElement("a");
+          a.href = pvQrSvgUrl(rec); a.download = "qr-" + rec.code + ".svg";
+          document.body.appendChild(a); a.click(); a.remove();
+        }
+        function pvDownloadCard(rec) {
+          pvBuildCardCanvas(rec).then(function (c) {
+            try { pvDownloadBlob(pvCardPdfBlob(c), "karticka-" + rec.code + ".pdf"); } catch (e) {}
+          }).catch(function () { pvCardFallback(rec); });
+        }
+        function pvDownloadCardImg(rec) {
+          pvBuildCardCanvas(rec).then(function (c) {
+            var name = "karticka-" + rec.code + ".png";
+            if (c.toBlob) {
+              c.toBlob(function (b) {
+                if (b) pvDownloadBlob(b, name); else pvCardFallback(rec);
+              }, "image/png");
+            } else {
+              try {
+                var bin = atob(c.toDataURL("image/png").split(",")[1]);
+                var arr = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                pvDownloadBlob(new Blob([arr], { type: "image/png" }), name);
+              } catch (e) { pvCardFallback(rec); }
+            }
+          }).catch(function () { pvCardFallback(rec); });
+        }
         document.addEventListener("click", function (e) {
-          if (e.target && e.target.id === "pv-card-dl" && pvEmail) {
+          if (!e.target || !pvEmail) return;
+          if (e.target.id === "pv-card-dl") {
             var r = pvGetRec(pvEmail);
             if (r && r.stage === "zaplaceno") pvDownloadCard(r);
+          }
+          if (e.target.id === "pv-card-dl-img") {
+            var r2 = pvGetRec(pvEmail);
+            if (r2 && r2.stage === "zaplaceno") pvDownloadCardImg(r2);
           }
         });
         /* vznik stránky/QR u workeru + hlídání stavu zaplacení: stránka si
