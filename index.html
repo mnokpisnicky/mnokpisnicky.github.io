@@ -914,7 +914,7 @@
       @media (max-width: 760px) { .pv-players { grid-template-columns: 1fr; } }
       .pv-player {
         background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
-        padding: 18px; display: flex; gap: 16px; align-items: center;
+        padding: 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         box-shadow: inset 0 1px 0 rgba(160, 220, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
       }
@@ -923,10 +923,10 @@
       .pv-player .pv-coverwrap img.pv-cw-motif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .pv-player .pv-coverwrap img.pv-cw-photo { position: absolute; object-fit: cover; }
       .pv-player .pv-coverwrap img.pv-cw-qr { position: absolute; background: #fff; border-radius: 5%; aspect-ratio: 1 / 1; }
-      .pv-player-main { flex: 1 1 auto; min-width: 0; }
+      .pv-player-main { flex: 1 1 170px; min-width: 0; }
       .pv-player-title { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.25; }
       .pv-player-sub { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-      .pv-player-ctrl { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+      .pv-player-ctrl { margin-top: 12px; display: flex; align-items: center; gap: 12px; min-width: 0; }
       .pv-play {
         width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(160, 240, 255, 0.8); cursor: pointer; flex: none;
         background: linear-gradient(180deg, #7deeff, #2ec7f2 55%, #12a8dd);
@@ -937,11 +937,11 @@
       .pv-play .ic-pause { display: none; }
       .pv-player.playing .pv-play .ic-play { display: none; }
       .pv-player.playing .pv-play .ic-pause { display: block; }
-      .pv-prog { flex: 1 1 auto; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+      .pv-prog { flex: 1 1 auto; min-width: 0; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
       .pv-player.locked .pv-prog { cursor: default; }
       .pv-prog-track { position: relative; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); width: 100%; }
       .pv-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 4px; background: var(--accent); }
-      .pv-time { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .pv-time { flex: none; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .pv-nodl { margin: -6px 0 18px; font-size: 13.5px; color: var(--faint); display: flex; gap: 8px; align-items: center; }
       .pv-nodl svg { width: 17px; height: 17px; flex: none; }
       /* volby uvnitř náhledu: motivy, fotka, zveřejnění */
@@ -1140,7 +1140,10 @@
          třída .dancing řídí play/pause tanečního klipu */
       .pv-mascot { line-height: 0; pointer-events: none; }
       .pv-mascot video { width: 100%; height: auto; display: block; border-radius: 16px; background: rgba(10, 16, 30, 0.55); }
-      .pv-mascot-inplayer { flex: none; width: 60px; align-self: flex-end; margin-left: 2px; }
+      /* maskot v přehrávači: na úzké obrazovce se zalomí na vlastní řádek
+         vpravo, místo aby překrýval údaj o délce skladby (nález Milana
+         30. 12. 2026 — za maskotem nebyla vidět celková délka) */
+      .pv-mascot-inplayer { flex: none; width: 60px; align-self: flex-end; margin-left: auto; }
       .pv-mascot-spot { display: flex; justify-content: center; margin-bottom: 8px; }
       .pv-mascot-spot .pv-mascot { width: 92px; }
       .pv-mascot-head { float: right; width: 92px; margin: 2px 0 10px 16px; }
