@@ -919,6 +919,9 @@
         box-shadow: inset 0 1px 0 rgba(160, 220, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
       }
       .pv-player img.pv-cover { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; flex: none; }
+      .pv-player .pv-coverwrap { position: relative; width: 76px; height: 114px; border-radius: 12px; overflow: hidden; flex: none; background: #0d1830; border: 1.5px solid var(--line); }
+      .pv-player .pv-coverwrap img.pv-cw-motif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .pv-player .pv-coverwrap img.pv-cw-photo { position: absolute; object-fit: cover; }
       .pv-player-main { flex: 1 1 auto; min-width: 0; }
       .pv-player-title { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.25; }
       .pv-player-sub { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
@@ -10728,18 +10731,40 @@ brandSub: "súkromná stránka vašej pesničky",
           if (rec && rec.motifSrv && typeof rec.motif === "number" && TEMPLATES[rec.motif]) return tplSrc(rec.motif);
           return "assets/maskot-svist.jpg";
         }
+        /* miniatura u přehrávače verzí: dřív tu byl jen samotný obrázek
+           motivu (pvCoverFor) — jeho okno pro fotku zůstávalo bílé a
+           prázdné, i když zákazník fotku dodal a hotová kartička ji
+           dole na stránce nesla (Milanův nález 30. 12. 2026 na
+           objednávce MNOK-2612293439). Teď se miniatura skládá stejně
+           jako velký náhled kartičky (pvCardQrHtml): motiv + fotka
+           zákazníka (cardFotoUrl ze záznamu u workeru) usazená do
+           okna motivu podle TPL_GEO, object-fit cover = stejný
+           výřez jako plná kartička. Bez záznamu motivu/fotky zůstává
+           původní jednoduchý obrázek (maskot / demo obal). */
+        function pvCoverHtml(rec, cover) {
+          if (rec && !rec.demo && rec.motifSrv && typeof rec.motif === "number" && typeof TEMPLATES !== "undefined" && TEMPLATES[rec.motif]) {
+            var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
+            var html = '<div class="pv-coverwrap"><img class="pv-cw-motif" src="' + tplSrc(rec.motif) + '" alt="" loading="lazy" />';
+            if (geo && rec.cardFotoUrl) {
+              var gw = geo[0];
+              html += '<img class="pv-cw-photo" src="' + pvEsc(rec.cardFotoUrl) + '" alt="" loading="lazy" style="left:' + (gw[0] * 100) + "%;top:" + (gw[1] * 100) + "%;width:" + (gw[2] * 100) + "%;height:" + (gw[3] * 100) + '%" />';
+            }
+            return html + "</div>";
+          }
+          return '<img class="pv-cover" src="' + pvEsc(cover || PV_SONG.cover) + '" alt="" loading="lazy" />';
+        }
         /* locked = přehrávač před zaplacením (Milan 30. 12. 2026):
            písnička jde jen pustit od začátku a nechat dohrát — nejde
            přetáčet (klik na průběh nic nedělá a jakékoli programové
            přetočení vpřed stráž vrátí na nejdál dosaženou pozici)
            ani měnit rychlost přehrávání (playbackRate se vrátí na 1).
            Bez locked (po zaplacení) má přehrávač plné ovládání. */
-        function pvMakePlayer(src, label, sub, cover, locked) {
+        function pvMakePlayer(src, label, sub, cover, locked, coverRec) {
           var t = pvT();
           var root = document.createElement("div");
           root.className = "pv-player" + (locked ? " locked" : "");
           root.innerHTML =
-            '<img class="pv-cover" src="' + pvEsc(cover || PV_SONG.cover) + '" alt="" loading="lazy" />' +
+            pvCoverHtml(coverRec, cover) +
             '<div class="pv-player-main">' +
               '<div class="pv-player-title">' + pvEsc(label) + "</div>" +
               '<div class="pv-player-sub">' + pvEsc(sub) + "</div>" +
@@ -11999,7 +12024,7 @@ brandSub: "súkromná stránka vašej pesničky",
             { key: "b", src: rec.songB || PV_SONG.b, label: title ? t.verB + " — " + title : t.verB }
           ];
           cfgs.forEach(function (cfg, i) {
-            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub, cover, limited);
+            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub, cover, limited, rec);
             wrap.appendChild(root);
             if (withPick) wrap.appendChild(pvPickRowEl(rec, cfg.key));
             var pl = pvPlayers[pvPlayers.length - 1];
@@ -12046,7 +12071,7 @@ brandSub: "súkromná stránka vašej pesničky",
           if (st !== "lv-listen" && st !== "lv-paid") return;
           var t = pvT();
           var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : currentLang === "sk" ? PV_SONG.titleSk : PV_SONG.titleCs) : t.songYours);
-          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub, rec.demo ? PV_SONG.cover : pvCoverFor(rec), st === "lv-listen"));
+          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub, rec.demo ? PV_SONG.cover : pvCoverFor(rec), st === "lv-listen", rec));
           /* jazyková verze má stejný limit volných přehrání jako hlavní
              písnička — vlastní počítadlo, stejně tvrdý limit */
           if (st === "lv-listen") {
