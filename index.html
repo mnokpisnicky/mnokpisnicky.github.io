@@ -9496,10 +9496,16 @@ var TPL_GEO = {
           var guardBusy = false;
           pl.guardPlay = function (done) {
             if (!serverFn) { done(leftFn() > 0); return; }
+            /* pokračování už započítaného poslechu (pauza → hrát,
+               případně obnova pozice po překreslení stránky) se
+               nepočítá znovu — nové povolení od workeru se žádá jen
+               o spuštění od začátku po dohrání předchozího poslechu */
+            if (counted || (pl.audio.currentTime || 0) > 1.5) { done(true); return; }
             if (guardBusy) return;
             guardBusy = true;
             serverFn(function (ok) {
               guardBusy = false;
+              if (ok) counted = true;
               renderLine();
               done(!!ok);
             });
