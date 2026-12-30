@@ -10062,6 +10062,32 @@ var TPL_GEO = {
               r.stageAt = Date.now();
               zmena = true;
             }
+            /* vyrobená písnička: adresy obou hotových verzí drží
+               server stejně jako text a platbu — dokud hlídka po
+               výrobě nezapíše do záznamu u workeru pisnicka.hotovo
+               a adresy verzí, zakázka patří do kroku Výroba; teprve
+               s nimi stránka přepne na Poslech a přehrávače naplní
+               skutečnými verzemi zákazníka (ne ukázkou z webu).
+               I opačně: server hotovo nepotvrdí a zakázka není
+               zaplacená → lokální poslech se vrátí do výroby. */
+            if (data.pisnicka) {
+              var sp = data.pisnicka;
+              if (sp.hotovo && sp.a && sp.b) {
+                if (r.songA !== sp.a) { r.songA = sp.a; zmena = true; }
+                if (r.songB !== sp.b) { r.songB = sp.b; zmena = true; }
+                if ((sp.nazev || "") !== (r.songTitle || "")) { r.songTitle = sp.nazev || ""; zmena = true; }
+                if (r.stage === "vyroba") { r.stage = "hotovo"; r.stageAt = Date.now(); zmena = true; }
+              } else {
+                if (r.songA) { r.songA = ""; zmena = true; }
+                if (r.songB) { r.songB = ""; zmena = true; }
+                if (r.songTitle) { r.songTitle = ""; zmena = true; }
+                if (!srvPaid && r.stage === "hotovo") {
+                  r.stage = (data.text && data.text.stav === "schvalen") ? "vyroba" : "text";
+                  r.stageAt = Date.now();
+                  zmena = true;
+                }
+              }
+            }
             /* příplatky: stav drží server stejně jako text a platba —
                co hlídka po spárování platby (nebo po vyrobení
                karaoke) zapíše do záznamu u workeru, stránka při
@@ -10104,7 +10130,7 @@ var TPL_GEO = {
             '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("kiss") + '</div><div class="pv-lock-ic">' + checkSvg + "</div>" +
             "<h3>" + t.paidH + "</h3><p>" + t.paidP + "</p>" +
             '<div class="pv-players" id="pv-players" style="text-align:left"></div>' +
-            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + PV_SONG.a + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + PV_SONG.b + '" download>' + t.paidDlB + "</a></div>" +
+            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + (rec.songA || PV_SONG.a) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + (rec.songB || PV_SONG.b) + '" download>' + t.paidDlB + "</a></div>" +
             '<p class="pv-note">' + pvEsc(streamLine) + "</p>" +
             '<p class="pv-note">' + t.paidForever + "</p></div>" +
             pvCardQrHtml(rec, true) +
@@ -10130,7 +10156,7 @@ var TPL_GEO = {
         /* PDF s textem písně se skládá přímo v prohlížeči: text se vykreslí
            na plátno (zvládne českou diakritiku) a vloží do PDF jako obrázek */
         function pvLyricsPdfBlob(rec) {
-          var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
+          var title = rec.songTitle || (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs);
           var lyrics = rec.lyrics || (rec.demo ? (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs) : "");
           var W = 1240, H = 1754;
           var c = document.createElement("canvas");
@@ -10209,10 +10235,14 @@ var TPL_GEO = {
           var wrap = document.getElementById("pv-players");
           if (!wrap) return;
           var t = pvT();
-          var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
+          /* skutečné verze zákazníka ze záznamu u workeru mají
+             přednost; ukázka z webu (PV_SONG) se hraje jen u demo
+             záznamu a dokud obchod vyrobené verze nezapsal */
+          var maVlastni = !!(rec.songA && rec.songB);
+          var title = rec.songTitle || (maVlastni ? "" : (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs));
           var cfgs = [
-            { key: "a", src: PV_SONG.a, label: t.verA + " — " + title },
-            { key: "b", src: PV_SONG.b, label: t.verB + " — " + title }
+            { key: "a", src: rec.songA || PV_SONG.a, label: title ? t.verA + " — " + title : t.verA },
+            { key: "b", src: rec.songB || PV_SONG.b, label: title ? t.verB + " — " + title : t.verB }
           ];
           cfgs.forEach(function (cfg, i) {
             var root = pvMakePlayer(cfg.src, cfg.label, t.verSub);
