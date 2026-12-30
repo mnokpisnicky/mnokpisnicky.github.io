@@ -7340,6 +7340,42 @@ var TPL_GEO = {
           if (useKeepalive) opts.keepalive = true;
           return fetch(FORMINIT_URL, opts).then(checkForminitResponse);
         }
+        /* Forminit přijme v jednom podání nejvýš 50 bloků jednoho typu
+           (ověřeno 30. 12. 2026 z logů formuláře: „Submission rejected —
+           It had more than 50 blocks of one type"). Objednávkový payload
+           se ale skládá z CELÉHO formuláře průvodce (48 polí fi-text-*)
+           + fi-text-polozka1..N za každou položku košíku + cena/měna/
+           fotka přidané při odeslání = 52 textových bloků už u jediné
+           položky — proto Forminit celou noc zamítal VŠECHNY objednávky
+           a nechodila od něj žádná oznámení (schválení textů procházela,
+           jejich payloady jsou malé). Tady se proto z těla podání
+           vynechají interní pozice/velikosti z návrháře kartičky
+           (pozice jsou už vykreslené do fotky položky a texty kartičky
+           nese celé pole položky) a přesměrování (u fetch podání nemá
+           význam); kdyby i tak hrozilo překročení, položky košíku se
+           složí do jednoho pole, aby se žádný údaj neztratil. */
+        var FORMINIT_DROP_FIELDS = [
+          "fi-text-nadpispozicex", "fi-text-nadpispozicey", "fi-text-nadpisvelikost",
+          "fi-text-textpozicex", "fi-text-textpozicey", "fi-text-textvelikost",
+          "fi-text-text2pozicex", "fi-text-text2pozicey", "fi-text-text2velikost",
+          "fi-text-presmerovani"
+        ];
+        function omezForminitTextBloky(body) {
+          FORMINIT_DROP_FIELDS.forEach(function (k) { delete body[k]; });
+          var keys = Object.keys(body).filter(function (k) { return k.indexOf("fi-text-") === 0; });
+          if (keys.length <= 48) return body;
+          var polozky = keys.filter(function (k) { return /^fi-text-polozka\d+$/.test(k); }).sort(function (a, b) {
+            return Number(a.replace("fi-text-polozka", "")) - Number(b.replace("fi-text-polozka", ""));
+          });
+          if (polozky.length > 1) {
+            var prvni = polozky[0];
+            for (var pi = 1; pi < polozky.length; pi++) {
+              body[prvni] = String(body[prvni] || "") + "\n\n———\n\n" + String(body[polozky[pi]] || "");
+              delete body[polozky[pi]];
+            }
+          }
+          return body;
+        }
         function postToForminit(payload) {
           /* Všechna pole převést na fi- bloky Forminitu (viz toFiBody):
              jméno -> fi-sender-fullName, e-mail -> fi-sender-email,
@@ -7348,7 +7384,7 @@ var TPL_GEO = {
              z fronty s původními názvy polí. Odeslání jde přímým
              POSTem na https://forminit.com/f/1dchpcfpwqr a za úspěch
              se považuje jen HTTP 200 bez chyby v odpovědi. */
-          var body = toFiBody(payload);
+          var body = omezForminitTextBloky(toFiBody(payload));
           if (!body["fi-text-odesilatel"]) body["fi-text-odesilatel"] = "MNOK – Písnička na přání";
           /* fotka zákazníka (interní pole _photo = JPEG jako data URL) se
              posílá jako skutečná příloha e-mailu v multipart poli
@@ -7461,7 +7497,7 @@ var TPL_GEO = {
           if (!exists) { q.push({ kod: data.kod, data: data, lastAttempt: 0 }); writePotvrzeniQueue(q); }
           flushPotvrzeniQueue();
         }
-        function oznamPotvrzeni(body) {
+        function oznamPotvrzeni(body, extra) {
           try {
             var kod = body["fi-text-cisloobjednavky"];
             var email = body["fi-sender-email"];
@@ -7471,22 +7507,49 @@ var TPL_GEO = {
                volání je idempotentní a jeho selhání objednávku neblokuje —
                stránka si vznik záznamu pojistí i při svém otevření.
                Zároveň se do záznamu uloží motiv kartičky zvolený
-               v objednávce (index do TEMPLATES — z hodnoty pole motivu
-               se dohledá přes tplLabel) a zákazníkem zadaný název
-               písničky: stažitelná kartička i název na zákaznické
-               stránce se berou výhradně ze záznamu zakázky, nikdy
-               z dodatečné volby na hubu (Milanovo pravidlo 30. 12. 2026) */
+               v objednávce a zákazníkem zadaný název písničky:
+               stažitelná kartička i název na zákaznické stránce se berou
+               výhradně ze záznamu zakázky, nikdy z dodatečné volby na hubu
+               (Milanovo pravidlo 30. 12. 2026).
+               Oprava toku 30. 12. 2026: motiv a ostatní pole kartičky se
+               workeru posílají PŘÍMO z položky košíku (extra, staví
+               buildObjednavkaData) — index motivu jako číslo a textová
+               pole jako objekt karticka. Dřívější zpětné odvozování
+               indexu z textového popisku pole fi-text-motiv přes
+               tplLabel se tiše rozbilo při každém nesouladu popisku
+               (reset formuláře po přidání do košíku, jiný jazyk) a motiv
+               zůstal v záznamu null (objednávka MNOK-2612309499);
+               odvozování zůstává jen jako záloha pro volání bez extra
+               (potvrzovací stránky, fronta). */
             try {
+              var p0 = extra && extra.polozky && extra.polozky.length ? extra.polozky[0] : null;
               var motivIdxQr = -1;
-              var motivHodnota = body["fi-text-motiv"];
-              if (motivHodnota) {
-                for (var mi = 0; mi < TEMPLATES.length; mi++) {
-                  if (tplLabel(mi) === motivHodnota) { motivIdxQr = mi; break; }
+              if (p0 && p0.karticka && typeof p0.karticka.motivIdx === "number") {
+                motivIdxQr = p0.karticka.motivIdx;
+              } else {
+                var motivHodnota = body["fi-text-motiv"];
+                if (motivHodnota) {
+                  for (var mi = 0; mi < TEMPLATES.length; mi++) {
+                    if (tplLabel(mi) === motivHodnota) { motivIdxQr = mi; break; }
+                  }
                 }
               }
               var qrBody = { kod: kod, email: email };
-              if (motivIdxQr >= 0) qrBody.kartickaMotiv = motivIdxQr;
-              if (body["fi-text-nazevpisnicky"]) qrBody.nazevPisnicky = body["fi-text-nazevpisnicky"];
+              if (motivIdxQr >= 0) qrBody.kartickaMotivIdx = motivIdxQr;
+              if (p0 && p0.karticka && p0.karticka.pritomna) {
+                qrBody.karticka = {
+                  motivNazev: p0.karticka.motiv || "",
+                  coVyrobit: p0.coVyrobit || "",
+                  velikost: p0.karticka.velikost || "",
+                  nadpis: p0.karticka.nadpis || "",
+                  venovani: p0.karticka.venovani || "",
+                  venovani2: p0.karticka.venovani2 || "",
+                  barvaPisma: p0.karticka.barvaPisma || "",
+                  stylPisma: p0.karticka.stylPisma || ""
+                };
+              }
+              if (p0 && p0.nazevPisnicky) qrBody.nazevPisnicky = p0.nazevPisnicky;
+              else if (body["fi-text-nazevpisnicky"]) qrBody.nazevPisnicky = body["fi-text-nazevpisnicky"];
               fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/qr", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -7503,7 +7566,12 @@ var TPL_GEO = {
               mena: body["fi-text-mena"] || "",
               rezim: body["fi-text-rezim"] || "",
               jazyk: body["fi-text-jazykstranky"] || "CZ",
-              shrnuti: body["fi-text-polozka1"] || ""
+              shrnuti: body["fi-text-polozka1"] || "",
+              /* kompletní strukturovaná objednávka z košíku — worker ji
+                 uloží do záznamu zakázky a záložní e-mail obchodu složí
+                 z ní (pole kartičky před příběhem, příběh celý);
+                 bez ní (starší volání) zůstává textové shrnuti */
+              objednavka: extra || undefined
             });
           } catch (e) {}
         }
@@ -7544,6 +7612,207 @@ var TPL_GEO = {
         document.addEventListener("visibilitychange", function () { if (!document.hidden) flushPotvrzeniQueue(); });
         flushPotvrzeniQueue();
         potvrzeniZUrl();
+
+        /* ---------- kompletní objednávka a fotka přímo workeru ----------
+           Oprava toku 30. 12. 2026 (Milanův požadavek po selhání
+           objednávek MNOK-2612309559 a MNOK-2612309499): údaje
+           objednávky nesmí záviset na Forminitu. Web proto při
+           objednávce posílá workeru mnok-partner navíc:
+           1) KOMPLETNÍ strukturovanou objednávku z položek košíku
+              (buildObjednavkaData) — všechna pole včetně celého
+              příběhu a všech polí kartičky; worker ji uloží do
+              záznamu zakázky a složí z ní záložní e-mail obchodu.
+           2) SOUBOR fotky zákazníka (posliFotkuWorkeru) — worker ji
+              obratem pošle jako přílohu e-mailu do schránky obchodu,
+              takže fotka pro výrobu kartičky dorazí vždy, i kdyby
+              oznámení Forminitu nedorazilo (v noci 29.–30. 12. 2026
+              Forminit objednávky vůbec nepřijímal a fotky zůstaly
+              uvězněné v jeho administraci). Forminit se dál plní jako
+              dosud, jen už na něm nic nezávisí. */
+        function buildObjednavkaData(body) {
+          try {
+            if (!cartItems || !cartItems.length) return null;
+            var polozky = cartItems.map(function (it, i) {
+              if (it.type === "voucher") {
+                return {
+                  typ: "poukaz",
+                  delka: it.lenLabelCs || "",
+                  mnozstvi: qtyOf(it),
+                  cenaPolozky: fmtCzk((it.priceCzk || 0) * qtyOf(it))
+                };
+              }
+              var addony = [];
+              ADDON_DEFS.forEach(function (a) { if (it.addons && it.addons[a.id]) addony.push(addonNameCs(a.id) + " — +" + a.price + " Kč"); });
+              return {
+                typ: "pisnicka",
+                rezim: it.mode === "rovnou" ? "rovnou" : "ukazka",
+                prokoho: it.forWhom || "",
+                nazevPisnicky: it.songTitle || "",
+                prilezitost: it.occasion || "",
+                pribeh: it.story || "",
+                styl: it.genres || "",
+                delka: (it.lenLabelCs || "") + " — " + fmtCzk(it.priceCzk || 0),
+                jazyk: itemLangTextCs(it),
+                hlas: it.voice || "",
+                zverejneni: !!it.stream,
+                coVyrobit: it.noCard ? "bez kartičky" : (it.qrOnly ? "kartička bez fotky — jen QR kód a věnování" : "kartička s fotkou a QR kódem"),
+                karticka: {
+                  pritomna: !it.noCard,
+                  jenQr: !!it.qrOnly,
+                  motiv: it.motif || "",
+                  motivIdx: (typeof it.motifIdx === "number" && isFinite(it.motifIdx)) ? it.motifIdx : null,
+                  velikost: it.cardSize || "",
+                  nadpis: it.cardTitle || "",
+                  venovani: it.cardText || "",
+                  venovani2: it.cardText2 || "",
+                  barvaPisma: it.cardColor || "",
+                  stylPisma: it.cardFont || ""
+                },
+                fotka: {
+                  ano: !!it.photoData,
+                  nazev: it.photoData ? (it.photoOrigName || ("fotka-polozka" + (i + 1) + ".jpg")) : "",
+                  upravy: it.photoNote || ""
+                },
+                priplatky: addony,
+                mnozstvi: qtyOf(it),
+                cenaPolozky: fmtCzk(((it.priceCzk || 0) + (it.addonsTotal || 0)) * qtyOf(it))
+              };
+            });
+            return {
+              polozky: polozky,
+              fakturace: {
+                jmeno: body["fi-text-faktjmeno"] || "",
+                ulice: body["fi-text-faktulice"] || "",
+                mesto: body["fi-text-faktmesto"] || "",
+                psc: body["fi-text-faktpsc"] || "",
+                zeme: body["fi-text-faktzeme"] || "",
+                firma: body["fi-text-faktfirma"] || "",
+                ico: body["fi-text-faktico"] || ""
+              }
+            };
+          } catch (e) { return null; }
+        }
+        var FOTKA_URL = "https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/fotka";
+        var FOTKA_QUEUE_KEY = "mnok_fotka_pending_v1";
+        function readFotkaQueue() {
+          try { return JSON.parse(window.localStorage.getItem(FOTKA_QUEUE_KEY) || "[]"); } catch (e) { return []; }
+        }
+        function writeFotkaQueue(items) {
+          try { window.localStorage.setItem(FOTKA_QUEUE_KEY, JSON.stringify(items)); } catch (e) {}
+        }
+        /* kopie fotky pro worker se před odesláním zmenší (nejdelší
+           strana max 2000 px, JPEG) — pro tisk kartičky to stačí
+           a vejde se do přílohy e-mailu; Forminit dál dostává fotku
+           v původní podobě z editoru jako dosud */
+        function zmensiFotkuProWorker(dataUrl) {
+          return new Promise(function (resolve) {
+            try {
+              var img = new Image();
+              img.onload = function () {
+                try {
+                  var w = img.naturalWidth || img.width || 0;
+                  var h = img.naturalHeight || img.height || 0;
+                  if (!w || !h) { resolve(dataUrl); return; }
+                  var scale = Math.min(1, 2000 / Math.max(w, h));
+                  var cw = Math.max(1, Math.round(w * scale));
+                  var ch = Math.max(1, Math.round(h * scale));
+                  var c = document.createElement("canvas");
+                  c.width = cw; c.height = ch;
+                  c.getContext("2d").drawImage(img, 0, 0, cw, ch);
+                  var out = c.toDataURL("image/jpeg", 0.85);
+                  if (out.length > 2000000) out = c.toDataURL("image/jpeg", 0.7);
+                  if (out.length > 2000000) {
+                    var c2 = document.createElement("canvas");
+                    c2.width = Math.max(1, Math.round(cw * 0.7));
+                    c2.height = Math.max(1, Math.round(ch * 0.7));
+                    c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height);
+                    out = c2.toDataURL("image/jpeg", 0.7);
+                  }
+                  resolve(out);
+                } catch (e) { resolve(dataUrl); }
+              };
+              img.onerror = function () { resolve(dataUrl); };
+              img.src = dataUrl;
+            } catch (e) { resolve(dataUrl); }
+          });
+        }
+        function sendFotka(item) {
+          return fetch(FOTKA_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kod: item.kod, email: item.email, fotky: item.fotky })
+          }).then(function (res) {
+            if (res.status === 200) return true;
+            if (res.status === 400) return true; /* worker trvale odmítl — neopakovat donekonečna */
+            return false;
+          }).catch(function () { return false; });
+        }
+        var flushingFotka = false;
+        function flushFotkaQueue() {
+          if (flushingFotka || typeof fetch !== "function") return;
+          var q = readFotkaQueue();
+          if (!q.length) return;
+          var now = Date.now();
+          var due = [];
+          for (var i = 0; i < q.length; i++) {
+            if (!q[i].lastAttempt || now - q[i].lastAttempt >= 15000) due.push(q[i]);
+          }
+          if (!due.length) return;
+          flushingFotka = true;
+          for (var j = 0; j < due.length; j++) due[j].lastAttempt = now;
+          writeFotkaQueue(q);
+          var chain = Promise.resolve();
+          due.forEach(function (item) {
+            chain = chain.then(function () {
+              return sendFotka(item).then(function (done) {
+                if (done) writeFotkaQueue(readFotkaQueue().filter(function (x) { return x.kod !== item.kod; }));
+              });
+            });
+          });
+          chain.then(function () { flushingFotka = false; }, function () { flushingFotka = false; });
+        }
+        /* fotku (fotky) objednávky pošle workeru; nejdřív se zapíše do
+           vlastní fronty v localStorage (pojistka proti zavření stránky
+           před dokončením), po potvrzení workeru se z ní smaže a fronta
+           se zkouší znovu při každém načtení stránky, návratu online
+           i návratu na stránku. Worker si podle čísla objednávky hlídá
+           jednorázovost, takže opakování e-mail s fotkou nerozešle
+           dvakrát. Vrací promise, která nikdy neodmítne. */
+        function posliFotkuWorkeru(body, payload) {
+          try {
+            var kod = body["fi-text-cisloobjednavky"];
+            var email = body["fi-sender-email"];
+            if (!kod || !email || !payload) return Promise.resolve(false);
+            var zdroje = [];
+            if (payload._photos && payload._photos.length) {
+              payload._photos.forEach(function (p) { if (p && p.data) zdroje.push({ data: p.data, name: p.name || "fotka.jpg" }); });
+            }
+            if (!zdroje.length && payload._photo) zdroje.push({ data: payload._photo, name: payload._photoName || "fotka.jpg" });
+            if (!zdroje.length) return Promise.resolve(false);
+            return Promise.all(zdroje.map(function (z) {
+              return zmensiFotkuProWorker(z.data).then(function (durl) {
+                var b64 = String(durl || "").split(",").pop() || "";
+                return b64 ? { nazev: z.name, content: b64 } : null;
+              });
+            })).then(function (fotky) {
+              fotky = fotky.filter(Boolean);
+              if (!fotky.length) return false;
+              var item = { kod: kod, email: email, fotky: fotky };
+              try {
+                var q = readFotkaQueue().filter(function (x) { return x.kod !== kod; });
+                q.push({ kod: kod, email: email, fotky: fotky, lastAttempt: 0 });
+                writeFotkaQueue(q);
+              } catch (e) {}
+              return sendFotka(item).then(function (ok) {
+                if (ok) writeFotkaQueue(readFotkaQueue().filter(function (x) { return x.kod !== kod; }));
+                return ok;
+              });
+            }).catch(function () { return false; });
+          } catch (e) { return Promise.resolve(false); }
+        }
+        window.addEventListener("online", flushFotkaQueue);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) flushFotkaQueue(); });
+        flushFotkaQueue();
         var flushingQueue = false;
         function flushPendingOrders() {
           if (flushingQueue || typeof fetch !== "function") return;
@@ -7830,7 +8099,9 @@ var TPL_GEO = {
              přesměrováním) uloží do fronty potvrzení v localStorage,
              takže odeslání workeru se dokončí i po odchodu ze stránky —
              z potvrzovací stránky nebo při příští návštěvě webu */
-          try { oznamPotvrzeni(toFiBody(payload)); } catch (e) {}
+          var fiBodyOdeslani = toFiBody(payload);
+          var extraObjednavka = buildObjednavkaData(fiBodyOdeslani);
+          try { oznamPotvrzeni(fiBodyOdeslani, extraObjednavka); } catch (e) {}
           if (partnerMode && typeof window.mnokPartnerRedeem === "function") window.mnokPartnerRedeem(partnerKod, orderCode);
           /* objednávka je bezpečně ve frontě — košík se vyprázdní, aby se
              stejné písničky neobjednaly dvakrát */
@@ -7847,10 +8118,17 @@ var TPL_GEO = {
               photoSent = true;
               window.location.assign(finalUrl);
             };
+            /* fotka jde zároveň i přímo workeru (oprava toku 30. 12. 2026),
+               který ji pošle jako přílohu e-mailu obchodu — přesměrování
+               na platbu na ni počká spolu s Forminitem, nejdéle však do
+               pojistné lhůty níže; při neúspěchu ji zkusí znovu fronta
+               fotek při příštím načtení stránky */
+            var fotkaWorkerP = posliFotkuWorkeru(fiBodyOdeslani, payload);
+            if (fotkaWorkerP && fotkaWorkerP.catch) fotkaWorkerP = fotkaWorkerP.catch(function () { return false; });
             postToForminit(payload).then(function () {
               removeFromQueue(orderCode);
-              goToPayment();
-            }).catch(function () { goToPayment(); });
+              return fotkaWorkerP;
+            }).catch(function () { return fotkaWorkerP; }).then(function () { goToPayment(); }, function () { goToPayment(); });
             setTimeout(goToPayment, 30000);
             return;
           }
