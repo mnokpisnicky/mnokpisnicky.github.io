@@ -3173,6 +3173,21 @@
           HUF: "https://buy.stripe.com/00weV6grZ9rt3cmdE63gk0f",
           USD: "https://buy.stripe.com/8x2fZa2B9fPR5ku2Zs3gk0e"
         };
+        /* Partnerské platební odkazy Stripe (oprava 30. 12. 2026):
+           objednávka s kódem prodejny v košíku se platí odkazem za cenu
+           přes prodejnu (250 Kč / €10 / $11 / 45 zł / 4000 Ft), ne běžným
+           odkazem za 299/12/13/55/4800 — dosud odkaz účtoval plnou cenu,
+           ačkoli web zákazníkovi sliboval i zobrazoval cenu přes
+           prodejnu. Odkazy vznikly 30. 12. 2026 na hlavním účtu Stripe
+           (metadata typ=pisnicka_partner), nastavení kopíruje běžné
+           odkazy (přesměrování po platbě na zaplaceno.html). */
+        var PARTNER_LINKS = {
+          CZK: "https://buy.stripe.com/3cI6oAa3BgTV3cm43w3gk0q",
+          EUR: "https://buy.stripe.com/28E5kwb7F0UX5ku9nQ3gk0r",
+          PLN: "https://buy.stripe.com/cNi14gejR8np5ku1Vo3gk0t",
+          HUF: "https://buy.stripe.com/9B6eV6a3B4798wG9nQ3gk0u",
+          USD: "https://buy.stripe.com/aFa4gsejRfPRdR06bE3gk0s"
+        };
         var CUR_RATES_KEY = "mnok-rates-v1";
         var CUR_WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
         var curRates = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
@@ -9053,7 +9068,13 @@ navSamples: "Ukážky",
             + "&polozek=" + cartItems.reduce(function (s, it) { return s + qtyOf(it); }, 0)
             + "&celkem=" + encodeURIComponent(cartFmt(calcNow.totalNow, calcNow.eur))
             + "&mena=" + encodeURIComponent(currentCur)
-            + "&linkamt=" + encodeURIComponent(cartFmt(songPriceCur()));
+            /* objednávka s kódem prodejny: platební stránka použije
+               partnerský odkaz (cena přes prodejnu) a linkamt nese
+               partnerskou cenu, aby seděla s účtovanou částkou */
+            + ((calcNow.pAmt > 0 && appliedPartner && !partnerMode)
+              ? "&partnerkod=" + encodeURIComponent(appliedPartner.kod)
+                + "&linkamt=" + encodeURIComponent(cartFmt(partnerPriceCur()))
+              : "&linkamt=" + encodeURIComponent(cartFmt(songPriceCur())));
           var paidUrl = new URL("assets/zaplaceno.html", document.baseURI).href
             + "?lang=" + currentLang
             + "&mena=" + encodeURIComponent(currentCur)
@@ -10797,8 +10818,9 @@ brandSub: "súkromná stránka vašej pesničky",
           /* celkem = jen základní cena písničky: příplatky se od
              30. 12. 2026 nekupují v této platbě, ale samostatnými
              odkazy v sekci příplatků — zobrazená částka proto přesně
-             odpovídá částce hlavního platebního odkazu */
-          return fmt(lenPrice(LENGTHS[PV_SONG.lenIdx]));
+             odpovídá částce hlavního platebního odkazu; u zakázky
+             přes prodejnu je to cena přes prodejnu (partnerský odkaz) */
+          return fmt(rec && rec.partnerSrv ? partnerPriceCur() : lenPrice(LENGTHS[PV_SONG.lenIdx]));
         }
         function pvRefLink(rec) { return "https://mnokmusic.com/?ref=" + (rec.refCode || ""); }
         function pvNewRec(demo) {
@@ -10844,7 +10866,9 @@ brandSub: "súkromná stránka vašej pesničky",
         }
         function pvPayUrl(rec, email) {
           var en = currentLang === "en";
-          var link = SONG_LINKS[currentCur];
+          /* zakázka přes prodejnu se platí partnerským odkazem za cenu
+             přes prodejnu (250 Kč / €10 …), ne běžným odkazem */
+          var link = (rec && rec.partnerSrv && PARTNER_LINKS[currentCur]) ? PARTNER_LINKS[currentCur] : SONG_LINKS[currentCur];
           return link + "?client_reference_id=" + encodeURIComponent(rec.code) + "&prefilled_email=" + encodeURIComponent(email || "");
         }
 
@@ -12201,6 +12225,11 @@ brandSub: "súkromná stránka vašej pesničky",
                 : data.zverejneni.zvolenaVerze === "Verze 2" ? "b" : "";
               if (pickSrv && r.pick !== pickSrv) { r.pick = pickSrv; zmena = true; }
             }
+            /* partnerská prodejna zakázky (server je autorita): platba
+               na této stránce pak míří na partnerský platební odkaz
+               za cenu přes prodejnu, ne na běžný odkaz za plnou cenu */
+            var srvPartner = !!(data.partner && (data.partner.kod || data.partner.prodejnaId));
+            if (!!r.partnerSrv !== srvPartner) { r.partnerSrv = srvPartner; zmena = true; }
             /* fakturační údaje z objednávky: fakturační formulář
                platby se z nich předvyplní, aby zákazník údaje nepsal
                znovu (Milanovo pravidlo 30. 12. 2026). Doplňují se

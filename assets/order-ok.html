@@ -86,6 +86,21 @@
           USD: "https://buy.stripe.com/8x2fZa2B9fPR5ku2Zs3gk0e"
         };
         var CUR_PRICES = { CZK: 299, EUR: 12, USD: 13, PLN: 55, HUF: 4800 };
+        /* Partnerské odkazy a ceny přes prodejnu (oprava 30. 12. 2026):
+           objednávka s kódem prodejny (parametr &partnerkod= z hlavní
+           stránky) se platí partnerským odkazem za 250 Kč / €10 /
+           $11 / 45 zł / 4000 Ft — stejná mapa jako na webu. */
+        var CUR_PARTNER_LINKS = {
+          CZK: "https://buy.stripe.com/3cI6oAa3BgTV3cm43w3gk0q",
+          EUR: "https://buy.stripe.com/28E5kwb7F0UX5ku9nQ3gk0r",
+          PLN: "https://buy.stripe.com/cNi14gejR8np5ku1Vo3gk0t",
+          HUF: "https://buy.stripe.com/9B6eV6a3B4798wG9nQ3gk0u",
+          USD: "https://buy.stripe.com/aFa4gsejRfPRdR06bE3gk0s"
+        };
+        var CUR_PARTNER_PRICES = { CZK: 250, EUR: 10, USD: 11, PLN: 45, HUF: 4000 };
+        var partnerKod = (q.get("partnerkod") || "").trim();
+        var basePrice = partnerKod ? CUR_PARTNER_PRICES[orderCur] : CUR_PRICES[orderCur];
+        var baseLink = partnerKod ? CUR_PARTNER_LINKS[orderCur] : CUR_LINKS[orderCur];
         /* záložní kurzy ECB z 29. 12. 2026 (Kč za 1 jednotku měny) —
            jen na přepočet drobných částek v textu o doporučení */
         var CUR_RATES = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
@@ -147,8 +162,8 @@
         document.getElementById("lbl-length").textContent = en ? "Song length" : sk ? "Dĺžka pesničky" : "Délka písničky";
         document.getElementById("lbl-total").textContent = en ? "Total to pay" : sk ? "Celkom na úhradu" : "Celkem k úhradě";
         document.getElementById("pay-order").textContent = kod;
-        document.getElementById("pay-length").textContent = (en ? L.en : sk ? L.sk : L.cs) + " · " + fmtCurPage(CUR_PRICES[orderCur]);
-        document.getElementById("pay-amount").textContent = fmtCurPage(CUR_PRICES[orderCur]);
+        document.getElementById("pay-length").textContent = (en ? L.en : sk ? L.sk : L.cs) + " · " + fmtCurPage(basePrice);
+        document.getElementById("pay-amount").textContent = fmtCurPage(basePrice);
         /* objednávka z košíku: platí se součet části „teď" za celý košík —
            počet písniček a částku přebíráme z parametrů hlavní stránky
            (částka už je naformátovaná v měně objednávky) */
@@ -173,7 +188,7 @@
             ? "Platobný odkaz nižšie účtuje základnú cenu pesničky " + linkamt + ". Celková cena vašej objednávky je " + celkem + " — rozdiel s vami vyrovnáme e-mailom."
             : "Platební odkaz níže účtuje základní cenu písničky " + linkamt + ". Celková cena vaší objednávky je " + celkem + " — rozdíl s vámi vyrovnáme e-mailem.";
         }
-        var url = CUR_LINKS[orderCur] + "?client_reference_id=" + encodeURIComponent(kod);
+        var url = baseLink + "?client_reference_id=" + encodeURIComponent(kod);
         if (email) url += "&prefilled_email=" + encodeURIComponent(email);
         var btn = document.getElementById("pay-btn");
         btn.href = url;
