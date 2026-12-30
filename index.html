@@ -2723,7 +2723,8 @@
            měně (CZK / EUR / USD / PLN / HUF) — přepínač v hlavičce,
            volba se pamatuje (localStorage „mnok-currency"), výchozí
            měna se předvolí podle jazyka prohlížeče (en-US → USD,
-           jiná angličtina → EUR, pl → PLN, hu → HUF, jinak CZK).
+           jiná angličtina → EUR, sk → EUR, pl → PLN, hu → HUF,
+           jinak CZK).
            Pevné cenové body (sedí s platebními odkazy Stripe):
            písnička 299 Kč / €12 / $13 / 55 zł / 4800 Ft (USD pevně
            podle kurzu ECB z 29. 12. 2026), cena přes prodejnu
@@ -2761,6 +2762,7 @@
             var blang = (navigator.language || "cs").toLowerCase();
             if (blang.indexOf("en-us") === 0) currentCur = "USD";
             else if (blang.indexOf("en") === 0) currentCur = "EUR";
+            else if (blang.indexOf("sk") === 0) currentCur = "EUR";
             else if (blang.indexOf("pl") === 0) currentCur = "PLN";
             else if (blang.indexOf("hu") === 0) currentCur = "HUF";
             else currentCur = "CZK";
