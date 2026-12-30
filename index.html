@@ -12745,8 +12745,39 @@ brandSub: "súkromná stránka vašej pesničky",
             motif: typeof k.motiv === "number" ? k.motiv : 0,
             motifSrv: typeof k.motiv === "number",
             cardFotoUrl: k.fotoUrl || "",
-            plays: { a: 0, b: 0 }, addons: { karaoke: 0, pdf: 0 }
+            plays: { a: 0, b: 0 }, addons: { karaoke: 0, pdf: 0 },
+            /* zakoupené příplatky a text pro PDF (oprava 30. 12. 2026):
+               worker v režimu hosta posílá priplatky vždy a text písně
+               jen při vlastněném PDF — bez nich by tu šlo stáhnout jen
+               MP3, ač zákazník z QR kódu na kartičce chodí právě sem */
+            priplatky: d.priplatky || null,
+            lyrics: (d.text && d.text.lyrics) || ""
           };
+        }
+        /* Zakoupené příplatky v hostujícím pohledu (oprava 30. 12. 2026):
+           ukazují se JEN vlastněné příplatky (stav ze serveru přes
+           pvAddonState, stejná pravidla jako v zákaznickém pohledu):
+           PDF = tlačítko stažení textu, karaoke = tlačítko ke stažení
+           po vyrobení, jinak poznámka „připravujeme". Nevlastněné
+           příplatky se hostovi vůbec nenabízejí. */
+        function pvGuestAddonsHtml(rec) {
+          var t = pvT();
+          var rows = "";
+          var stPdf = pvAddonState(rec, "pdf");
+          if (stPdf.vlastni) {
+            rows += '<div class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + t.addonPdf + '</strong><small>' + t.ownedLabel + '</small></span><span class="pv-addon-owned">✓ ' + t.ownedLabel + "</span></div>" +
+              '<div class="pv-addon-dl"><button type="button" class="btn btn-ghost btn-small" id="pv-pdf-dl">' + t.paidPdfBtn + "</button></div>";
+          }
+          var stKar = pvAddonState(rec, "karaoke");
+          if (stKar.vlastni) {
+            rows += '<div class="pv-switch-row pv-addon-row"><span class="pv-switch-text"><strong>' + t.addonKaraoke + '</strong><small>' + t.ownedLabel + '</small></span><span class="pv-addon-owned">✓ ' + t.ownedLabel + "</span></div>";
+            if (stKar.vyroba === "hotovo" && stKar.url) {
+              rows += '<div class="pv-addon-dl"><a class="btn btn-accent btn-small" id="pv-karaoke-dl" href="' + pvEsc(stKar.url) + '" download="karaoke-' + pvEsc(rec.code) + '.mp4">' + t.karaokeDlBtn + "</a></div>";
+            } else {
+              rows += '<p class="pv-note">' + t.karaokePrep + "</p>";
+            }
+          }
+          return rows ? '<div class="pv-addons-guest" style="margin-top:14px">' + rows + "</div>" : "";
         }
         function pvGuestHtml() {
           var t = pvT();
@@ -12767,11 +12798,19 @@ brandSub: "súkromná stránka vašej pesničky",
             "<p><strong>„" + pvEsc(title) + "“</strong> — " + t.guestP + "</p></div>" +
             '<div class="pv-card"><div class="pv-players" id="pv-players"></div>' +
             '<div class="pv-dl-row"><a class="btn btn-accent" href="' + rec.songA + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + rec.songB + '" download>' + t.paidDlB + "</a></div>" +
+            pvGuestAddonsHtml(rec) +
             shop + "</div>" + owner;
         }
         function pvBindGuest() {
           var b = document.getElementById("pv-guest-owner");
           if (b) b.addEventListener("click", function () { pvGuest = null; pvRender(); pvEl.scrollTop = 0; });
+          /* stažení zakoupeného PDF textu i v hostujícím pohledu —
+             PDF se skládá z textu v záznamu hosta stejně jako
+             v zákaznickém pohledu (pvBindPriplatky) */
+          var pdfBtn = document.getElementById("pv-pdf-dl");
+          if (pdfBtn) pdfBtn.addEventListener("click", function () {
+            try { pvDownloadBlob(pvLyricsPdfBlob(pvGuestRec()), "text-pisnicky.pdf"); } catch (e) {}
+          });
         }
         /* číslo objednávky z adresy stránky (?kod=MNOK-…) — nese ho QR kód
            na kartičce i odkazy v e-mailech; stránka se jím sváže se zakázkou */
