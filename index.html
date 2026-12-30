@@ -1006,6 +1006,13 @@
       .pv-demo-link { margin-top: 18px; font-size: 14px; color: var(--faint); }
       .pv-demo-link button { background: none; border: 0; padding: 4px 0; color: var(--muted); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
       .pv-demo-link button:hover { color: var(--accent); }
+      /* přehled všech písniček zákazníka (víc objednávek na jeden e-mail) */
+      .pv-order-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; text-align: left; margin-top: 12px; padding: 15px 18px; border-radius: 14px; border: 1.5px solid var(--line); background: rgba(56, 225, 255, 0.04); color: var(--ink); font: inherit; cursor: pointer; }
+      .pv-order-item:hover { border-color: rgba(94, 200, 255, 0.55); }
+      .pv-order-main { min-width: 0; }
+      .pv-order-name { display: block; font-weight: 800; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pv-order-meta { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .pv-order-state { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; letter-spacing: 0.03em; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(94, 200, 255, 0.45); color: var(--accent); white-space: nowrap; }
       .pv-demo-badge { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px; background: rgba(255, 138, 112, 0.16); border: 1px solid rgba(255, 138, 112, 0.6); color: var(--coral); vertical-align: 3px; margin-left: 10px; }
 
       /* ---------- vodorovné listovací pásy (scroll-snap) ----------
@@ -10203,7 +10210,17 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             refBonusAddon: "Balíček zdarma (karaoke + PDF):",
             refBonusCredit: "Sleva na další nákup:",
             refReferred: "Přes váš odkaz už nakoupili:",
-            switchEmail: "Otevřít náhled pro jiný e-mail"
+            switchEmail: "Otevřít náhled pro jiný e-mail",
+            mySongsH: "Moje písničky",
+            mySongsP: "Na tento e-mail máte víc písniček. Vyberte si, kterou chcete otevřít — každá má svůj text, poslech i stažení.",
+            mySongsAll: "Všechny moje písničky",
+            mySongsDone: "Hotová",
+            mySongsProduction: "Ve výrobě",
+            mySongsTextReady: "Text ke schválení",
+            mySongsTextPrep: "Text se připravuje",
+            mySongsPaid: "Zaplaceno",
+            mySongsUntitled: "Písnička bez názvu",
+            mySongsOrder: "Objednávka"
           },
           en: {
             brandSub: "your song's private page", close: "Close preview",
@@ -10344,7 +10361,17 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             refBonusAddon: "Free bundle (karaoke + PDF):",
             refBonusCredit: "Discount on your next purchase:",
             refReferred: "People who bought through your link:",
-            switchEmail: "Open the preview for a different e-mail"
+            switchEmail: "Open the preview for a different e-mail",
+            mySongsH: "My songs",
+            mySongsP: "You have more than one song under this e-mail. Pick the one you want to open — each has its own lyrics, listening and downloads.",
+            mySongsAll: "All my songs",
+            mySongsDone: "Ready",
+            mySongsProduction: "In production",
+            mySongsTextReady: "Lyrics to approve",
+            mySongsTextPrep: "Lyrics in preparation",
+            mySongsPaid: "Paid",
+            mySongsUntitled: "Untitled song",
+            mySongsOrder: "Order"
           },
           sk: {
 brandSub: "súkromná stránka vašej pesničky",
@@ -10511,7 +10538,17 @@ brandSub: "súkromná stránka vašej pesničky",
           refBonusAddon: "Balíček zdarma (karaoke + PDF):",
           refBonusCredit: "Zľava na ďalší nákup:",
           refReferred: "Cez váš odkaz už nakúpili:",
-          switchEmail: "Otvoriť náhľad pre iný e-mail"
+          switchEmail: "Otvoriť náhľad pre iný e-mail",
+          mySongsH: "Moje pesničky",
+          mySongsP: "Na tento e-mail máte viac pesničiek. Vyberte si, ktorú chcete otvoriť — každá má svoj text, vypočutie aj stiahnutie.",
+          mySongsAll: "Všetky moje pesničky",
+          mySongsDone: "Hotová",
+          mySongsProduction: "Vo výrobe",
+          mySongsTextReady: "Text na schválenie",
+          mySongsTextPrep: "Text sa pripravuje",
+          mySongsPaid: "Zaplatené",
+          mySongsUntitled: "Pesnička bez názvu",
+          mySongsOrder: "Objednávka"
         }
         };
         function pvT() { return currentLang === "en" ? PV_T.en : currentLang === "sk" ? PV_T.sk : PV_T.cs; }
@@ -11502,6 +11539,11 @@ brandSub: "súkromná stránka vašej pesničky",
            volání z objednávky nedoběhlo), a dál si ověřuje, jestli obchod
            platbu už potvrdil — pak se sama přepne na „zaplaceno" */
         var pvSyncAt = 0, pvSyncBusy = false;
+        /* přehled všech písniček zákazníka (30. 12. 2026): seznam
+           objednávek k e-mailu z GET /api/zakaznik/hledat (pole
+           objednavky) a příznak, že stránka právě ukazuje přehled
+           místo jedné zakázky */
+        var pvOrders = null, pvShowOrders = false;
         /* Akce zákazníka k textu (schválení / žádost o úpravu) se
            zapisují i do záznamu zakázky u workeru — stav textu pak
            drží server a hlídka/obchod ho vidí bez ohledu na to, z
@@ -11525,12 +11567,25 @@ brandSub: "súkromná stránka vašej pesničky",
            neviděl. Když adresa nese ?kod= (QR na kartičce), má kód
            přednost a dohledání se nevolá. */
         function pvBindServerOrder() {
-          if (!pvEmail || pvEmail === PV_DEMO_EMAIL || pvKodParam || typeof fetch !== "function") return;
+          if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
           var email = pvEmail;
           fetch(PV_WORKER + "/api/zakaznik/hledat?email=" + encodeURIComponent(email))
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
-              if (!data || !data.kod || pvEmail !== email) return;
+              if (!data || pvEmail !== email) return;
+              /* seznam všech zakázek e-mailu si stránka drží pro
+                 přehled „Moje písničky" i pro odkaz na něj ze stránky
+                 písničky — plní se i při příchodu přes ?kod= (QR),
+                 jen se tam nic nepřepíná ani neukazuje seznam */
+              if (Array.isArray(data.objednavky)) pvOrders = data.objednavky;
+              if (pvKodParam) { pvRender(); return; }
+              if (!data.kod) return;
+              /* víc objednávek na jeden e-mail: zákazník si na bráně
+                 nejdřív vybere v přehledu, kterou písničku otevře —
+                 dřív stránka sama sáhla po zakázce s textem a vracející
+                 se zákazník tak viděl starou písničku místo nové
+                 (nález 30. 12. 2026 na objednávkách 7730 vs. 9138) */
+              if (pvOrders && pvOrders.length > 1) { pvShowOrders = true; pvRender(); pvEl.scrollTop = 0; return; }
               var rec = pvGetRec(email);
               if (!rec) { rec = pvNewRec(false); rec.code = data.kod; pvPutRec(email, rec); }
               else if (rec.code !== data.kod) { rec.code = data.kod; pvPutRec(email, rec); }
@@ -11539,6 +11594,61 @@ brandSub: "súkromná stránka vašej pesničky",
               pvSyncZakaznik();
               pvRender();
             }).catch(function () {});
+        }
+        /* přehled „Moje písničky": všechny zakázky zákazníkova e-mailu
+           od nejnovější — název, datum, stav; klik otevře zvolenou
+           zakázku (stránka se sváže s jejím kódem a plně se
+           synchronizuje ze serveru, texty se nemíchají) */
+        function pvOrdersStateLabel(t, o) {
+          if (o.faze === "hotovo") return t.mySongsDone;
+          if (o.faze === "vyroba") return t.mySongsProduction;
+          return o.maText ? t.mySongsTextReady : t.mySongsTextPrep;
+        }
+        function pvOrdersHtml() {
+          var t = pvT();
+          var loc = currentLang === "en" ? "en-GB" : currentLang === "sk" ? "sk-SK" : "cs-CZ";
+          var items = "";
+          (pvOrders || []).forEach(function (o) {
+            var nazev = o.nazev || o.prokoho || t.mySongsUntitled;
+            var datum = "";
+            if (o.vytvoreno) {
+              var d = new Date(o.vytvoreno);
+              if (!isNaN(d.getTime())) datum = d.toLocaleDateString(loc, { day: "numeric", month: "numeric", year: "numeric" });
+            }
+            var meta = (datum ? datum + " · " : "") + t.mySongsOrder + " " + o.kod + (o.zaplaceno ? " · " + t.mySongsPaid : "");
+            items += '<button type="button" class="pv-order-item" data-pv-order="' + pvEsc(o.kod) + '">' +
+              '<span class="pv-order-main"><span class="pv-order-name">' + pvEsc(nazev) + '</span>' +
+              '<span class="pv-order-meta">' + pvEsc(meta) + "</span></span>" +
+              '<span class="pv-order-state">' + pvEsc(pvOrdersStateLabel(t, o)) + "</span></button>";
+          });
+          return '<div class="pv-head"><h2>' + t.mySongsH + "</h2><p>" + t.mySongsP + "</p></div>" +
+            '<div class="pv-card">' + items + "</div>" +
+            '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
+        }
+        function pvSelectOrder(kod) {
+          var email = pvEmail;
+          if (!email || !kod) return;
+          var old = pvGetRec(email);
+          var nr = pvNewRec(false);
+          nr.code = kod;
+          /* doporučovací kód a fakturační údaje patří zákazníkovi,
+             ne zakázce — při přepnutí zakázky se zachovají */
+          if (old) {
+            if (old.refCode) nr.refCode = old.refCode;
+            if (old.billing) nr.billing = old.billing;
+          }
+          pvPutRec(email, nr);
+          pvShowOrders = false;
+          pvSyncAt = 0; pvSyncBusy = false;
+          pvRender();
+          pvSyncZakaznik();
+          pvEl.scrollTop = 0;
+        }
+        function pvBindOrders() {
+          var btns = pvBody.querySelectorAll("[data-pv-order]");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener("click", function () { pvSelectOrder(this.getAttribute("data-pv-order")); });
+          }
         }
         function pvSyncZakaznik() {
           if (!pvEmail || pvEmail === PV_DEMO_EMAIL || typeof fetch !== "function") return;
@@ -11699,6 +11809,29 @@ brandSub: "súkromná stránka vašej pesničky",
               } else if (r.motifSrv) { r.motifSrv = false; zmena = true; }
               var kf = typeof kk.fotoUrl === "string" ? kk.fotoUrl : "";
               if ((r.cardFotoUrl || "") !== kf) { r.cardFotoUrl = kf; zmena = true; }
+            }
+            /* volba zveřejnění z objednávky (oprava nálezu z nočního
+               E2E testu, 30. 12. 2026): zákazník zveřejnění volí už
+               v objednávce a worker ji drží v objednavka.polozky[0] —
+               hub ji ale dosud nečetl, takže na cizím zařízení ukazoval
+               „bez zveřejnění", i když zákazník zveřejnění zvolil.
+               Serverová volba se promítne do lokálního záznamu, dokud
+               si zákazník přepínač na této stránce sám nepřepne
+               (streamTouched) — vlastní pozdější volba na stránce má
+               přednost a synchronizace ji nepřepisuje. Zapsaná volba
+               verze ke zveřejnění u workeru (zverejneni.zvolenaVerze)
+               je konečná, ta se promítne vždy i s výběrem verze. */
+            if (data.objednavka && Array.isArray(data.objednavka.polozky) && data.objednavka.polozky.length) {
+              if (!r.streamTouched) {
+                var zvObj = data.objednavka.polozky[0].zverejneni === true;
+                if (!!r.stream !== zvObj) { r.stream = zvObj; zmena = true; }
+              }
+            }
+            if (data.zverejneni && data.zverejneni.zvolenaVerze) {
+              if (!r.stream) { r.stream = true; zmena = true; }
+              var pickSrv = data.zverejneni.zvolenaVerze === "Verze 1" ? "a"
+                : data.zverejneni.zvolenaVerze === "Verze 2" ? "b" : "";
+              if (pickSrv && r.pick !== pickSrv) { r.pick = pickSrv; zmena = true; }
             }
             /* fakturační údaje z objednávky: fakturační formulář
                platby se z nich předvyplní, aby zákazník údaje nepsal
@@ -11976,6 +12109,12 @@ brandSub: "súkromná stránka vašej pesničky",
           pvChip.hidden = !pvEmail;
           if (pvEmail) pvChip.textContent = pvEmail;
           if (!pvEmail || !rec) { pvBody.innerHTML = pvGateHtml(!!err); pvBindGate(); return; }
+          if (pvShowOrders && pvOrders && pvOrders.length > 1) {
+            pvBody.innerHTML = pvOrdersHtml();
+            pvBindOrders();
+            pvBindSwitch();
+            return;
+          }
           if (st === "text") {
             if (rec.lyricsWait) { pvBody.innerHTML = pvLyricsWaitHtml(rec); pvBindLyricsWait(rec); pvBindSwitch(); return; }
             pvBody.innerHTML = pvLyricsHtml(rec); pvBindLyrics(rec); pvBindSwitch(); return;
@@ -12001,7 +12140,21 @@ brandSub: "súkromná stránka vašej pesničky",
         }
         function pvBindSwitch() {
           var sw = document.getElementById("pv-switch");
-          if (sw) sw.addEventListener("click", function () { pvEmail = ""; pvRender(); pvEl.scrollTop = 0; });
+          if (sw) sw.addEventListener("click", function () { pvEmail = ""; pvShowOrders = false; pvOrders = null; pvRender(); pvEl.scrollTop = 0; });
+          /* odkaz „Všechny moje písničky" na stránce písničky: jen když
+             má zákazník k e-mailu víc zakázek a stránka právě neukazuje
+             přehled (ten odkaz nepotřebuje) */
+          if (!pvShowOrders && pvOrders && pvOrders.length > 1 && pvEmail && pvEmail !== PV_DEMO_EMAIL && !document.getElementById("pv-all-songs")) {
+            var p = document.createElement("p");
+            p.className = "pv-demo-link";
+            var b = document.createElement("button");
+            b.type = "button";
+            b.id = "pv-all-songs";
+            b.textContent = pvT().mySongsAll;
+            b.addEventListener("click", function () { pvShowOrders = true; pvRender(); pvEl.scrollTop = 0; });
+            p.appendChild(b);
+            pvBody.appendChild(p);
+          }
         }
         function pvBindGate() {
           var form = document.getElementById("pv-gate-form");
@@ -12011,6 +12164,7 @@ brandSub: "súkromná stránka vašej pesničky",
             var email = pvKey(input.value);
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { pvRender(true); var i2 = document.getElementById("pv-email"); if (i2) { i2.value = input.value; i2.focus(); } return; }
             pvEmail = email;
+            pvOrders = null; pvShowOrders = false;
             if (!pvGetRec(pvEmail)) {
               var nr = pvNewRec(false);
               /* příchod přes QR kód / odkaz objednávky (?kod= v adrese):
@@ -12104,6 +12258,9 @@ brandSub: "súkromná stránka vašej pesničky",
           if (tg) tg.addEventListener("change", function () {
             var r = pvGetRec(pvEmail); if (!r) return;
             r.stream = tg.checked;
+            /* zákazník si přepínač přepnul sám — od teď má jeho volba
+               přednost před volbou z objednávky při synchronizaci */
+            r.streamTouched = true;
             pvPutRec(pvEmail, r);
             var ss = document.getElementById("pv-sum-stream"); if (ss) ss.textContent = r.stream ? t.yes : t.no;
           });
