@@ -5367,7 +5367,7 @@ var TPL_GEO = {
               ? (en ? "To pay now: <strong>" + cartFmt(0, calc.eur) + "</strong> — you pay " + lineTotal + " only after listening, and only if you like the song."
                     : SKT("K zaplacení teď: <strong>") + cartFmt(0, calc.eur) + "</strong> — " + lineTotal + SKT(" zaplatíte až po poslechu, a jen když se vám písnička bude líbit."))
               : (en ? "To pay now: <strong>" + lineTotal + "</strong> — we make the whole song for you right away."
-                    : SKT("K zaplacení teď: <strong>") + lineTotal + SKT("</strong> — celou písničku uděláme rovnou za vás.")) + '</p>'
+                    : SKT("K zaplacení teď: <strong>") + lineTotal + SKT("</strong> — celou písničku uděláme rovnou za vás."))) + '</p>'
             + '</div>';
           var title = (en ? "Song no. " : SKT("Písnička č. ")) + (i + 1) + (it.forWhom ? " — " + cartEsc(it.forWhom) : "");
           /* malý náhled motivu kartičky u položky — ať je vidět, která
