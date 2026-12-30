@@ -9493,7 +9493,7 @@ var TPL_GEO = {
              zastaralý oběma směry. Bez serverFn (demo náhled) platí
              lokální počítadlo jako dřív. Souběžné kliknutí během
              čekání na odpověď se zahodí, ať se nepočítá dvakrát. */
-          var guardBusy = false;
+          var guardBusy = false, srvApproved = false;
           pl.guardPlay = function (done) {
             if (!serverFn) { done(leftFn() > 0); return; }
             /* pokračování už započítaného poslechu (pauza → hrát,
@@ -9505,18 +9505,26 @@ var TPL_GEO = {
             guardBusy = true;
             serverFn(function (ok) {
               guardBusy = false;
-              if (ok) counted = true;
+              if (ok) { counted = true; srvApproved = true; }
               renderLine();
               done(!!ok);
             });
           };
           pl.audio.addEventListener("play", function () {
-            if (leftFn() <= 0) {
+            /* pojistka proti spuštění bez stráže: zabíjí jen start
+               od začátku bez povolení. Workerem právě povolené
+               přehrání (srvApproved) ani pokračování uprostřed
+               písničky (pozice > 1,5 s, už započítané) nezabíjí —
+               lokální počet totiž povolené přehrání už obsahuje,
+               takže u posledního volného poslechu je zbytek 0,
+               a přesto smí dohrát. */
+            if (leftFn() <= 0 && !srvApproved && (pl.audio.currentTime || 0) < 1.5) {
               try { pl.audio.pause(); } catch (e) {}
               pl.stop();
               renderLine();
               return;
             }
+            srvApproved = false;
             /* se serverFn už započítal worker při povolení (guardPlay)
                — tady se lokálně nepřičítá, ať se nepočítá dvakrát */
             if (!counted && (pl.audio.currentTime || 0) < 1.5) { counted = true; if (!serverFn) consumeFn(); }
