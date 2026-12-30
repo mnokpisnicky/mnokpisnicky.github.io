@@ -7468,12 +7468,28 @@ var TPL_GEO = {
             /* hned při vzniku objednávky vzniká i zákazníkova stránka a jeho
                QR kód (Milanův model): worker si založí záznam zakaznik:<kod>;
                volání je idempotentní a jeho selhání objednávku neblokuje —
-               stránka si vznik záznamu pojistí i při svém otevření */
+               stránka si vznik záznamu pojistí i při svém otevření.
+               Zároveň se do záznamu uloží motiv kartičky zvolený
+               v objednávce (index do TEMPLATES — z hodnoty pole motivu
+               se dohledá přes tplLabel) a zákazníkem zadaný název
+               písničky: stažitelná kartička i název na zákaznické
+               stránce se berou výhradně ze záznamu zakázky, nikdy
+               z dodatečné volby na hubu (Milanovo pravidlo 30. 12. 2026) */
             try {
+              var motivIdxQr = -1;
+              var motivHodnota = body["fi-text-motiv"];
+              if (motivHodnota) {
+                for (var mi = 0; mi < TEMPLATES.length; mi++) {
+                  if (tplLabel(mi) === motivHodnota) { motivIdxQr = mi; break; }
+                }
+              }
+              var qrBody = { kod: kod, email: email };
+              if (motivIdxQr >= 0) qrBody.kartickaMotiv = motivIdxQr;
+              if (body["fi-text-nazevpisnicky"]) qrBody.nazevPisnicky = body["fi-text-nazevpisnicky"];
               fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/objednavka/qr", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ kod: kod, email: email }),
+                body: JSON.stringify(qrBody),
                 keepalive: true
               }).catch(function () {});
             } catch (e) {}
@@ -8872,9 +8888,10 @@ var TPL_GEO = {
             payH1: "Líbí se vám? Zaplaťte a je vaše",
             sumLength: "Délka", sumMotif: "Motiv kartičky", sumPhoto: "Vaše fotka", sumStream: "Zveřejnění", sumTotal: "Celkem",
             yes: "ano", no: "ne", photoYes: "ano — ", photoNo: "bez fotky",
+            songYours: "Vaše písnička", photoOrderYes: "ano — z vaší objednávky",
             payBtn: "Potvrdit a zaplatit",
             billH: "Fakturační údaje",
-            billNote: "Údaje potřebujeme pro vystavení faktury — vyplňte je prosím těsně před platbou. Bez nich platba nepokračuje.",
+            billNote: "Údaje potřebujeme pro vystavení faktury. Předvyplnili jsme je z vaší objednávky — prosím jen je zkontrolujte a případně opravte; bez nich platba nepokračuje.",
             billOrder: "Číslo objednávky",
             billName: "Jméno a příjmení kupujícího", billStreet: "Ulice a číslo popisné", billCity: "Město", billPsc: "PSČ", billCountry: "Země",
             billFirma: "Název firmy", billIco: "IČO", billOptional: "(nepovinné)", billCompanyH: "Nakupuji na firmu",
@@ -9012,9 +9029,10 @@ var TPL_GEO = {
             payH1: "Love it? Pay and it's yours",
             sumLength: "Length", sumMotif: "Card design", sumPhoto: "Your photo", sumStream: "Publishing", sumTotal: "Total",
             yes: "yes", no: "no", photoYes: "yes — ", photoNo: "no photo",
+            songYours: "Your song", photoOrderYes: "yes — from your order",
             payBtn: "Confirm and pay",
             billH: "Billing details",
-            billNote: "We need these details to issue your invoice — please fill them in just before paying. Payment cannot continue without them.",
+            billNote: "We need these details to issue your invoice. We pre-filled them from your order — please just check them and correct anything before paying; payment cannot continue without them.",
             billOrder: "Order number",
             billName: "Buyer's full name", billStreet: "Street and number", billCity: "City", billPsc: "Postcode", billCountry: "Country",
             billFirma: "Company name", billIco: "Company ID (IČO)", billOptional: "(optional)", billCompanyH: "Buying for a company",
@@ -9217,6 +9235,7 @@ var TPL_GEO = {
             lyricsChanges: 0, lyricsWait: 0, lyricsWaitAt: 0, lyricsNote: "",
             lyricsState: "ceka", lyricsApprovedAt: 0,
             addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0, priplatky: null,
+            cardFotoUrl: "", motifSrv: false,
             plays: { a: 0, b: 0 }, bonus: 0,
             review: null, published: 0, langVer: null, addonLangIdx: 2,
             cardSizeIdx: null, cardSize: "", refCode: pvGenRefCode(), billing: null,
@@ -9263,7 +9282,6 @@ var TPL_GEO = {
         var pvLvState = "";
         var pvPlayers = [];
         var pvTickTimer = null;
-        var pvPhotoUrl = "";
 
         function pvStopPlayers() {
           for (var i = 0; i < pvPlayers.length; i++) {
@@ -9291,12 +9309,20 @@ var TPL_GEO = {
             : ' autoplay preload="auto"';
           return '<div class="pv-mascot pv-mascot-' + state + '" aria-hidden="true"><video src="' + src + '" muted loop playsinline' + attrs + '></video></div>';
         }
-        function pvMakePlayer(src, label, sub) {
+        /* neutrální vizuál přehrávačů skutečné zakázky: motiv
+           kartičky z objednávky (když ho záznam zakázky zná), jinak
+           maskot MNOK — demo fotka páru z ukázkové písničky se
+           u skutečné zakázky nesmí ukázat nikdy */
+        function pvCoverFor(rec) {
+          if (rec && rec.motifSrv && typeof rec.motif === "number" && TEMPLATES[rec.motif]) return tplSrc(rec.motif);
+          return "assets/maskot-svist.jpg";
+        }
+        function pvMakePlayer(src, label, sub, cover) {
           var t = pvT();
           var root = document.createElement("div");
           root.className = "pv-player";
           root.innerHTML =
-            '<img class="pv-cover" src="' + PV_SONG.cover + '" alt="" loading="lazy" />' +
+            '<img class="pv-cover" src="' + pvEsc(cover || PV_SONG.cover) + '" alt="" loading="lazy" />' +
             '<div class="pv-player-main">' +
               '<div class="pv-player-title">' + pvEsc(label) + "</div>" +
               '<div class="pv-player-sub">' + pvEsc(sub) + "</div>" +
@@ -9443,23 +9469,15 @@ var TPL_GEO = {
         }
         function pvChoicesHtml(rec) {
           var t = pvT();
-          var motifs = "";
-          for (var i = 0; i < PV_MOTIFS.length; i++) {
-            var idx = PV_MOTIFS[i];
-            motifs += '<button type="button" class="pv-motif wm' + (rec.motif === idx ? " selected" : "") + '" data-motif="' + idx + '">' +
-              '<img src="' + tplSrc(idx) + '" alt="" loading="lazy" /><span class="pv-motif-check">✓</span>' +
-              '<span class="pv-motif-name">' + pvEsc(tplName(idx)) + "</span></button>";
-          }
-          return '<div class="pv-card"><h3>' + t.motifH + "</h3><p>" + t.motifP + "</p>" +
-            '<div class="pv-motifs">' + motifs + "</div></div>" +
-            '<div class="pv-card"><h3>' + t.photoH + "</h3><p>" + t.photoP + "</p>" +
-            '<div class="pv-photo-row">' +
-              '<img class="pv-photo-thumb' + (pvPhotoUrl ? " show" : "") + '" id="pv-photo-thumb"' + (pvPhotoUrl ? ' src="' + pvPhotoUrl + '"' : "") + ' alt="" />' +
-              '<label class="ed-photo-btn" for="pv-photo">' + (rec.photo ? t.changePhoto : t.photoBtn) + "</label>" +
-              '<input type="file" id="pv-photo" accept="image/*,.heic,.heif" />' +
-              '<span class="pv-photo-name' + (rec.photo ? " is-ok" : "") + '" id="pv-photo-name">' + (rec.photo ? pvEsc(t.photoOk + rec.photo) : t.photoNone) + "</span>" +
-            "</div></div>" +
-            '<div class="pv-card"><h3>' + t.streamH + "</h3><p>" + t.streamP + "</p>" +
+          /* Milanovo pravidlo (30. 12. 2026): návrhář kartičky na hub
+             NEPATŘÍ — motiv i fotka kartičky se vybírají výhradně
+             v objednávce na hlavní stránce a stažitelná kartička se
+             skládá ze záznamu zakázky u workeru (karticka). Tady proto
+             žádný výběr motivu ani nahrávání fotky ke kartičce není;
+             zůstává jen volba zveřejnění (fotka na OBAL singlu se
+             nahrává až v kroku zaplaceno u volby verze — to je jiná
+             věc než kartička) a dokoupení příplatků. */
+          return '<div class="pv-card"><h3>' + t.streamH + "</h3><p>" + t.streamP + "</p>" +
             '<label class="pv-switch-row"><span class="pv-switch-text"><strong>' + t.streamToggle + "</strong><small>" + t.streamToggleSub + "</small></span>" +
             '<span class="pv-switch"><input type="checkbox" id="pv-stream-toggle"' + (rec.stream ? " checked" : "") + '><span class="pv-track" aria-hidden="true"></span></span></label></div>' +
             pvAddonsHtml(rec, "pre");
@@ -9524,7 +9542,7 @@ var TPL_GEO = {
           var rows = '<div class="sum-row"><span>' + t.sumLength + "</span><span>" + pvEsc(lenLabel(L)) + "</span></div>" +
             '<div class="sum-row"><span>' + t.sumVersion + '</span><span id="pv-sum-version">' + (rec.pick ? (rec.pick === "a" ? t.verA : t.verB) : t.versionNone) + "</span></div>" +
             '<div class="sum-row"><span>' + t.sumMotif + '</span><span id="pv-sum-motif">' + pvEsc(tplName(rec.motif)) + "</span></div>" +
-            '<div class="sum-row"><span>' + t.sumPhoto + '</span><span id="pv-sum-photo">' + (rec.photo ? pvEsc(t.photoYes + rec.photo) : t.photoNo) + "</span></div>" +
+            '<div class="sum-row"><span>' + t.sumPhoto + '</span><span id="pv-sum-photo">' + (rec.cardFotoUrl ? t.photoOrderYes : t.photoNo) + "</span></div>" +
             '<div class="sum-row"><span>' + t.sumStream + '</span><span id="pv-sum-stream">' + (rec.stream ? t.yes : t.no) + "</span></div>";
           return '<div class="pv-card pv-pay"><h3>' + t.payH1 + "</h3>" + rows +
             '<div class="sum-total"><span>' + t.sumTotal + '</span><span class="total">' + pvTotalText(rec) + "</span></div>" +
@@ -9563,7 +9581,13 @@ var TPL_GEO = {
         }
         function pvListenHtml(rec, st) {
           var t = pvT();
-          var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
+          /* název písničky: u skutečné zakázky VÝHRADNĚ název ze
+             záznamu zakázky (pisnicka.nazev přes synchronizaci);
+             demo název ukázkové písničky smí vidět jen ukázkový
+             náhled. Bez názvu neutrální „Vaše písnička" (Milanova
+             výtka 30. 12. 2026: hub u zakázky o Maxovi ukazoval
+             demo název „Tahle noc je naše"). */
+          var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs) : t.songYours);
           return pvStepsHtml(t, 2) +
             '<div class="pv-head"><div class="pv-mascot-head">' + pvMascotSvg("celebrate") + "</div><h2>" + t.listenH + (rec.demo ? '<span class="pv-demo-badge">' + t.demoBadge + "</span>" : "") + "</h2>" +
             "<p><strong>„" + pvEsc(title) + "“</strong> — " + t.listenP + "</p></div>" +
@@ -9817,7 +9841,7 @@ var TPL_GEO = {
         function pvCardQrHtml(rec, paid) {
           var t = pvT();
           var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
-          var photoSrc = pvPhotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif));
+          var photoSrc = rec.cardFotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif)); /* fotka výhradně z objednávky (záznam zakázky u workeru); bez ní ukázková fotka motivu */
           var prev = '<div class="pv-cardprev"><img class="pv-cp-motif" src="' + tplSrc(rec.motif) + '" alt="" />';
           if (geo) {
             var gw = geo[0], gq = geo[1];
@@ -9890,7 +9914,7 @@ var TPL_GEO = {
             x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, dx, dy, dw, dh);
           }
           var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
-          var photoSrc = pvPhotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif));
+          var photoSrc = rec.cardFotoUrl || (typeof tplPhoto === "function" ? tplPhoto(rec.motif) : tplSrc(rec.motif)); /* fotka výhradně z objednávky (záznam zakázky u workeru); bez ní ukázková fotka motivu */
           return Promise.all([load(tplSrc(rec.motif)), load(photoSrc), load(pvQrSvgUrl(rec), true)]).then(function (ims) {
             cover(ims[0], 0, 0, W, H);
             if (geo) {
@@ -10113,6 +10137,40 @@ var TPL_GEO = {
               };
               if (!r.owned || r.owned.karaoke !== ow.karaoke || r.owned.pdf !== ow.pdf) r.owned = ow;
             }
+            /* kartička zakázky: motiv i fotka se skládají VÝHRADNĚ ze
+               záznamu zakázky u workeru (zákazník je zvolil v
+               objednávce na hlavní stránce; hub žádnou volbu nemá).
+               Server je autorita — co je v záznamu, to stránka
+               použije, i kdyby lokální záznam měl cokoli jiného. */
+            if (data.karticka) {
+              var kk = data.karticka;
+              if (typeof kk.motiv === "number" && TEMPLATES[kk.motiv]) {
+                if (r.motif !== kk.motiv) { r.motif = kk.motiv; zmena = true; }
+                if (!r.motifSrv) { r.motifSrv = true; zmena = true; }
+              } else if (r.motifSrv) { r.motifSrv = false; zmena = true; }
+              var kf = typeof kk.fotoUrl === "string" ? kk.fotoUrl : "";
+              if ((r.cardFotoUrl || "") !== kf) { r.cardFotoUrl = kf; zmena = true; }
+            }
+            /* fakturační údaje z objednávky: fakturační formulář
+               platby se z nich předvyplní, aby zákazník údaje nepsal
+               znovu (Milanovo pravidlo 30. 12. 2026). Doplňují se
+               jen prázdná lokální pole — co si zákazník na stránce
+               sám upravil, server nepřepíše. */
+            if (data.fakturace) {
+              var fb = (r.billing && typeof r.billing === "object") ? r.billing : null;
+              var fbp = ["jmeno", "ulice", "mesto", "psc", "zeme", "firma", "ico"];
+              var fMa = fb && fbp.some(function (k) { return String(fb[k] || "").trim(); });
+              var sMa = fbp.some(function (k) { return String(data.fakturace[k] || "").trim(); });
+              if (sMa && !fMa) {
+                r.billing = {
+                  jmeno: data.fakturace.jmeno || "", ulice: data.fakturace.ulice || "",
+                  mesto: data.fakturace.mesto || "", psc: data.fakturace.psc || "",
+                  zeme: data.fakturace.zeme || "", firma: data.fakturace.firma || "",
+                  ico: data.fakturace.ico || "", firmaOn: !!data.fakturace.firma
+                };
+                zmena = true;
+              }
+            }
             if (zmena) {
               pvPutRec(pvEmail, r);
               pvRender();
@@ -10135,7 +10193,7 @@ var TPL_GEO = {
             '<p class="pv-note">' + t.paidForever + "</p></div>" +
             pvCardQrHtml(rec, true) +
             pvPubHtml(rec) +
-            '<div class="pv-card"><h3>' + t.cardNow + "</h3><p><strong>" + pvEsc(tplName(rec.motif)) + "</strong>" + (rec.cardSize ? " · " + pvEsc(rec.cardSize) : "") + (rec.photo ? " · " + pvEsc(rec.photo) : "") + "</p></div>" +
+            '<div class="pv-card"><h3>' + t.cardNow + "</h3><p><strong>" + pvEsc(tplName(rec.motif)) + "</strong>" + (rec.cardSize ? " · " + pvEsc(rec.cardSize) : "") + (rec.cardFotoUrl ? " · " + t.photoOrderYes : "") + "</p></div>" +
             pvAddonsHtml(rec, "post") +
             pvLvHtml(rec) +
             pvReviewHtml(rec) +
@@ -10156,7 +10214,9 @@ var TPL_GEO = {
         /* PDF s textem písně se skládá přímo v prohlížeči: text se vykreslí
            na plátno (zvládne českou diakritiku) a vloží do PDF jako obrázek */
         function pvLyricsPdfBlob(rec) {
-          var title = rec.songTitle || (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs);
+          /* demo název jen pro ukázkový náhled; skutečná zakázka bez
+             názvu v záznamu dostane neutrální „Vaše písnička" */
+          var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs) : (currentLang === "en" ? "Your song" : "Vaše písnička"));
           var lyrics = rec.lyrics || (rec.demo ? (currentLang === "en" ? PV_LYRICS.en : PV_LYRICS.cs) : "");
           var W = 1240, H = 1754;
           var c = document.createElement("canvas");
@@ -10239,13 +10299,17 @@ var TPL_GEO = {
              přednost; ukázka z webu (PV_SONG) se hraje jen u demo
              záznamu a dokud obchod vyrobené verze nezapsal */
           var maVlastni = !!(rec.songA && rec.songB);
-          var title = rec.songTitle || (maVlastni ? "" : (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs));
+          /* demo název i demo obal smí vidět jen ukázkový náhled;
+             skutečná zakázka má název ze svého záznamu (nebo žádný)
+             a neutrální vizuál z pvCoverFor */
+          var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs) : "");
+          var cover = (!rec.demo && maVlastni) ? pvCoverFor(rec) : PV_SONG.cover;
           var cfgs = [
             { key: "a", src: rec.songA || PV_SONG.a, label: title ? t.verA + " — " + title : t.verA },
             { key: "b", src: rec.songB || PV_SONG.b, label: title ? t.verB + " — " + title : t.verB }
           ];
           cfgs.forEach(function (cfg, i) {
-            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub);
+            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub, cover);
             wrap.appendChild(root);
             if (withPick) wrap.appendChild(pvPickRowEl(rec, cfg.key));
             var pl = pvPlayers[pvPlayers.length - 1];
@@ -10283,8 +10347,8 @@ var TPL_GEO = {
           var st = pvLvStateOf(rec);
           if (st !== "lv-listen" && st !== "lv-paid") return;
           var t = pvT();
-          var title = currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs;
-          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub));
+          var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs) : t.songYours);
+          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub, rec.demo ? PV_SONG.cover : pvCoverFor(rec)));
           /* jazyková verze má stejný limit volných přehrání jako hlavní
              písnička — vlastní počítadlo, stejně tvrdý limit */
           if (st === "lv-listen") {
@@ -10366,7 +10430,7 @@ var TPL_GEO = {
         }
         function pvBindSwitch() {
           var sw = document.getElementById("pv-switch");
-          if (sw) sw.addEventListener("click", function () { pvEmail = ""; pvPhotoUrl = ""; pvRender(); pvEl.scrollTop = 0; });
+          if (sw) sw.addEventListener("click", function () { pvEmail = ""; pvRender(); pvEl.scrollTop = 0; });
         }
         function pvBindGate() {
           var form = document.getElementById("pv-gate-form");
@@ -10453,34 +10517,9 @@ var TPL_GEO = {
           pvBindSwitch();
           pvBindShare(rec);
           var t = pvT();
-          var motifBtns = pvBody.querySelectorAll(".pv-motif");
-          for (var i = 0; i < motifBtns.length; i++) {
-            motifBtns[i].addEventListener("click", function () {
-              var r = pvGetRec(pvEmail); if (!r) return;
-              r.motif = parseInt(this.getAttribute("data-motif"), 10);
-              pvPutRec(pvEmail, r);
-              var bs = pvBody.querySelectorAll(".pv-motif");
-              for (var j = 0; j < bs.length; j++) bs[j].classList.toggle("selected", parseInt(bs[j].getAttribute("data-motif"), 10) === r.motif);
-              var sm = document.getElementById("pv-sum-motif"); if (sm) sm.textContent = tplName(r.motif);
-            });
-          }
-          var photoInp = document.getElementById("pv-photo");
-          if (photoInp) photoInp.addEventListener("change", function () {
-            var f = photoInp.files && photoInp.files[0];
-            if (!f) return;
-            var r = pvGetRec(pvEmail); if (!r) return;
-            r.photo = f.name;
-            pvPutRec(pvEmail, r);
-            if (pvPhotoUrl) { try { URL.revokeObjectURL(pvPhotoUrl); } catch (e) {} }
-            pvPhotoUrl = "";
-            try { pvPhotoUrl = URL.createObjectURL(f); } catch (e) {}
-            var th = document.getElementById("pv-photo-thumb");
-            if (th) { th.src = pvPhotoUrl; th.classList.toggle("show", !!pvPhotoUrl); }
-            var nm = document.getElementById("pv-photo-name");
-            if (nm) { nm.textContent = t.photoOk + f.name; nm.classList.add("is-ok"); }
-            var sp = document.getElementById("pv-sum-photo");
-            if (sp) sp.textContent = t.photoYes + f.name;
-          });
+          /* výběr motivu a nahrávání fotky kartičky tu záměrně NENÍ —
+             kartička se skládá z objednávky (záznam zakázky), viz
+             pvChoicesHtml */
           var pickBtns = pvBody.querySelectorAll(".pv-pick-btn");
           for (var p = 0; p < pickBtns.length; p++) {
             pickBtns[p].addEventListener("click", function () {
