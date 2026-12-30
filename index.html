@@ -2223,7 +2223,7 @@
                     <input type="text" id="f-partner-code" placeholder="Např. MNOK-001-7X4Q" autocomplete="off" />
                     <button type="button" class="btn btn-ghost btn-small" id="partner-apply">Ověřit kód</button>
                   </div>
-                  <span class="hint">Osobní kód z kartičky, kterou dostanete v partnerské prodejně. Zadejte ho tady nebo v košíku — cena písničky se vám sníží na cenu přes prodejnu (např. <span data-pk="partner">250 Kč</span>). Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze celé a zaplatíte, až když se vám písnička bude líbit. Kód platí na jednu písničku a nejde kombinovat s poukazem.</span>
+                  <span class="hint" id="partner-hint">Osobní kód z kartičky, kterou dostanete v partnerské prodejně. Zadejte ho tady nebo v košíku — cena písničky se vám sníží na cenu přes prodejnu (např. <span data-pk="partner">250 Kč</span>). Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze celé a zaplatíte, až když se vám písnička bude líbit. Kód platí na jednu písničku a nejde kombinovat s poukazem.</span>
                   <p class="vch-msg" id="partner-msg" hidden></p>
                 </div>
                 <div class="form-error" id="photo-error" role="alert">
@@ -2856,6 +2856,9 @@
           "V okénku motivu je ukázková fotka, ať je vidět, jak bude kartička vypadat — na té vaší tam bude vaše vlastní fotka. Každý motiv má jedno místo pro QR kód — rámeček v kresbě, nebo okénko v pravém dolním rohu — a přesně tam bude QR kód s vaší písničkou.": "V okienku motívu je ukážková fotka, aby bolo vidieť, ako bude kartička vyzerať — na tej vašej tam bude vaša vlastná fotka. Každý motív má jedno miesto pre QR kód — rámček v kresbe, alebo okienko v pravom dolnom rohu — a presne tam bude QR kód s vašou pesničkou.",
           "Vybraný motiv:": "Vybraný motív:",
           "Motiv ": "Motív ",
+          "K zaplacení teď: <strong>": "Na zaplatenie teraz: <strong>",
+          " zaplatíte až po poslechu, a jen když se vám písnička bude líbit.": " zaplatíte až po vypočutí, a len keď sa vám pesnička bude páčiť.",
+          "</strong> — celou písničku uděláme rovnou za vás.": "</strong> — celú pesničku urobíme rovno za vás.",
           "Sleva za doporučení — písnička č. ": "Zľava za odporúčanie — pesnička č. ",
           ", po poslechu": ", po vypočutí",
           "Kamarád nebo známý od nás dostane slevu ": "Kamarát alebo známy od nás dostane zľavu ",
@@ -5362,9 +5365,9 @@ var TPL_GEO = {
             + '</div>'
             + '<p class="cart-mode-now">' + (isFree
               ? (en ? "To pay now: <strong>" + cartFmt(0, calc.eur) + "</strong> — you pay " + lineTotal + " only after listening, and only if you like the song."
-                    : "K zaplacení teď: <strong>" + cartFmt(0, calc.eur) + "</strong> — " + lineTotal + " zaplatíte až po poslechu, a jen když se vám písnička bude líbit.")
+                    : SKT("K zaplacení teď: <strong>") + cartFmt(0, calc.eur) + "</strong> — " + lineTotal + SKT(" zaplatíte až po poslechu, a jen když se vám písnička bude líbit."))
               : (en ? "To pay now: <strong>" + lineTotal + "</strong> — we make the whole song for you right away."
-                    : "K zaplacení teď: <strong>" + lineTotal + "</strong> — celou písničku uděláme rovnou za vás.")) + '</p>'
+                    : SKT("K zaplacení teď: <strong>") + lineTotal + SKT("</strong> — celou písničku uděláme rovnou za vás.")) + '</p>'
             + '</div>';
           var title = (en ? "Song no. " : SKT("Písnička č. ")) + (i + 1) + (it.forWhom ? " — " + cartEsc(it.forWhom) : "");
           /* malý náhled motivu kartičky u položky — ať je vidět, která
@@ -7896,6 +7899,21 @@ navSamples: "Ukážky",
           if (priceSecure) priceSecure.innerHTML = en ? "<p><strong>Secure card payment via Stripe</strong> — Visa, Mastercard, Apple Pay and Google Pay. Your card details never reach us. And <strong>from every sale we contribute</strong> through Stripe Climate to removing CO₂ from the atmosphere.</p>" : SKT("<p><strong>Bezpečná platba kartou přes Stripe</strong> — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. A <strong>z každého prodeje přispíváme</strong> přes Stripe Climate na odstraňování CO₂ z atmosféry.</p>");
           var streamNote = document.getElementById("stream-note");
           if (streamNote) streamNote.textContent = en ? "Free publishing: we guarantee to publish your full song on our MNOKmusic YouTube channel, under MNOK. On request we will also submit it for release on Spotify, Apple Music and other platforms — but acceptance is up to the platforms, so we cannot guarantee publishing there. We will send the YouTube link right after publishing, and links to other platforms once they approve the song (usually 1–10 days)." : SKT("Zveřejnění zdarma: celou písničku vám zaručeně zveřejníme na našem YouTube kanálu MNOKmusic, pod značkou MNOK. Na přání ji navíc odešleme k vydání na Spotify, Apple Music a další platformy — jestli ji přijmou, rozhodují ale platformy, takže jejich zveřejnění zaručit nemůžeme. Odkaz na YouTube pošleme hned po zveřejnění, odkazy na další platformy podle jejich schválení (obvykle 1–10 dní).");
+          /* popisky partnerského kódu: slovensky jen pro SK, jinak původní čeština (i pro EN — dosavadní chování) */
+          var pLab = document.querySelector('label[for="f-partner-code"]');
+          if (pLab) pLab.textContent = currentLang === "sk" ? "Kód z predajne (napr. z kvetinárstva)" : "Kód z prodejny (např. z květinářství)";
+          var pBtn = document.getElementById("partner-apply");
+          if (pBtn) pBtn.textContent = currentLang === "sk" ? "Overiť kód" : "Ověřit kód";
+          var pHint = document.getElementById("partner-hint");
+          if (pHint) { pHint.innerHTML = currentLang === "sk" ? 'Osobný kód z kartičky, ktorú dostanete v partnerskej predajni. Zadajte ho tu alebo v košíku — cena pesničky sa vám zníži na cenu cez predajňu (napr. <span data-pk="partner">250 Kč</span>). Platí sa bežným postupom: najprv zdarma schválite text, vypočujete si obe verzie celé a zaplatíte, až keď sa vám pesnička bude páčiť. Kód platí na jednu pesničku a nemožno ho kombinovať s poukazom.' : 'Osobní kód z kartičky, kterou dostanete v partnerské prodejně. Zadejte ho tady nebo v košíku — cena písničky se vám sníží na cenu přes prodejnu (např. <span data-pk="partner">250 Kč</span>). Platí se běžným postupem: nejdřív zdarma schválíte text, poslechnete si obě verze celé a zaplatíte, až když se vám písnička bude líbit. Kód platí na jednu písničku a nejde kombinovat s poukazem.'; if (typeof fillPrices === "function") fillPrices(); }
+          var cpLab = document.getElementById("cart-partner-label");
+          if (cpLab) cpLab.textContent = currentLang === "sk" ? "Kód z predajne — z kartičky" : "Kód z prodejny — z kartičky";
+          var cpBtn = document.getElementById("cart-partner-apply");
+          if (cpBtn) cpBtn.textContent = currentLang === "sk" ? "Použiť kód" : "Použít kód";
+          var fpIn = document.getElementById("f-partner-code");
+          if (fpIn) fpIn.placeholder = currentLang === "sk" ? "Napr. MNOK-001-7X4Q" : "Např. MNOK-001-7X4Q";
+          var cpIn = document.getElementById("cart-partner-code");
+          if (cpIn) cpIn.placeholder = currentLang === "sk" ? "Napr. MNOK-001-XXXX" : "Např. MNOK-001-XXXX";
           /* právní sekce: viditelná vždy jen verze v aktuálním jazyce */
           document.querySelectorAll(".legal-cs").forEach(function (el) { el.style.display = currentLang === "cs" ? "" : "none"; });
           document.querySelectorAll(".legal-en").forEach(function (el) { el.style.display = en ? "" : "none"; });
