@@ -186,5 +186,73 @@ var ZAPLACENO = true;
   }
 })();
 </script>
+
+<script>
+/* SERVEROVE POCITADLO POSLECHU PRED ZAPLACENIM (30. 12. 2026):
+   limit max 2 prehrani kazde verze pred zaplacenim pocita SERVER
+   (zaznam zakazky u workeru), ne prohlizec - zkopirovani odkazu na
+   jiny mobil/prohlizec pocitadlo nevynuluje (drive se pocitalo jen
+   lokalne a slo to obejit). Dokud neni zaplaceno, si prehravac pred
+   kazdym spustenim od zacatku vyzada povoleni od workeru
+   (POST /api/zakaznik/akce, akce "poslech"); nad limit worker vrati
+   zamitnuti a prehravac se nespusti. Pauza a pokracovani uprostred
+   se nepocita. Po zaplaceni (ZAPLACENO / potvrzeni workerem) se
+   nepocita nic. Pri vypadku spojeni rozhodne zalozni lokalni
+   pocitadlo v tomto prohlizeci. */
+(function () {
+  if (typeof ZAPLACENO !== "undefined" && ZAPLACENO) return;
+  var emailZak = (typeof EMAIL !== "undefined" && EMAIL) ? EMAIL : "";
+  if (typeof CISLO === "undefined" || !CISLO || !emailZak) return;
+  var WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
+  var LIMIT = 2;
+  var odemceno = false;
+  fetch(WORKER + "/api/zakaznik?kod=" + encodeURIComponent(CISLO) + "&email=" + encodeURIComponent(emailZak))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.zaplaceno) odemceno = true; })
+    .catch(function () {});
+  function hlaseni(a) {
+    var p = a.parentNode.querySelector(".poslech-konec");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "note poslech-konec";
+      p.style.color = "#ffb3b3";
+      a.parentNode.insertBefore(p, a.nextSibling);
+    }
+    p.textContent = "Poslech zdarma už máte vyčerpaný — po zaplacení se vám písnička odemkne napořád, k poslechu i ke stažení.";
+  }
+  function pust(a) { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  function hlidej(a, verze) {
+    var counted = false, busy = false, povoleno = false;
+    a.addEventListener("play", function () {
+      if (odemceno || povoleno) return;
+      if (counted) { povoleno = true; return; }
+      try { a.pause(); } catch (e) {}
+      if (busy) return;
+      busy = true;
+      fetch(WORKER + "/api/zakaznik/akce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kod: CISLO, email: emailZak, akce: "poslech", verze: verze })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, j: j || {} }; });
+      }).then(function (res) {
+        busy = false;
+        if (res.status === 200 && res.j.povoleno === true) { counted = true; povoleno = true; pust(a); }
+        else hlaseni(a);
+      }).catch(function () {
+        busy = false;
+        var k = "mnokPoslech:" + CISLO + ":" + verze, n = 0;
+        try { n = parseInt(localStorage.getItem(k) || "0", 10) || 0; } catch (e) {}
+        if (n >= LIMIT) { hlaseni(a); return; }
+        try { localStorage.setItem(k, String(n + 1)); } catch (e) {}
+        counted = true; povoleno = true; pust(a);
+      });
+    });
+    a.addEventListener("ended", function () { counted = false; povoleno = false; });
+  }
+  var aud = document.querySelectorAll("audio");
+  for (var i = 0; i < aud.length; i++) hlidej(aud[i], i === 0 ? "a" : "b");
+})();
+</script>
 </body>
 </html>
