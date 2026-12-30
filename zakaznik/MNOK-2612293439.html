@@ -184,7 +184,7 @@ var ZAPLACENO = false;
    pocitadlo v tomto prohlizeci. */
 (function () {
   if (typeof ZAPLACENO !== "undefined" && ZAPLACENO) return;
-  var emailZak = (typeof EMAIL !== "undefined" && EMAIL) ? EMAIL : "";
+  var emailZak = (typeof EMAIL !== "undefined" && EMAIL) ? EMAIL : "milankocmanek@seznam.cz";
   if (typeof CISLO === "undefined" || !CISLO || !emailZak) return;
   var WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
   var LIMIT = 2;
