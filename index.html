@@ -919,7 +919,7 @@
         box-shadow: inset 0 1px 0 rgba(160, 220, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35);
       }
       .pv-player img.pv-cover { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; flex: none; }
-      .pv-player .pv-coverwrap { position: relative; width: 76px; height: 114px; border-radius: 12px; overflow: hidden; flex: none; background: #0d1830; border: 1.5px solid var(--line); }
+      .pv-player .pv-coverwrap { position: relative; width: 76px; height: 114px; border-radius: 12px; overflow: hidden; flex: none; background: #0d1830; border: 1.5px solid var(--line); container-type: inline-size; }
       .pv-player .pv-coverwrap img.pv-cw-motif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .pv-player .pv-coverwrap img.pv-cw-photo { position: absolute; object-fit: cover; }
       .pv-player .pv-coverwrap img.pv-cw-qr { position: absolute; background: #fff; border-radius: 5%; aspect-ratio: 1 / 1; }
@@ -1117,7 +1117,15 @@
          a QR kód stránky — před zaplacením s vodoznakem, po zaplacení
          se stejný náhled odemkne ke stažení hotové kartičky */
       .pv-cardqr { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
-      .pv-cardprev { position: relative; width: 228px; max-width: 62vw; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); flex: none; background: #0d1830; }
+      .pv-cardprev { position: relative; width: 228px; max-width: 62vw; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); flex: none; background: #0d1830; container-type: inline-size; }
+      /* vlastní texty kartičky (nadpis + věnování) v náhledu i v miniatuře
+         u přehrávačů: desky a pozice jako v editoru a na dodané kartičce —
+         nadpis nahoře v motivu, věnování v pásu pod oknem fotky, nikdy přes
+         fotku ani přes QR. Velikosti písma v cqw = poměr z plátna 1000×1500,
+         počítá je pvCardOverlayHtml. */
+      .pv-cp-title { position: absolute; left: 50%; top: 11.5%; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1; padding: 2.1cqw 3.6cqw; border-radius: 999px; pointer-events: none; }
+      .pv-cp-ded { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; pointer-events: none; }
+      .pv-cp-ded span { white-space: nowrap; line-height: 1.28; padding: 0.9cqw 2.9cqw; border-radius: 999px; }
       .pv-cardprev img.pv-cp-motif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .pv-cardprev img.pv-cp-photo { position: absolute; object-fit: cover; }
       .pv-cardprev img.pv-cp-qr { position: absolute; background: #fff; border-radius: 5%; aspect-ratio: 1 / 1; }
@@ -10797,6 +10805,7 @@ brandSub: "súkromná stránka vašej pesničky",
             lyricsState: "ceka", lyricsApprovedAt: 0,
             addons: { karaoke: 0, pdf: 0 }, owned: null, paidAt: 0, priplatky: null,
             cardFotoUrl: "", motifSrv: false,
+            cardTitle: "", cardText: "", cardText2: "", cardColor: "", cardFont: "",
             plays: { a: 0, b: 0 }, bonus: 0,
             review: null, published: 0, langVer: null, addonLangIdx: 2,
             cardSizeIdx: null, cardSize: "", refCode: pvGenRefCode(), billing: null,
@@ -10905,6 +10914,9 @@ brandSub: "súkromná stránka vašej pesničky",
                 html += '<img class="pv-cw-qr" src="' + pvQrSvgUrl(rec) + '" alt="" loading="lazy" style="left:' + ((gq[0] + (gq[2] - sideW) / 2) * 100) + "%;top:" + ((gq[1] + (gq[3] - sideH) / 2) * 100) + "%;width:" + (sideW * 100) + '%" />';
               }
             }
+            /* i miniatura nese vlastní texty kartičky (nadpis a
+               věnování), stejně jako velký náhled a dodaná kartička */
+            html += pvCardOverlayHtml(rec);
             return html + "</div>";
           }
           return '<img class="pv-cover" src="' + pvEsc(cover || PV_SONG.cover) + '" alt="" loading="lazy" />';
@@ -11591,6 +11603,157 @@ brandSub: "súkromná stránka vašej pesničky",
         var PV_WORKER = "https://mnok-partner.mnokpisnicky.workers.dev";
         function pvPageUrl(rec) { return "https://mnokmusic.com/?kod=" + encodeURIComponent(rec.code) + "#nahled"; }
         function pvQrSvgUrl(rec) { return PV_WORKER + "/api/qr-svg?d=" + encodeURIComponent(pvPageUrl(rec)) + "&v=2"; }
+        /* ---- vlastní texty kartičky (nadpis a věnování ze záznamu
+           zakázky u workeru): hub je dřív vůbec nekreslil — ani v náhledu
+           na stránce a v miniaturách u přehrávačů, ani na plátně pro
+           stažení PDF/PNG — ač je dodaná kartička z výroby nese (nález
+           Milana 30. 12. 2026, objednávka MNOK-2612306262: nadpis
+           „Pesnička pre DAVIDKA", věnování „VŠETKO NAJLEPŠIE /
+           k narodeninám"). Geometrie i styl přesně podle editoru
+           (edDraw) a výrobního skriptu dodané kartičky: nadpis na desce
+           uprostřed ve výšce 11,5 % kartičky (horní volný pás motivu),
+           věnování na vlastních deskách v pásu pod oknem fotky
+           (TPL_GEO[2], jinak výchozí pás editoru) — texty nikdy neleží
+           přes okno fotky (obličeje) ani přes QR kód. ---- */
+        var PV_CARD_COLORS = { "Zlatá": "#c9920e", "Bílá": "#ffffff", "Černá": "#211d18", "Růžová": "#e75480", "Modrá": "#2b6cb0", "Červená": "#d43a2f" };
+        function pvNormCardText(s) { return (typeof s === "string" ? s : "").replace(/\s+/g, " ").trim(); }
+        function pvCardFontCss(style, size, unit) {
+          unit = unit || "px";
+          if (style === "Elegantní psací") return "italic 600 " + size + unit + " Georgia, 'Times New Roman', serif";
+          if (style === "Hravé dětské") return "700 " + size + unit + " 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive";
+          if (style === "Tučné nadpisové") return "800 " + size + unit + " 'Bricolage Grotesque', Archivo, sans-serif";
+          return "500 " + size + unit + " Archivo, sans-serif";
+        }
+        function pvCardTextData(rec) {
+          var colorName = rec.cardColor || "";
+          var ink = PV_CARD_COLORS[colorName] || "#ffffff";
+          var lines = [];
+          if (rec.cardText) lines.push(rec.cardText);
+          if (rec.cardText2) lines.push(rec.cardText2);
+          var m = /(\d+)/.exec(rec.cardSize || "");
+          var w = m ? parseInt(m[1], 10) : 15;
+          return {
+            title: rec.cardTitle || "", lines: lines, ink: ink, fontStyle: rec.cardFont || "",
+            titlePlate: ink === "#ffffff" ? "rgba(10,8,14,0.45)" : "rgba(255,255,255,0.62)",
+            dedPlate: colorName === "Černá" ? "rgba(255,255,255,0.62)" : "rgba(15,12,20,0.45)",
+            sizeFactor: (w || 15) / 14.8
+          };
+        }
+        var pvMeasureCtx = null;
+        function pvMeasureText(text, fontCss) {
+          if (!pvMeasureCtx) pvMeasureCtx = document.createElement("canvas").getContext("2d");
+          pvMeasureCtx.font = fontCss;
+          return pvMeasureCtx.measureText(text).width;
+        }
+        /* pás věnování ve zlomcích výšky kartičky: TPL_GEO[2], jinak
+           výchozí pás editoru pod oknem fotky nad QR okénkem v rohu */
+        function pvCardDedBand(rec, geo) {
+          if (geo && geo[2]) return [geo[2][0], geo[2][1]];
+          var gw = geo ? geo[0] : [0.155, 0.245, 0.69, 0.375];
+          return [gw[1] + gw[3] + 0.02, 1 - (40 + 236) / 1350 - 0.012];
+        }
+        /* velikosti písma na plátno 1000×1500 stejně jako editor:
+           nadpis od 88 px v měřítku editoru (900) se zmenšuje, dokud se
+           nevejde na 82 % šířky; věnování od 900*0,051*sizeFactor, dokud
+           se řádky nevejdou na 88 % šířky a naskládané do pásu */
+        function pvCardTextSizes(rec, td, geo) {
+          var S = 1000 / 900;
+          var titleSize = 0;
+          if (td.title) {
+            titleSize = 88 * S;
+            while (titleSize > 30 * S && pvMeasureText(td.title, pvCardFontCss(td.fontStyle, titleSize)) > 820) titleSize -= 4 * S;
+          }
+          var dedSize = 0;
+          if (td.lines.length) {
+            dedSize = 900 * 0.051 * td.sizeFactor * S;
+            var band = pvCardDedBand(rec, geo), bandH = (band[1] - band[0]) * 1500;
+            while (dedSize > 20) {
+              var widest = 0;
+              td.lines.forEach(function (ln) { widest = Math.max(widest, pvMeasureText(ln, pvCardFontCss(td.fontStyle, dedSize))); });
+              var lh = Math.round(dedSize * 1.28) + 16 * S;
+              if (widest <= 880 && lh * td.lines.length + 12 * S * (td.lines.length - 1) <= bandH) break;
+              dedSize -= 2;
+            }
+          }
+          return { title: titleSize, ded: dedSize };
+        }
+        /* texty jako HTML vrstva přes složenou kartičku (náhled na
+           stránce i miniatura u přehrávačů); velikosti v cqw přepočtené
+           z plátna 1000 px (1 px = 0,1 cqw), rodič má container-type */
+        function pvCardOverlayHtml(rec) {
+          var td = pvCardTextData(rec);
+          if (!td.title && !td.lines.length) return "";
+          var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
+          var sizes = pvCardTextSizes(rec, td, geo);
+          var out = "";
+          if (td.title) {
+            out += '<span class="pv-cp-title" style="font:' + pvCardFontCss(td.fontStyle, sizes.title / 10, "cqw") + ";color:" + td.ink + ";background:" + td.titlePlate + '">' + pvEsc(td.title) + "</span>";
+          }
+          if (td.lines.length) {
+            var band = pvCardDedBand(rec, geo);
+            out += '<span class="pv-cp-ded" style="top:' + (band[0] * 100) + "%;height:" + ((band[1] - band[0]) * 100) + '%">';
+            td.lines.forEach(function (ln) {
+              out += '<span style="font:' + pvCardFontCss(td.fontStyle, sizes.ded / 10, "cqw") + ";color:" + td.ink + ";background:" + td.dedPlate + '">' + pvEsc(ln) + "</span>";
+            });
+            out += "</span>";
+          }
+          return out;
+        }
+        /* texty přímo na plátno hotové kartičky (stažení PDF/PNG):
+           stejná geometrie jako výrobní skript dodané kartičky */
+        function pvDrawCardTexts(x, rec, W, H, geo) {
+          var td = pvCardTextData(rec);
+          if (!td.title && !td.lines.length) return;
+          var S = W / 900, k = W / 1000;
+          var sizes = pvCardTextSizes(rec, td, geo);
+          function rr(rx, ry, rw, rh, r) {
+            x.beginPath();
+            if (x.roundRect) { x.roundRect(rx, ry, rw, rh, r); return; }
+            x.moveTo(rx + r, ry);
+            x.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+            x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+            x.arcTo(rx, ry + rh, rx, ry, r);
+            x.arcTo(rx, ry, rx + rw, ry, r);
+            x.closePath();
+          }
+          x.save();
+          x.textAlign = "center";
+          x.textBaseline = "middle";
+          if (td.title) {
+            var ts = sizes.title * k;
+            x.font = pvCardFontCss(td.fontStyle, ts);
+            var tw = x.measureText(td.title).width;
+            var pw = tw + 64 * S, ph = ts + 38 * S, cx = W / 2, cy = 0.115 * H;
+            x.fillStyle = td.titlePlate;
+            rr(cx - pw / 2, cy - ph / 2, pw, ph, ph / 2); x.fill();
+            x.shadowColor = "rgba(0,0,0,0.45)";
+            x.shadowBlur = 10 * S;
+            x.shadowOffsetY = 3 * S;
+            x.fillStyle = td.ink;
+            x.fillText(td.title, cx, cy);
+            x.shadowColor = "transparent";
+            x.shadowBlur = 0;
+            x.shadowOffsetY = 0;
+          }
+          if (td.lines.length) {
+            var band = pvCardDedBand(rec, geo);
+            var bTop = band[0] * H, bH = (band[1] - band[0]) * H;
+            var ds = sizes.ded * k;
+            x.font = pvCardFontCss(td.fontStyle, ds);
+            var lh = Math.round(ds * 1.28) + 16 * S;
+            var total = lh * td.lines.length + 12 * S * (td.lines.length - 1);
+            var yy = bTop + (bH - total) / 2;
+            td.lines.forEach(function (ln) {
+              var lw = x.measureText(ln).width;
+              x.fillStyle = td.dedPlate;
+              rr(W / 2 - (lw + 52 * S) / 2, yy, lw + 52 * S, lh, Math.min(lh / 2, 34 * S)); x.fill();
+              x.fillStyle = td.ink;
+              x.fillText(ln, W / 2, yy + lh / 2 + 2);
+              yy += lh + 12 * S;
+            });
+          }
+          x.restore();
+        }
         function pvCardQrHtml(rec, paid) {
           var t = pvT();
           var geo = (typeof TPL_GEO !== "undefined" && TPL_GEO[rec.motif]) || null;
@@ -11604,6 +11767,7 @@ brandSub: "súkromná stránka vašej pesničky",
               prev += '<img class="pv-cp-qr" src="' + pvQrSvgUrl(rec) + '" alt="QR" style="left:' + ((gq[0] + (gq[2] - sideW) / 2) * 100) + "%;top:" + ((gq[1] + (gq[3] - sideH) / 2) * 100) + "%;width:" + (sideW * 100) + '%" />';
             }
           }
+          prev += pvCardOverlayHtml(rec);
           if (!paid) prev += '<div class="pv-cp-wm"><span>' + t.cardPrevWm + "</span></div>";
           prev += "</div>";
           var col = '<div class="pv-qrcol"><div class="pv-qrbox"><img src="' + pvQrSvgUrl(rec) + '" alt="QR kód vaší stránky" /></div>' +
@@ -11680,6 +11844,10 @@ brandSub: "súkromná stránka vašej pesničky",
                 x.drawImage(ims[2], qx, qy, side, side);
               }
             }
+            /* vlastní texty kartičky (nadpis + věnování) patří i na
+               stahovanou kartičku — bez nich si zákazník z hubu stáhl
+               jen motiv s fotkou a QR (nález Milana 30. 12. 2026) */
+            pvDrawCardTexts(x, rec, W, H, geo);
             return c;
           });
         }
@@ -11996,6 +12164,14 @@ brandSub: "súkromná stránka vašej pesničky",
               } else if (r.motifSrv) { r.motifSrv = false; zmena = true; }
               var kf = typeof kk.fotoUrl === "string" ? kk.fotoUrl : "";
               if ((r.cardFotoUrl || "") !== kf) { r.cardFotoUrl = kf; zmena = true; }
+              /* vlastní texty kartičky (nadpis, oba řádky věnování, barva
+                 a styl písma, velikost) drží taky server — bez nich hub
+                 kartičku skládal bez textů, ač je zákazník v objednávce
+                 napsal a dodaná kartička je nese */
+              [["nadpis", "cardTitle"], ["venovani", "cardText"], ["venovani2", "cardText2"], ["barvaPisma", "cardColor"], ["stylPisma", "cardFont"], ["velikost", "cardSize"]].forEach(function (pr) {
+                var v = pvNormCardText(kk[pr[0]]);
+                if ((r[pr[1]] || "") !== v) { r[pr[1]] = v; zmena = true; }
+              });
             }
             /* volba zveřejnění z objednávky (oprava nálezu z nočního
                E2E testu, 30. 12. 2026): zákazník zveřejnění volí už
@@ -12864,6 +13040,8 @@ brandSub: "súkromná stránka vašej pesničky",
             motif: typeof k.motiv === "number" ? k.motiv : 0,
             motifSrv: typeof k.motiv === "number",
             cardFotoUrl: k.fotoUrl || "",
+            cardTitle: pvNormCardText(k.nadpis), cardText: pvNormCardText(k.venovani), cardText2: pvNormCardText(k.venovani2),
+            cardColor: k.barvaPisma || "", cardFont: k.stylPisma || "", cardSize: k.velikost || "",
             plays: { a: 0, b: 0 }, addons: { karaoke: 0, pdf: 0 },
             /* zakoupené příplatky a text pro PDF (oprava 30. 12. 2026):
                worker v režimu hosta posílá priplatky vždy a text písně
