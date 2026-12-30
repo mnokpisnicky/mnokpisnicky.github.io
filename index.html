@@ -10251,6 +10251,15 @@ var TPL_GEO = {
                zaplacená → lokální poslech se vrátí do výroby. */
             if (data.pisnicka) {
               var sp = data.pisnicka;
+              /* hlídka někdy zapíše adresy verzí na nativní doméně
+                 mnokpisnicky.github.io — z ní ale prohlížeč u tlačítek
+                 „Stáhnout MP3" atribut download ignoruje (jde o jinou
+                 doménu než stránka), takže by se soubor místo stažení
+                 jen otevřel k přehrání. Soubory jsou totožné i pod
+                 mnokmusic.com, adresy proto sjednocujeme na doménu
+                 stránky, kde stažení jedním klepnutím funguje. */
+              if (sp.a) sp.a = sp.a.replace("://mnokpisnicky.github.io/", "://mnokmusic.com/");
+              if (sp.b) sp.b = sp.b.replace("://mnokpisnicky.github.io/", "://mnokmusic.com/");
               if (sp.hotovo && sp.a && sp.b) {
                 if (r.songA !== sp.a) { r.songA = sp.a; zmena = true; }
                 if (r.songB !== sp.b) { r.songB = sp.b; zmena = true; }
