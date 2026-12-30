@@ -90,18 +90,19 @@
            jen na přepočet drobných částek v textu o doporučení */
         var CUR_RATES = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
         var LENGTHS = [
-          { cs: "1:30–4 minuty", en: "1:30–4 min" },
-          { cs: "2:30–3 minuty", en: "2:30–3 min" },
-          { cs: "3:30–4 minuty", en: "3:30–4 min" }
+          { cs: "1:30–4 minuty", en: "1:30–4 min", sk: "1:30–4 minúty" },
+          { cs: "2:30–3 minuty", en: "2:30–3 min", sk: "2:30–3 minúty" },
+          { cs: "3:30–4 minuty", en: "3:30–4 min", sk: "3:30–4 minúty" }
         ];
         var q = new URLSearchParams(window.location.search);
         var kod = (q.get("kod") || "").trim();
         var li = parseInt(q.get("delka"), 10);
         var en = q.get("jazyk") === "en";
+        var sk = q.get("jazyk") === "sk";
         var menaParam = (q.get("mena") || "").toUpperCase();
-        var orderCur = CUR_LINKS[menaParam] ? menaParam : (en ? "EUR" : "CZK");
+        var orderCur = CUR_LINKS[menaParam] ? menaParam : (en || sk ? "EUR" : "CZK");
         function fmtCurPage(n) {
-          try { return new Intl.NumberFormat(en ? "en-US" : "cs-CZ", { style: "currency", currency: orderCur, maximumFractionDigits: 0 }).format(n); }
+          try { return new Intl.NumberFormat(en ? "en-US" : sk ? "sk-SK" : "cs-CZ", { style: "currency", currency: orderCur, maximumFractionDigits: 0 }).format(n); }
           catch (e) { return n + " " + orderCur; }
         }
         function convPage(czk) {
@@ -113,31 +114,40 @@
           document.documentElement.lang = "en";
           document.getElementById("seller-line").textContent = "Milan Kocmánek, Business ID (IČO): 29598613, registered address: Nové sady 988/2, 602 00 Brno, Czech Republic";
         }
+        if (sk) {
+          document.documentElement.lang = "sk";
+          document.title = "Objednávka prijatá — platba | MNOK";
+          document.getElementById("seller-line").textContent = "Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno, Česká republika";
+        }
         if (!kod || !(li >= 0 && li < LENGTHS.length)) {
           var plain = document.getElementById("plain-note");
           plain.hidden = false;
           plain.innerHTML = en
             ? "<strong>Thank you — your order has been received.</strong><br />If you have not paid yet, please write to us at mnokpisnicky@gmail.com and we will send you the payment link."
+            : sk
+            ? "<strong>Ďakujeme — objednávka bola prijatá.</strong><br />Ak ste ešte nezaplatili, napíšte nám prosím na mnokpisnicky@gmail.com a platobný odkaz vám pošleme."
             : "<strong>Děkujeme — objednávka byla přijata.</strong><br />Pokud jste ještě nezaplatili, napište nám prosím na mnokpisnicky@gmail.com a platební odkaz vám pošleme.";
           return;
         }
         var L = LENGTHS[li];
         document.getElementById("pay-box").hidden = false;
-        document.getElementById("pay-h").textContent = en ? "Order sent — last step: card payment" : "Objednávka odeslána — poslední krok: platba kartou";
+        document.getElementById("pay-h").textContent = en ? "Order sent — last step: card payment" : sk ? "Objednávka odoslaná — posledný krok: platba kartou" : "Objednávka odeslána — poslední krok: platba kartou";
         var lead = document.getElementById("pay-lead");
         lead.textContent = "";
-        lead.appendChild(document.createTextNode(en ? "Your order " : "Vaše objednávka "));
+        lead.appendChild(document.createTextNode(en ? "Your order " : sk ? "Vaša objednávka " : "Vaše objednávka "));
         var leadCode = document.createElement("strong");
         leadCode.textContent = kod;
         lead.appendChild(leadCode);
         lead.appendChild(document.createTextNode(en
           ? " has been sent to us. Please pay by card via Stripe — your order number is passed to the payment automatically as its reference, so we can match it."
+          : sk
+          ? " bola odoslaná. Zaplaťte prosím kartou cez Stripe — číslo objednávky sa do platby odovzdá automaticky ako referencia, aby sme ju spoznali."
           : " byla odeslána. Zaplaťte prosím kartou přes Stripe — číslo objednávky se do platby předá automaticky jako reference, ať ji poznáme."));
         document.getElementById("lbl-order").textContent = en ? "Order number" : "Číslo objednávky";
-        document.getElementById("lbl-length").textContent = en ? "Song length" : "Délka písničky";
-        document.getElementById("lbl-total").textContent = en ? "Total to pay" : "Celkem k úhradě";
+        document.getElementById("lbl-length").textContent = en ? "Song length" : sk ? "Dĺžka pesničky" : "Délka písničky";
+        document.getElementById("lbl-total").textContent = en ? "Total to pay" : sk ? "Celkom na úhradu" : "Celkem k úhradě";
         document.getElementById("pay-order").textContent = kod;
-        document.getElementById("pay-length").textContent = (en ? L.en : L.cs) + " · " + fmtCurPage(CUR_PRICES[orderCur]);
+        document.getElementById("pay-length").textContent = (en ? L.en : sk ? L.sk : L.cs) + " · " + fmtCurPage(CUR_PRICES[orderCur]);
         document.getElementById("pay-amount").textContent = fmtCurPage(CUR_PRICES[orderCur]);
         /* objednávka z košíku: platí se součet části „teď" za celý košík —
            počet písniček a částku přebíráme z parametrů hlavní stránky
@@ -159,21 +169,31 @@
           diffNote.hidden = false;
           diffNote.textContent = en
             ? "The payment link below charges the base song price of " + linkamt + ". Your order total is " + celkem + " — we will settle the difference with you by e-mail."
+            : sk
+            ? "Platobný odkaz nižšie účtuje základnú cenu pesničky " + linkamt + ". Celková cena vašej objednávky je " + celkem + " — rozdiel s vami vyrovnáme e-mailom."
             : "Platební odkaz níže účtuje základní cenu písničky " + linkamt + ". Celková cena vaší objednávky je " + celkem + " — rozdíl s vámi vyrovnáme e-mailem.";
         }
         var url = CUR_LINKS[orderCur] + "?client_reference_id=" + encodeURIComponent(kod);
         if (email) url += "&prefilled_email=" + encodeURIComponent(email);
         var btn = document.getElementById("pay-btn");
         btn.href = url;
-        btn.textContent = en ? "Pay by card via Stripe" : "Zaplatit kartou přes Stripe";
+        btn.textContent = en ? "Pay by card via Stripe" : sk ? "Zaplatiť kartou cez Stripe" : "Zaplatit kartou přes Stripe";
         document.getElementById("pay-note-secure").textContent = en
           ? "Secure card payment via Stripe — Visa, Mastercard, Apple Pay and Google Pay. Your card details never reach us. From every sale we contribute through Stripe Climate to removing CO₂ from the atmosphere."
+          : sk
+          ? "Bezpečná platba kartou cez Stripe — Visa, Mastercard, Apple Pay aj Google Pay. Údaje vašej karty sa k nám nikdy nedostanú. Z každého predaja prispievame cez Stripe Climate na odstraňovanie CO₂ z atmosféry."
           : "Bezpečná platba kartou přes Stripe — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. Z každého prodeje přispíváme přes Stripe Climate na odstraňování CO₂ z atmosféry.";
         document.getElementById("pay-note-delivery").textContent = en
           ? "Once the payment goes through, within 24 hours we will e-mail you a link to your private page, where you can play and download both versions of your song as MP3 files — plus the gift card as a PDF."
+          : sk
+          ? "Hneď ako platba prejde, pošleme vám do 4 hodín na e-mail odkaz na vašu súkromnú stránku, kde si obe verzie pesničky pustíte aj stiahnete ako MP3 — a k tomu kartičku v PDF."
           : "Jakmile platba projde, pošleme vám do 4 hodin na e-mail odkaz na vaši soukromou stránku, kde si obě verze písničky pustíte i stáhnete jako MP3 — a k tomu kartičku v PDF.";
         /* částky doporučovacího bloku vždy v měně objednávky */
-        if (en) {
+        if (sk) {
+          document.getElementById("pay-card-note").textContent = "Darčekovú kartičku s fotkou ste si navrhli už pri objednávke — hotové PDF vám po zaplatení pošleme e-mailom a nájdete ju aj na stiahnutie na svojej zákazníckej stránke.";
+          document.getElementById("ref-h").textContent = "Zdieľajte a získajte odmenu";
+          document.getElementById("ref-p").innerHTML = "Cez svoj <strong>osobný odporúčací odkaz</strong> — nájdete ho na svojej zákazníckej stránke — dáte kamarátovi alebo známemu <strong>zľavu " + fmtCurPage(convPage(100)) + "</strong> na jeho prvú pesničku. Až cez neho nakúpi, dostanete vy zdarma <strong>karaoke video (v hodnote " + fmtCurPage(convPage(129)) + ")</strong> a <strong>text piesne v PDF (v hodnote " + fmtCurPage(convPage(59)) + ")</strong> — dohromady <strong>v hodnote " + fmtCurPage(convPage(188)) + "</strong> — a k tomu <strong>" + fmtCurPage(convPage(100)) + " na ďalšiu pesničku</strong> — <strong>celkom v hodnote " + fmtCurPage(convPage(288)) + "</strong>.";
+        } else if (en) {
           document.getElementById("ref-h").textContent = "Share and earn a reward";
           document.getElementById("ref-p").innerHTML = "Through your <strong>personal referral link</strong> — you will find it on your customer page — you give a friend or acquaintance <strong>" + fmtCurPage(convPage(100)) + " off</strong> their first song. Once they buy through it, you get both add-ons free: the <strong>karaoke video</strong> (worth <strong>" + fmtCurPage(convPage(129)) + "</strong>) and the <strong>lyrics PDF</strong> (worth <strong>" + fmtCurPage(convPage(59)) + "</strong>) — together <strong>worth " + fmtCurPage(convPage(188)) + "</strong> — plus <strong>" + fmtCurPage(convPage(100)) + " towards your next song</strong> — <strong>" + fmtCurPage(convPage(288)) + " in total</strong>.";
         } else if (orderCur !== "CZK") {
@@ -479,7 +499,7 @@
                 platba: "",
                 mena: params.get("mena") || "",
                 rezim: params.get("rezim") || "",
-                jazyk: (params.get("jazyk") || params.get("lang") || "cs").toUpperCase() === "EN" ? "EN" : "CZ",
+                jazyk: (function (v) { return v === "EN" ? "EN" : v === "SK" ? "SK" : "CZ"; })((params.get("jazyk") || params.get("lang") || "cs").toUpperCase()),
                 shrnuti: ""
               });
             }

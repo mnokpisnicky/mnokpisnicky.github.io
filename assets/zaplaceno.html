@@ -66,24 +66,39 @@
       <p class="note" id="paid-contact">Kdyby vám e-mail nedorazil, napište nám prosím na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.</p>
       <p class="note" id="paid-card">Dárkovou kartičku s vaší fotkou jste si navrhli už při objednávce — hotovou kartičku bez vodoznaku vám pošleme e-mailem jako soubor PDF a najdete ji i ke stažení na své zákaznické stránce.</p>
       <a class="home-btn" id="paid-home" href="../index.html">Zpět na hlavní stránku</a>
-      <script>(function(){var q=new URLSearchParams(window.location.search);if(q.get("lang")==="en"||q.get("jazyk")==="en"){var p=document.getElementById("paid-card");if(p)p.textContent="You designed the gift card with your photo right in your order — we will e-mail you the finished card without a watermark as a PDF file, and you will also find it for download on your customer page.";}})();</script>
+      <script>(function(){var q=new URLSearchParams(window.location.search);if(q.get("lang")==="en"||q.get("jazyk")==="en"){var p=document.getElementById("paid-card");if(p)p.textContent="You designed the gift card with your photo right in your order — we will e-mail you the finished card without a watermark as a PDF file, and you will also find it for download on your customer page.";}else if(q.get("lang")==="sk"||q.get("jazyk")==="sk"){var p2=document.getElementById("paid-card");if(p2)p2.textContent="Darčekovú kartičku s vašou fotkou ste si navrhli už pri objednávke — hotovú kartičku bez vodoznaku vám pošleme e-mailom ako súbor PDF a nájdete ju aj na stiahnutie na svojej zákazníckej stránke.";}})();</script>
       <p class="seller-line" id="paid-seller">Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno</p>
     </div>
     <script>
       (function () {
         var q = new URLSearchParams(window.location.search);
         var en = q.get("lang") === "en" || q.get("jazyk") === "en";
+        var sk = q.get("lang") === "sk" || q.get("jazyk") === "sk";
         /* částky doporučovacího bloku v měně objednávky (29. 12. 2026):
            měna přijde v parametru &mena=, přepočet záložním kurzem ECB
            z 29. 12. 2026 stejně jako na potvrzovací stránce */
         var CUR_RATES_Z = { CZK: 1, EUR: 24.544, USD: 23.02007, PLN: 5.53416, HUF: 0.06718 };
         var menaZ = (q.get("mena") || "").toUpperCase();
-        var curZ = CUR_RATES_Z[menaZ] ? menaZ : (en ? "EUR" : "CZK");
+        var curZ = CUR_RATES_Z[menaZ] ? menaZ : (en || sk ? "EUR" : "CZK");
         function fmtZ(n) {
-          try { return new Intl.NumberFormat(en ? "en-US" : "cs-CZ", { style: "currency", currency: curZ, maximumFractionDigits: 0 }).format(n); }
+          try { return new Intl.NumberFormat(en ? "en-US" : sk ? "sk-SK" : "cs-CZ", { style: "currency", currency: curZ, maximumFractionDigits: 0 }).format(n); }
           catch (e) { return n + " " + curZ; }
         }
         function convZ(czk) { return curZ === "CZK" ? Math.round(czk) : Math.round(czk / CUR_RATES_Z[curZ]); }
+        if (sk) {
+          document.documentElement.lang = "sk";
+          document.title = "Zaplatené – ďakujeme! | MNOK";
+          document.getElementById("paid-h").textContent = "Zaplatené – ďakujeme!";
+          document.getElementById("paid-lead").textContent = "Vaša objednávka je zaplatená a už na nej pracujeme. Hotovú pesničku aj darčekovú kartičku vám pošleme e-mailom do 4 hodín od zaplatenia.";
+          document.getElementById("paid-stream").textContent = "Ak ste si zvolili zverejnenie na streamovacích platformách (Spotify, YouTube, Apple Music a ďalšie), odkaz na pesničku na platformách vám pošleme, hneď ako ju platformy schvália – trvá to zvyčajne 1–10 dní.";
+          document.getElementById("paid-link").innerHTML = "V dodacom e-maile nájdete aj <strong>odkaz na svoju súkromnú stránku</strong>. Práve tam si vyberiete, ktorú z dvoch verzií pesničky chcete zverejniť na platformách — a na rovnakej stránke si môžete aj <strong>zmeniť fotku (obal) singla</strong> pre platformy.";
+          document.getElementById("ref-h").textContent = "Zdieľajte a získajte odmenu";
+          document.getElementById("ref-p").innerHTML = "Cez svoj <strong>osobný odporúčací odkaz</strong> — nájdete ho na svojej zákazníckej stránke — dáte kamarátovi alebo známemu <strong>zľavu " + fmtZ(convZ(100)) + "</strong> na jeho prvú pesničku. Až cez neho nakúpi, dostanete vy zdarma <strong>karaoke video (v hodnote " + fmtZ(convZ(129)) + ")</strong> a <strong>text piesne v PDF (v hodnote " + fmtZ(convZ(59)) + ")</strong> — dohromady <strong>v hodnote " + fmtZ(convZ(188)) + "</strong> — a k tomu <strong>" + fmtZ(convZ(100)) + " na ďalšiu pesničku</strong> — <strong>celkom v hodnote " + fmtZ(convZ(288)) + "</strong>.";
+          document.getElementById("paid-home").textContent = "Späť na hlavnú stránku";
+          document.getElementById("paid-seller").textContent = "Milan Kocmánek, IČO: 29598613, sídlo: Nové sady 988/2, 602 00 Brno, Česká republika";
+          document.getElementById("paid-contact").innerHTML = 'Ak vám e-mail nedorazil, napíšte nám prosím na <a href="mailto:mnokpisnicky@gmail.com" style="color:var(--accent)">mnokpisnicky@gmail.com</a>.';
+          return;
+        }
         if (!en) {
           if (curZ !== "CZK") {
             document.getElementById("ref-p").innerHTML = "Přes svůj <strong>osobní doporučovací odkaz</strong> — najdete ho na své zákaznické stránce — dáte kamarádovi nebo známému <strong>slevu " + fmtZ(convZ(100)) + "</strong> na jeho první písničku. Až přes něj nakoupí, dostanete vy zdarma <strong>karaoke video (v hodnotě " + fmtZ(convZ(129)) + ")</strong> a <strong>text písničky v PDF (v hodnotě " + fmtZ(convZ(59)) + ")</strong> — dohromady <strong>v hodnotě " + fmtZ(convZ(188)) + "</strong> — a k tomu <strong>" + fmtZ(convZ(100)) + " na další písničku</strong> — <strong>celkem v hodnotě " + fmtZ(convZ(288)) + "</strong>.";
@@ -111,10 +126,13 @@
         var q = new URLSearchParams(window.location.search);
         if (q.get("ukazka") !== "1") return;
         var en = q.get("lang") === "en" || q.get("jazyk") === "en";
-        document.title = en ? "Order received — thank you! | MNOK" : "Objednávka přijata — děkujeme! | MNOK";
-        document.getElementById("paid-h").textContent = en ? "Order received — thank you!" : "Objednávka přijata — děkujeme!";
+        var sk = q.get("lang") === "sk" || q.get("jazyk") === "sk";
+        document.title = en ? "Order received — thank you! | MNOK" : sk ? "Objednávka prijatá — ďakujeme! | MNOK" : "Objednávka přijata — děkujeme! | MNOK";
+        document.getElementById("paid-h").textContent = en ? "Order received — thank you!" : sk ? "Objednávka prijatá — ďakujeme!" : "Objednávka přijata — děkujeme!";
         document.getElementById("paid-lead").textContent = en
           ? "Nothing has been paid now — your songs are free previews. For each one we will first e-mail you the lyrics to approve, then a link to its own customer page, where you can listen to both versions in full. You pay only if you like the song, right there on its page."
+          : sk
+          ? "Teraz sa nič neplatilo — vaše pesničky sú ukážky zdarma. Ku každej vám najprv e-mailom pošleme text na schválenie a potom odkaz na jej vlastnú zákaznícku stránku, kde si obe verzie celé vypočujete. Zaplatíte len vtedy, keď sa vám pesnička bude páčiť, a to až tam na jej stránke."
           : "Teď se nic neplatilo — vaše písničky jsou ukázky zdarma. Ke každé vám nejdřív e-mailem pošleme text ke schválení a potom odkaz na její vlastní zákaznickou stránku, kde si obě verze celé poslechnete. Zaplatíte jen tehdy, když se vám písnička bude líbit, a to až tam na její stránce.";
       })();
     </script>
@@ -416,7 +434,7 @@
                 platba: "",
                 mena: params.get("mena") || "",
                 rezim: params.get("rezim") || "",
-                jazyk: (params.get("jazyk") || params.get("lang") || "cs").toUpperCase() === "EN" ? "EN" : "CZ",
+                jazyk: (function (v) { return v === "EN" ? "EN" : v === "SK" ? "SK" : "CZ"; })((params.get("jazyk") || params.get("lang") || "cs").toUpperCase()),
                 shrnuti: ""
               });
             }
