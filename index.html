@@ -934,6 +934,7 @@
       .pv-player.playing .pv-play .ic-play { display: none; }
       .pv-player.playing .pv-play .ic-pause { display: block; }
       .pv-prog { flex: 1 1 auto; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+      .pv-player.locked .pv-prog { cursor: default; }
       .pv-prog-track { position: relative; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); width: 100%; }
       .pv-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 4px; background: var(--accent); }
       .pv-time { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -9317,10 +9318,16 @@ var TPL_GEO = {
           if (rec && rec.motifSrv && typeof rec.motif === "number" && TEMPLATES[rec.motif]) return tplSrc(rec.motif);
           return "assets/maskot-svist.jpg";
         }
-        function pvMakePlayer(src, label, sub, cover) {
+        /* locked = přehrávač před zaplacením (Milan 30. 12. 2026):
+           písnička jde jen pustit od začátku a nechat dohrát — nejde
+           přetáčet (klik na průběh nic nedělá a jakékoli programové
+           přetočení vpřed stráž vrátí na nejdál dosaženou pozici)
+           ani měnit rychlost přehrávání (playbackRate se vrátí na 1).
+           Bez locked (po zaplacení) má přehrávač plné ovládání. */
+        function pvMakePlayer(src, label, sub, cover, locked) {
           var t = pvT();
           var root = document.createElement("div");
-          root.className = "pv-player";
+          root.className = "pv-player" + (locked ? " locked" : "");
           root.innerHTML =
             '<img class="pv-cover" src="' + pvEsc(cover || PV_SONG.cover) + '" alt="" loading="lazy" />' +
             '<div class="pv-player-main">' +
@@ -9387,6 +9394,7 @@ var TPL_GEO = {
           }
           btn.addEventListener("click", function () { if (wantPlay || !audio.paused) stop(); else start(); });
           prog.addEventListener("click", function (e) {
+            if (locked) return; /* před zaplacením průběh nepřetáčí */
             var dur = audio.duration;
             if (!isFinite(dur) || dur <= 0) return;
             var r = prog.getBoundingClientRect();
@@ -9394,12 +9402,33 @@ var TPL_GEO = {
             try { audio.currentTime = Math.max(0, Math.min(dur - 0.05, ratio * dur)); } catch (err) {}
             render();
           });
+          /* stráž zamčeného přehrávače: nejdál dosažená pozice se
+             pamatuje; přetočení vpřed za ni (odkudkoli — klávesy,
+             systémové ovládání, skript) se vrátí zpět a změna
+             rychlosti se zruší. Obnova pozice po překreslení stránky
+             (pvBuildPlayers) si přes pl.allowRestore() vyžádá
+             jednorázovou výjimku, ať si stránka sama nebrání. */
+          var maxPos = 0, restoring = false;
+          if (locked) {
+            audio.addEventListener("timeupdate", function () { if (audio.currentTime > maxPos) maxPos = audio.currentTime; });
+            audio.addEventListener("seeking", function () {
+              if (restoring) return;
+              if (audio.currentTime > maxPos + 0.35) { try { audio.currentTime = maxPos; } catch (e) {} }
+            });
+            audio.addEventListener("ratechange", function () {
+              if (audio.playbackRate !== 1) { try { audio.playbackRate = 1; } catch (e) {} }
+            });
+          }
           audio.addEventListener("timeupdate", render);
           audio.addEventListener("loadedmetadata", render);
           audio.addEventListener("play", function () { setDance(true); });
           audio.addEventListener("pause", function () { setDance(false); });
           audio.addEventListener("ended", function () { stop(); try { audio.currentTime = 0; } catch (e) {} render(); });
           var pl = { audio: audio, stop: stop, root: root };
+          pl.allowRestore = function () {
+            restoring = true;
+            setTimeout(function () { restoring = false; if (audio.currentTime > maxPos) maxPos = audio.currentTime; }, 1200);
+          };
           pvPlayers.push(pl);
           return root;
         }
@@ -9594,7 +9623,13 @@ var TPL_GEO = {
             '<div class="pv-players" id="pv-players"></div>' +
             '<p class="pv-nodl"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4.5 5.3v5.4c0 4.9 3.2 8.6 7.5 10.8 4.3-2.2 7.5-5.9 7.5-10.8V5.3L12 2.5Z" stroke="#7d94b8" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12.1 2.3 2.3 4.2-4.4" stroke="#7d94b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + t.noDl + "</span></p>" +
             '<p class="pv-card-note">' + t.cardAfterPay + "</p>" +
-            pvChoicesHtml(rec) + pvCardQrHtml(rec, false) + pvLvHtml(rec) + pvPayHtml(rec, st) + pvShareHtml(rec) +
+            pvChoicesHtml(rec) + pvCardQrHtml(rec, false) + pvLvHtml(rec) + pvPayHtml(rec, st) +
+            /* doporučovací blok (pvShareHtml) je tu i před zaplacením —
+               doporučení obchodu smí zákazník sdílet hned (Milan
+               30. 12. 2026 01:31). Naopak blok „Poslat písničku dál"
+               (sdílení vlastní písničky) před zaplacením NENÍ —
+               vykresluje ho jen pvPaidHtml. */
+            pvShareHtml(rec) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvStepsHtml(t, active) {
@@ -9762,8 +9797,8 @@ var TPL_GEO = {
           var tpl = PV_REF_MSGS[pvRefMsgLang()] || PV_REF_MSGS.en;
           return tpl.split("{link}").join(link);
         }
-        /* řádek sdílení — stejná sada u „Poslat písničku dál" i u
-           doporučovacího odkazu; sdílí se vždy doporučovací odkaz zákazníka
+        /* řádek sdílení — na stránce je vždy jen JEDEN, u doporučovacího
+           odkazu a až po zaplacení; sdílí se vždy doporučovací odkaz zákazníka
            (vede do obchodu, nikdy na jeho zaplacenou stránku). Hlavní je
            tlačítko „Sdílet": otevře sdílecí nabídku telefonu se všemi
            nainstalovanými aplikacemi (Web Share API) a zpráva je v ní
@@ -9771,9 +9806,9 @@ var TPL_GEO = {
            stejnou zprávu. Instagram přímé sdílení odkazu z webu neumí —
            jeho tlačítko odkaz zkopíruje a napíše, ať ho zákazník vloží
            na Instagramu. */
-        function pvShareRowHtml(t, link, sfx) {
+        function pvShareRowHtml(t, link, sfx, msg) {
           var en = currentLang === "en";
-          var enc = encodeURIComponent(pvRefMsg(link));
+          var enc = encodeURIComponent(msg || pvRefMsg(link));
           var encLink = encodeURIComponent(link);
           var subj = encodeURIComponent(en ? "A custom song for you" : "Písnička na přání pro tebe");
           return '<div class="pv-share-row">' +
@@ -9799,12 +9834,33 @@ var TPL_GEO = {
               '<p class="pv-bonus-line">' + t.refBonusAddon + " <strong>" + (rec.bonusBundle || 0) + "×</strong></p>" +
               '<p class="pv-bonus-line">' + t.refBonusCredit + " <strong>" + fmtCur(curConv(rec.bonusCredit || 0)) + "</strong></p>";
           }
-          return '<div class="pv-card"><h3>' + t.shareH + "</h3><p>" + t.shareP + "</p>" +
-            pvShareRowHtml(t, link, "") +
-            '<h3 style="margin-top:22px">' + t.refH + "</h3><p>" + t.refP + "</p>" +
+          /* Blok DOPORUČENÍ obchodu (Milan 30. 12. 2026, upřesněno
+             01:31): osobní doporučovací odkaz zákazníka smí sdílet
+             HNED, i bez zaplacení — blok je na stránce vždy a má
+             právě jednu sadu sdílecích tlačítek na doporučovací
+             odkaz. Sdílení vlastní písničky („Poslat písničku dál")
+             je samostatný blok pvSongShareHtml a jen po zaplacení;
+             žádná zdvojená stejná sada tlačítek na tentýž odkaz. */
+          return '<div class="pv-card"><h3>' + t.refH + "</h3><p>" + t.refP + "</p>" +
             '<p style="margin-top:12px"><span style="display:block;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)">' + t.refLinkLabel + '</span><span class="pv-ref-link">' + pvEsc(link) + "</span></p>" +
-            pvShareRowHtml(t, link, "-2") +
+            pvShareRowHtml(t, link, "") +
             '<h4 style="margin-top:20px;font-family:var(--font-display)">' + t.refBonusH + "</h4>" + bonus + "</div>";
+        }
+        /* zpráva ke sdílení vlastní písničky — jiná než doporučovací:
+           nese odkaz na zákazníkovu vlastní stránku zakázky, ne ref kód */
+        function pvSongMsg(link) {
+          return (currentLang === "en"
+            ? "Listen to my custom song from MNOK: "
+            : "Poslechni si moji písničku na přání od MNOK: ") + link;
+        }
+        /* Blok „Poslat písničku dál" — sdílení VLASTNÍ písničky
+           (odkaz na stránku zakázky). Milan 30. 12. 2026: bez
+           zaplacení nepovolené — vykresluje ho jen pvPaidHtml. */
+        function pvSongShareHtml(rec) {
+          var t = pvT();
+          var link = pvPageUrl(rec);
+          return '<div class="pv-card"><h3>' + t.shareH + "</h3><p>" + t.shareP + "</p>" +
+            pvShareRowHtml(t, link, "-song", pvSongMsg(link)) + "</div>";
         }
         var pvVch = null;
         var pvVchLen = 0;
@@ -10197,6 +10253,7 @@ var TPL_GEO = {
             pvAddonsHtml(rec, "post") +
             pvLvHtml(rec) +
             pvReviewHtml(rec) +
+            pvSongShareHtml(rec) +
             pvShareHtml(rec) +
             pvVoucherHtml(rec) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
@@ -10309,7 +10366,7 @@ var TPL_GEO = {
             { key: "b", src: rec.songB || PV_SONG.b, label: title ? t.verB + " — " + title : t.verB }
           ];
           cfgs.forEach(function (cfg, i) {
-            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub, cover);
+            var root = pvMakePlayer(cfg.src, cfg.label, t.verSub, cover, limited);
             wrap.appendChild(root);
             if (withPick) wrap.appendChild(pvPickRowEl(rec, cfg.key));
             var pl = pvPlayers[pvPlayers.length - 1];
@@ -10334,6 +10391,7 @@ var TPL_GEO = {
             if (pl && s && (s.t || s.playing)) {
               pl.audio.addEventListener("loadedmetadata", function h() {
                 pl.audio.removeEventListener("loadedmetadata", h);
+                if (pl.allowRestore) pl.allowRestore(); /* obnova vlastní pozice není přetočení — stráž zamčeného přehrávače ji pustí */
                 try { pl.audio.currentTime = s.t; } catch (e) {}
                 if (s.playing) { var p = null; try { p = pl.audio.play(); } catch (e) {} if (p && p.catch) p.catch(function () {}); pl.root.classList.add("playing"); }
               });
@@ -10348,7 +10406,7 @@ var TPL_GEO = {
           if (st !== "lv-listen" && st !== "lv-paid") return;
           var t = pvT();
           var title = rec.songTitle || (rec.demo ? (currentLang === "en" ? PV_SONG.titleEn : PV_SONG.titleCs) : t.songYours);
-          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub, rec.demo ? PV_SONG.cover : pvCoverFor(rec)));
+          wrap.appendChild(pvMakePlayer(PV_SONG.b, title + " — " + rec.langVer.langLabel, t.verSub, rec.demo ? PV_SONG.cover : pvCoverFor(rec), st === "lv-listen"));
           /* jazyková verze má stejný limit volných přehrání jako hlavní
              písnička — vlastní počítadlo, stejně tvrdý limit */
           if (st === "lv-listen") {
@@ -10425,6 +10483,7 @@ var TPL_GEO = {
             pvBuildLvPlayer(rec);
             pvBindChoices(rec);
             pvBindLv(rec);
+            pvBindShare(rec);
             return;
           }
         }
@@ -10693,15 +10752,21 @@ var TPL_GEO = {
            viditelný ve stavu objednávky (poslech, zámek) i po zaplacení,
            takže se váže ze všech těchto stavů */
         function pvBindShare(rec) {
-          /* kopírovací tlačítka v obou sdílecích řadách: „Zkopírovat odkaz"
-             i „Zkopírovat odkaz pro Instagram" (u Instagramu se po
-             zkopírování napíše, že odkaz má zákazník vložit na Instagramu) */
-          var pvBindCopyBtn = function (id, label, copiedLabel) {
+          /* Dvě různé sdílecí řady, každá s vlastním odkazem a zprávou
+             (Milan 30. 12. 2026 01:31): suffix "" = doporučovací odkaz
+             (blok doporučení, je na stránce vždy), suffix "-song" =
+             odkaz na vlastní stránku zakázky (blok „Poslat písničku
+             dál", jen po zaplacení — před zaplacením jeho prvky
+             v DOM nejsou a vazby se samy přeskočí).
+             Kopírovací tlačítka: „Zkopírovat odkaz" i „Zkopírovat
+             odkaz pro Instagram" (u Instagramu se po zkopírování
+             napíše, že odkaz má zákazník vložit na Instagramu). */
+          var pvBindCopyBtn = function (id, label, copiedLabel, linkOf) {
             var b = document.getElementById(id);
             if (!b) return;
             b.addEventListener("click", function () {
               var r = pvGetRec(pvEmail); if (!r) return;
-              var link = pvRefLink(r);
+              var link = linkOf(r);
               var done = function () { b.textContent = copiedLabel; setTimeout(function () { b.textContent = label; }, 2600); };
               if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, done);
               else {
@@ -10715,9 +10780,12 @@ var TPL_GEO = {
               }
             });
           };
-          ["", "-2"].forEach(function (sfx) {
+          [{ sfx: "", linkOf: function (r) { return pvRefLink(r); }, msgOf: function (r) { return pvRefMsg(pvRefLink(r)); } },
+           { sfx: "-song", linkOf: function (r) { return pvPageUrl(r); }, msgOf: function (r) { return pvSongMsg(pvPageUrl(r)); } }
+          ].forEach(function (row) {
+            var sfx = row.sfx;
             /* „Sdílet" — systémová sdílecí nabídka telefonu (Web Share API)
-               s předvyplněnou doporučovací zprávou; kde ji prohlížeč neumí,
+               s předvyplněnou zprávou dané řady; kde ji prohlížeč neumí,
                tlačítko se skryje a zůstanou tlačítka jednotlivých sítí */
             var sb = document.getElementById("pv-share-btn" + sfx);
             if (sb) {
@@ -10725,7 +10793,7 @@ var TPL_GEO = {
                 sb.addEventListener("click", function () {
                   var r = pvGetRec(pvEmail); if (!r) return;
                   try {
-                    var p = navigator.share({ title: "MNOK", text: pvRefMsg(pvRefLink(r)) });
+                    var p = navigator.share({ title: "MNOK", text: row.msgOf(r) });
                     if (p && p.catch) p.catch(function () {});
                   } catch (e) {}
                 });
@@ -10733,8 +10801,8 @@ var TPL_GEO = {
                 sb.style.display = "none";
               }
             }
-            pvBindCopyBtn("pv-copy-link" + sfx, pvT().shareCopy, pvT().shareCopied);
-            pvBindCopyBtn("pv-ig-link" + sfx, pvT().shareIg, pvT().shareIgCopied);
+            pvBindCopyBtn("pv-copy-link" + sfx, pvT().shareCopy, pvT().shareCopied, row.linkOf);
+            pvBindCopyBtn("pv-ig-link" + sfx, pvT().shareIg, pvT().shareIgCopied, row.linkOf);
           });
         }
         function pvBindPaid(rec) {

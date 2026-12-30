@@ -100,5 +100,44 @@ document.querySelectorAll(".pubbox button.send").forEach(function(btn){
   });
 });
 </script>
+
+<script>
+/* ZAMEK PREHRAVACE A SDILENI DO ZAPLACENI (Milan 30. 12. 2026):
+   dokud neni zakazka zaplacena, nejde v prehravaci pretacet ani
+   menit rychlost prehravani (pokus o pretoceni vrati pozici na
+   nejdal dosazene misto, rychlost se vrati na 1) a prvky se tridou
+   "jen-po-zaplaceni" (sdileni/doporuceni) jsou skryte. Stav je ve
+   strance z vyroby (ZAPLACENO) a stranka si ho pri nacteni overi
+   u workeru - po potvrzeni platby se vse samo odemkne. */
+var ZAPLACENO = true;
+(function () {
+  var emailZak = (typeof EMAIL !== "undefined" && EMAIL) ? EMAIL : "milankocmanek@seznam.cz";
+  var odemceno = !!ZAPLACENO;
+  function prepni() {
+    var els = document.querySelectorAll(".jen-po-zaplaceni");
+    for (var i = 0; i < els.length; i++) els[i].style.display = odemceno ? "" : "none";
+  }
+  function hlidej(a) {
+    var maxPos = 0;
+    a.addEventListener("timeupdate", function () { if (!odemceno && a.currentTime > maxPos) maxPos = a.currentTime; });
+    a.addEventListener("seeking", function () {
+      if (odemceno) return;
+      if (a.currentTime > maxPos + 0.35) { try { a.currentTime = maxPos; } catch (e) {} }
+    });
+    a.addEventListener("ratechange", function () {
+      if (!odemceno && a.playbackRate !== 1) { try { a.playbackRate = 1; } catch (e) {} }
+    });
+  }
+  var aud = document.querySelectorAll("audio");
+  for (var i = 0; i < aud.length; i++) hlidej(aud[i]);
+  prepni();
+  if (!odemceno && typeof CISLO !== "undefined" && CISLO && emailZak) {
+    fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/zakaznik?kod=" + encodeURIComponent(CISLO) + "&email=" + encodeURIComponent(emailZak))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.zaplaceno) { ZAPLACENO = true; odemceno = true; prepni(); } })
+      .catch(function () {});
+  }
+})();
+</script>
 </body>
 </html>

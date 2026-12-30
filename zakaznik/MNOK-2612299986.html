@@ -66,7 +66,7 @@ button.send{background:#f5b942;color:#14202f;border:0;font-weight:700;padding:10
 </div>
 <p class="note">Po schválení platformami (obvykle 1–10 dní) se tu objeví odkazy na Spotify a YouTube. Zveřejní se jen verze, kterou si vyberete.</p>
 <p class="note">Toto je vaše soukromá stránka – odkaz si uložte, vede na ni i QR kód na vaší dárkové kartičce. Obě verze si tu můžete kdykoli pustit nebo stáhnout.</p>
-<p class="note">A ještě něco pro vás: na této stránce máte osobní doporučovací odkaz <b>https://mnokmusic.com/?ref=MNOK9986</b>. Když přes něj kamarád nebo známý objedná svou první písničku, dostane od nás slevu 100 Kč — a vy za jeho nákup získáte karaoke video a text v PDF zdarma (v hodnotě 188 Kč) a ještě 100 Kč na svou další písničku — celkem odměnu v hodnotě 288 Kč.</p>
+<p class="note jen-po-zaplaceni">A ještě něco pro vás: na této stránce máte osobní doporučovací odkaz <b>https://mnokmusic.com/?ref=MNOK9986</b>. Když přes něj kamarád nebo známý objedná svou první písničku, dostane od nás slevu 100 Kč — a vy za jeho nákup získáte karaoke video a text v PDF zdarma (v hodnotě 188 Kč) a ještě 100 Kč na svou další písničku — celkem odměnu v hodnotě 288 Kč.</p>
 <p class="note">MNOK – Písnička na přání · mnokpisnicky@gmail.com</p>
 </div>
 <p style="text-align:center;margin-top:18px"><a class="dl" href="https://mnokpisnicky.github.io/">← Zpět na hlavní stránku</a></p>
@@ -142,6 +142,45 @@ document.querySelectorAll(".pubbox button.send").forEach(function(btn){
       });
   });
 });
+</script>
+
+<script>
+/* ZAMEK PREHRAVACE A SDILENI DO ZAPLACENI (Milan 30. 12. 2026):
+   dokud neni zakazka zaplacena, nejde v prehravaci pretacet ani
+   menit rychlost prehravani (pokus o pretoceni vrati pozici na
+   nejdal dosazene misto, rychlost se vrati na 1) a prvky se tridou
+   "jen-po-zaplaceni" (sdileni/doporuceni) jsou skryte. Stav je ve
+   strance z vyroby (ZAPLACENO) a stranka si ho pri nacteni overi
+   u workeru - po potvrzeni platby se vse samo odemkne. */
+var ZAPLACENO = true;
+(function () {
+  var emailZak = (typeof EMAIL !== "undefined" && EMAIL) ? EMAIL : "korobkamarina629@gmail.com";
+  var odemceno = !!ZAPLACENO;
+  function prepni() {
+    var els = document.querySelectorAll(".jen-po-zaplaceni");
+    for (var i = 0; i < els.length; i++) els[i].style.display = odemceno ? "" : "none";
+  }
+  function hlidej(a) {
+    var maxPos = 0;
+    a.addEventListener("timeupdate", function () { if (!odemceno && a.currentTime > maxPos) maxPos = a.currentTime; });
+    a.addEventListener("seeking", function () {
+      if (odemceno) return;
+      if (a.currentTime > maxPos + 0.35) { try { a.currentTime = maxPos; } catch (e) {} }
+    });
+    a.addEventListener("ratechange", function () {
+      if (!odemceno && a.playbackRate !== 1) { try { a.playbackRate = 1; } catch (e) {} }
+    });
+  }
+  var aud = document.querySelectorAll("audio");
+  for (var i = 0; i < aud.length; i++) hlidej(aud[i]);
+  prepni();
+  if (!odemceno && typeof CISLO !== "undefined" && CISLO && emailZak) {
+    fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/zakaznik?kod=" + encodeURIComponent(CISLO) + "&email=" + encodeURIComponent(emailZak))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.zaplaceno) { ZAPLACENO = true; odemceno = true; prepni(); } })
+      .catch(function () {});
+  }
+})();
 </script>
 </body>
 </html>
