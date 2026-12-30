@@ -3311,7 +3311,12 @@
             for (var i = 0; i < ws.length; i++) ws[i](url);
           }
           if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) { done(src); return; }
-          fetch(src).then(function (r) {
+          /* soubory zákazníků (/zakaznik/<kód>/…mp3) se při opravě zakázky
+             nahrazují pod stejnou adresou — fetch proto u nich vynutí
+             revalidaci proti serveru, aby přehrávač nikdy nedostal starou
+             verzi z cache prohlížeče (pojistka k verzovacímu parametru
+             ?v= v adresách od workeru, oprava 30. 12. 2026) */
+          fetch(src, src.indexOf("/zakaznik/") >= 0 ? { cache: "no-cache" } : undefined).then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
             return r.blob();
           }).then(function (b) {
