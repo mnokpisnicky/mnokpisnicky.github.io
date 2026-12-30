@@ -72,6 +72,7 @@ button.send{background:#f5b942;color:#14202f;border:0;font-weight:700;padding:10
 <script>
 var FORMINIT_URL = "https://forminit.com/f/1dchpcfpwqr";
 var CISLO = "MNOK-2612149519";
+var EMAIL = "milankocmanek@seznam.cz";
 document.querySelectorAll("button.pub").forEach(function(btn){
   btn.addEventListener("click", function(){
     btn.nextElementSibling.classList.toggle("open");
@@ -125,6 +126,17 @@ document.querySelectorAll(".pubbox button.send").forEach(function(btn){
         if (r.ok) {
           msg.textContent = "Hotovo, děkujeme! " + verze + " půjde na platformy, odkazy se objeví tady na stránce (obvykle do 1–10 dnů po schválení). Fotku ještě zkontrolujeme – kdyby nešla použít, napíšeme vám e-mail (zkontrolujte si prosím i složku spam).";
           btn.disabled = true;
+          /* Zaloha volby i u workeru (od 30. 12. 2026): e-mailove oznameni
+             Forminitu se muze ztratit nebo prijit az po behu hlidky - volba
+             se proto zapisuje i do zaznamu zakazky u workeru, odkud ji
+             hlidka cte (POST /api/zakaznik/akce, akce "zverejneni"). */
+          try {
+            fetch("https://mnok-partner.mnokpisnicky.workers.dev/api/zakaznik/akce", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ kod: CISLO, email: EMAIL, akce: "zverejneni", verze: verze })
+            }).catch(function(){});
+          } catch (e) {}
         } else {
           msg.textContent = "Odeslání se nepovedlo. Zkuste to prosím ještě jednou, nebo nám napište na mnokpisnicky@gmail.com.";
         }
