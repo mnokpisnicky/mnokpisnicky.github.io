@@ -10195,6 +10195,15 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             shareCopied: "Odkaz zkopírován ✓",
             shareIg: "Zkopírovat odkaz pro Instagram",
             shareIgCopied: "Odkaz zkopírován — vložte ho na Instagramu ✓",
+            guestH: "Poslechni si písničku",
+            guestP: "Tuhle písničku na přání ti někdo posílá — přehraj si ji rovnou tady, nic dalšího není potřeba.",
+            guestLoad: "Načítáme písničku…",
+            guestNotH: "Písnička zatím není ke sdílení",
+            guestNotP: "Sdílení se odemkne, jakmile bude písnička hotová a zaplacená. Pokud jsi zákazník, otevři si svou stránku přes e-mail z objednávky.",
+            guestErrH: "Písničku se nepodařilo najít",
+            guestErrP: "Odkaz je možná neúplný, nebo písnička neexistuje. Pokud jsi zákazník, otevři si svou stránku přes e-mail z objednávky.",
+            guestOwner: "Jsem zákazník — zadat e-mail",
+            guestShop: "Chci vlastní písničku na přání",
             pubH: "Zveřejnění na YouTube a platformách",
             pubPending: "Čeká na zveřejnění — písničku zveřejníme na YouTube kanálu MNOKmusic a odeslali jsme ji i na další platformy; jejich schválení trvá obvykle 1–10 dní a přijetí nemůžeme zaručit. Odkazy se tu objeví, jakmile budou venku.",
             pubDone: "Zveřejněno ✓ — poslouchejte i na platformách:",
@@ -10346,6 +10355,15 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             shareCopied: "Link copied ✓",
             shareIg: "Copy link for Instagram",
             shareIgCopied: "Link copied — paste it on Instagram ✓",
+            guestH: "Listen to the song",
+            guestP: "Someone sent you this custom song — just press play, nothing else is needed.",
+            guestLoad: "Loading the song…",
+            guestNotH: "This song isn't ready to share yet",
+            guestNotP: "Sharing unlocks once the song is finished and paid for. If you're the customer, open your page using the email from your order.",
+            guestErrH: "We couldn't find this song",
+            guestErrP: "The link may be incomplete, or the song doesn't exist. If you're the customer, open your page using the email from your order.",
+            guestOwner: "I'm the customer — enter my email",
+            guestShop: "I want my own custom song",
             pubH: "Publishing on YouTube and the platforms",
             pubPending: "Waiting to be published — we will publish the song on the MNOKmusic YouTube channel and have also submitted it to other platforms; their approval usually takes 1–10 days and acceptance cannot be guaranteed. The links will appear here as soon as they are live.",
             pubDone: "Published ✓ — listen on the platforms too:",
@@ -10523,6 +10541,15 @@ brandSub: "súkromná stránka vašej pesničky",
           shareCopied: "Odkaz skopírovaný ✓",
           shareIg: "Skopírovať odkaz pre Instagram",
           shareIgCopied: "Odkaz skopírovaný — vložte ho na Instagrame ✓",
+          guestH: "Vypočuj si pesničku",
+          guestP: "Túto pesničku na želanie ti niekto posiela — prehraj si ju rovno tu, nič ďalšie netreba.",
+          guestLoad: "Načítavame pesničku…",
+          guestNotH: "Pesnička zatiaľ nie je na zdieľanie",
+          guestNotP: "Zdieľanie sa odomkne, keď bude pesnička hotová a zaplatená. Ak si zákazník, otvor si svoju stránku cez e-mail z objednávky.",
+          guestErrH: "Pesničku sa nepodarilo nájsť",
+          guestErrP: "Odkaz je možno neúplný alebo pesnička neexistuje. Ak si zákazník, otvor si svoju stránku cez e-mail z objednávky.",
+          guestOwner: "Som zákazník — zadať e-mail",
+          guestShop: "Chcem vlastnú pesničku na želanie",
           pubH: "Zverejnenie na YouTube a platformách",
           pubPending: "Čaká na zverejnenie — pesničku zverejníme na YouTube kanáli MNOKmusic a odoslali sme ju aj na ďalšie platformy; ich schválenie trvá zvyčajne 1–10 dní a prijatie nemôžeme zaručiť. Odkazy sa tu objavia, hneď ako budú vonku.",
           pubDone: "Zverejnené ✓ — počúvajte aj na platformách:",
@@ -10692,6 +10719,7 @@ brandSub: "súkromná stránka vašej pesničky",
         var pvBody = document.getElementById("pv-body");
         var pvChip = document.getElementById("pv-email-chip");
         var pvEmail = "";
+        var pvGuest = null;
         var pvOpenFlag = false;
         var pvState = "";
         var pvLvState = "";
@@ -11359,7 +11387,13 @@ brandSub: "súkromná stránka vašej pesničky",
             '<button type="button" class="btn btn-accent" id="pv-share-btn' + sfx + '">' + t.shareNative + "</button>" +
             '<a class="btn btn-ghost" href="https://wa.me/?text=' + enc + '" target="_blank" rel="noopener">' + t.shareWa + "</a>" +
             '<a class="btn btn-ghost" href="sms:?&body=' + enc + '">' + t.shareSms + "</a>" +
-            '<a class="btn btn-ghost" href="https://www.facebook.com/dialog/send?link=' + encLink + "&redirect_uri=" + encLink + '" target="_blank" rel="noopener">' + t.shareMessenger + "</a>" +
+            /* Messenger: dřívější facebook.com/dialog/send je mrtvý —
+               Facebook na něj vrací chybovou stránku „Obsah nebyl
+               nalezen" (nález Milana 30. 12. 2026). Odkaz proto vede
+               na funkční sdílecí dialog FB a skutečné otevření
+               Messengeru řeší až klik (pvBindShare): na mobilu přímo
+               aplikace Messenger přes fb-messenger://share. */
+            '<a class="btn btn-ghost" data-share-msgr="' + sfx + '" href="https://www.facebook.com/sharer/sharer.php?u=' + encLink + '" target="_blank" rel="noopener">' + t.shareMessenger + "</a>" +
             '<a class="btn btn-ghost" href="https://www.facebook.com/sharer/sharer.php?u=' + encLink + "&quote=" + enc + '" target="_blank" rel="noopener">' + t.shareFb + "</a>" +
             '<a class="btn btn-ghost" href="https://x.com/intent/tweet?text=' + enc + '" target="_blank" rel="noopener">' + t.shareX + "</a>" +
             '<a class="btn btn-ghost" href="https://t.me/share/url?url=' + encLink + "&text=" + enc + '" target="_blank" rel="noopener">' + t.shareTg + "</a>" +
@@ -12142,6 +12176,14 @@ brandSub: "súkromná stránka vašej pesničky",
           pvLvState = pvLvStateOf(rec);
           pvChip.hidden = !pvEmail;
           if (pvEmail) pvChip.textContent = pvEmail;
+          /* hostující zobrazení sdíleného odkazu má přednost před bránou:
+             příjemce odkazu ?kod= není zákazník a e-mail nezadává */
+          if (pvGuest) {
+            pvBody.innerHTML = pvGuestHtml();
+            if (pvGuest.stav === "ok") pvBuildPlayers(pvGuestRec(), false, null, false);
+            pvBindGuest();
+            return;
+          }
           if (!pvEmail || !rec) { pvBody.innerHTML = pvGateHtml(!!err); pvBindGate(); return; }
           if (pvShowOrders && pvOrders && pvOrders.length > 1) {
             pvBody.innerHTML = pvOrdersHtml();
@@ -12506,6 +12548,37 @@ brandSub: "súkromná stránka vašej pesničky",
             }
             pvBindCopyBtn("pv-copy-link" + sfx, pvT().shareCopy, pvT().shareCopied, row.linkOf);
             pvBindCopyBtn("pv-ig-link" + sfx, pvT().shareIg, pvT().shareIgCopied, row.linkOf);
+            /* Messenger (oprava 30. 12. 2026): dialog/send Facebook
+               zrušil — vrací chybovou stránku. Na mobilu se klikem
+               otevírá přímo aplikace Messenger (schéma fb-messenger),
+               když se aplikace neotevře (není nainstalovaná), spadne
+               se do systémové sdílecí nabídky; na počítači do
+               sdílecího dialogu Facebooku. Odkaz v tlačítku (sharer)
+               je jen pojistka bez JS. */
+            var mg = pvBody.querySelector('[data-share-msgr="' + sfx + '"]');
+            if (mg) mg.addEventListener("click", function (e) {
+              e.preventDefault();
+              var r = pvGetRec(pvEmail); if (!r) return;
+              var link = row.linkOf(r);
+              var msg = row.msgOf(r);
+              var sharer = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link);
+              var fall = function () {
+                if (navigator.share) {
+                  try { var p = navigator.share({ title: "MNOK", text: msg }); if (p && p.catch) p.catch(function () {}); }
+                  catch (err) { window.open(sharer, "_blank"); }
+                } else window.open(sharer, "_blank");
+              };
+              if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) {
+                var jumped = false;
+                var onVis = function () { if (document.hidden) jumped = true; };
+                document.addEventListener("visibilitychange", onVis);
+                window.location.href = "fb-messenger://share?link=" + encodeURIComponent(link);
+                setTimeout(function () {
+                  document.removeEventListener("visibilitychange", onVis);
+                  if (!jumped && !document.hidden) fall();
+                }, 1400);
+              } else fall();
+            });
           });
         }
         function pvBindPaid(rec) {
@@ -12632,6 +12705,70 @@ brandSub: "súkromná stránka vašej pesničky",
           var lvSt = pvLvStateOf(rec);
           if (st !== pvState || lvSt !== pvLvState) { pvRender(); return; }
         }
+        /* ---- hostující zobrazení sdíleného odkazu (oprava sdílení
+           30. 12. 2026): příjemce odkazu ?kod=…#nahled ani člověk
+           skenující QR kód na kartičce není zákazník — stránka mu
+           písničku otevře rovnou, bez brány na e-mail. Data bere
+           z workeru v režimu hosta (GET /api/zakaznik?kod=…&host=1),
+           který vrátí jen zaplacenou písničku; u nezaplacené zakázky
+           host nic neuvidí (zámek sdílení před zaplacením drží i tam).
+           Zákaznická brána přes e-mail (vyhledání „Moje písničky")
+           zůstává beze změny — host se na ni přepne tlačítkem
+           „Jsem zákazník". ---- */
+        function pvGuestStart() {
+          pvGuest = { kod: pvKodParam, stav: "nacta", data: null };
+          fetch(PV_WORKER + "/api/zakaznik?kod=" + encodeURIComponent(pvKodParam) + "&host=1")
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!pvGuest || pvGuest.kod !== pvKodParam) return;
+              if (!data || !data.ok) pvGuest.stav = "chyba";
+              else if (!data.zaplaceno) pvGuest.stav = "neni";
+              else if (data.pisnicka && data.pisnicka.hotovo && data.pisnicka.a && data.pisnicka.b) { pvGuest.stav = "ok"; pvGuest.data = data; }
+              else pvGuest.stav = "neni";
+              pvRender();
+            })
+            .catch(function () {
+              if (!pvGuest) return;
+              pvGuest.stav = "chyba";
+              pvRender();
+            });
+        }
+        function pvGuestRec() {
+          var d = pvGuest.data, p = d.pisnicka || {}, k = d.karticka || {};
+          return {
+            code: d.kod, demo: false, stage: "zaplaceno",
+            songTitle: p.nazev || "", songA: p.a || "", songB: p.b || "",
+            motif: typeof k.motiv === "number" ? k.motiv : 0,
+            motifSrv: typeof k.motiv === "number",
+            cardFotoUrl: k.fotoUrl || "",
+            plays: { a: 0, b: 0 }, addons: { karaoke: 0, pdf: 0 }
+          };
+        }
+        function pvGuestHtml() {
+          var t = pvT();
+          var owner = '<p class="pv-demo-link"><button type="button" id="pv-guest-owner">' + t.guestOwner + "</button></p>";
+          var shop = '<div style="margin-top:14px"><a class="btn btn-ghost" href="https://mnokmusic.com/">' + t.guestShop + "</a></div>";
+          if (pvGuest.stav === "nacta") {
+            return '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div><h3>" + t.guestLoad + "</h3></div>";
+          }
+          if (pvGuest.stav === "neni") {
+            return '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div><h3>" + t.guestNotH + "</h3><p>" + t.guestNotP + "</p>" + shop + "</div>" + owner;
+          }
+          if (pvGuest.stav === "chyba") {
+            return '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div><h3>" + t.guestErrH + "</h3><p>" + t.guestErrP + "</p>" + shop + "</div>" + owner;
+          }
+          var rec = pvGuestRec();
+          var title = rec.songTitle || t.songYours;
+          return '<div class="pv-head"><div class="pv-mascot-head">' + pvMascotSvg("celebrate") + "</div><h2>" + t.guestH + "</h2>" +
+            "<p><strong>„" + pvEsc(title) + "“</strong> — " + t.guestP + "</p></div>" +
+            '<div class="pv-card"><div class="pv-players" id="pv-players"></div>' +
+            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + rec.songA + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + rec.songB + '" download>' + t.paidDlB + "</a></div>" +
+            shop + "</div>" + owner;
+        }
+        function pvBindGuest() {
+          var b = document.getElementById("pv-guest-owner");
+          if (b) b.addEventListener("click", function () { pvGuest = null; pvRender(); pvEl.scrollTop = 0; });
+        }
         /* číslo objednávky z adresy stránky (?kod=MNOK-…) — nese ho QR kód
            na kartičce i odkazy v e-mailech; stránka se jím sváže se zakázkou */
         var pvKodParam = "";
@@ -12641,6 +12778,9 @@ brandSub: "súkromná stránka vašej pesničky",
         } catch (e) {}
         function pvOpen(demo) {
           if (demo) { pvEmail = PV_DEMO_EMAIL; pvPutRec(pvEmail, pvNewRec(true)); }
+          /* příchod sdíleným odkazem s kódem (?kod=) bez zákaznické
+             relace = host: písnička se otevře rovnou, bez brány */
+          if (!demo && pvKodParam && !pvEmail && !pvGuest) pvGuestStart();
           pvEl.hidden = false;
           pvOpenFlag = true;
           document.body.style.overflow = "hidden";
