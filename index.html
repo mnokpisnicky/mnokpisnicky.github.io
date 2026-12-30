@@ -12735,9 +12735,13 @@ brandSub: "súkromná stránka vašej pesničky",
         }
         function pvGuestRec() {
           var d = pvGuest.data, p = d.pisnicka || {}, k = d.karticka || {};
+          /* adresy verzí sjednotit na mnokmusic.com jako v pvSyncZakaznik:
+             mnokpisnicky.github.io přesměrovává (301) a fetch přehrávače
+             (loadAsMpeg) na přesměrování bez CORS hlaviček padá */
+          var naDomenu = function (u) { return typeof u === "string" ? u.replace("://mnokpisnicky.github.io/", "://mnokmusic.com/") : ""; };
           return {
             code: d.kod, demo: false, stage: "zaplaceno",
-            songTitle: p.nazev || "", songA: p.a || "", songB: p.b || "",
+            songTitle: p.nazev || "", songA: naDomenu(p.a), songB: naDomenu(p.b),
             motif: typeof k.motiv === "number" ? k.motiv : 0,
             motifSrv: typeof k.motiv === "number",
             cardFotoUrl: k.fotoUrl || "",
