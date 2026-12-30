@@ -9821,8 +9821,14 @@ var TPL_GEO = {
             return head + '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + '</div><div class="pv-prod-dots" aria-hidden="true"><i></i><i></i><i></i></div><p>' + t.lvProdP + " " + pvEsc(lv.langLabel) + "…</p></div>";
           }
           if (st === "lv-paid") {
+            /* Stažení jazykové verze jen ze skutečného souboru zakázky —
+               ukázkový soubor PV_SONG patří jen demo náhledu. */
+            var lvUrl = lv.url || lv.file || (rec.demo ? PV_SONG.b : "");
+            var lvDl = lvUrl
+              ? '<div class="pv-dl-row"><a class="btn btn-accent" href="' + lvUrl + '" download>' + t.lvDlBtn + "</a></div>"
+              : '<p class="pv-note">' + (currentLang === "en" ? "We are preparing your language version — as soon as it is ready, the download button will appear here." : "Jazykovou verzi pro vás připravujeme — jakmile bude hotová, objeví se tu tlačítko ke stažení.") + "</p>";
             return head + "<p>" + t.lvPaidP + '</p><div class="pv-players" id="pv-lv-players"></div>' +
-              '<div class="pv-dl-row"><a class="btn btn-accent" href="' + PV_SONG.b + '" download>' + t.lvDlBtn + "</a></div></div>";
+              lvDl + "</div>";
           }
           return head + "<p>" + t.lvListenP + "</p>" +
             '<div class="pv-players" id="pv-lv-players"></div>' +
@@ -10344,11 +10350,18 @@ var TPL_GEO = {
           var streamLine = rec.stream
             ? t.paidStreamYes + (rec.pick ? " (" + (rec.pick === "a" ? t.verA : t.verB) + ")" : "")
             : t.paidStreamNo;
+          /* Skutečná zakázka bez vlastních verzí nesmí nikdy nabídnout
+             stažení ukázkových souborů PV_SONG — dokud výroba neskončí,
+             místo tlačítek stažení stojí jen informace o přípravě.
+             Ukázkový fallback patří jen demo náhledu. */
+          var dlRow = (rec.demo || (rec.songA && rec.songB))
+            ? '<div class="pv-dl-row"><a class="btn btn-accent" href="' + (rec.songA || PV_SONG.a) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + (rec.songB || PV_SONG.b) + '" download>' + t.paidDlB + "</a></div>"
+            : '<p class="pv-note">' + (currentLang === "en" ? "We are preparing your song — as soon as it is ready, the download buttons will appear here." : "Písničku pro vás připravujeme — jakmile bude hotová, objeví se tu tlačítka ke stažení.") + "</p>";
           return pvStepsHtml(t, 3) +
             '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("kiss") + '</div><div class="pv-lock-ic">' + checkSvg + "</div>" +
             "<h3>" + t.paidH + "</h3><p>" + t.paidP + "</p>" +
             '<div class="pv-players" id="pv-players" style="text-align:left"></div>' +
-            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + (rec.songA || PV_SONG.a) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + (rec.songB || PV_SONG.b) + '" download>' + t.paidDlB + "</a></div>" +
+            dlRow +
             '<p class="pv-note">' + pvEsc(streamLine) + "</p>" +
             '<p class="pv-note">' + t.paidForever + "</p></div>" +
             pvCardQrHtml(rec, true) +
