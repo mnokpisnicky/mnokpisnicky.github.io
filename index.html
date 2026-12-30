@@ -7526,6 +7526,11 @@ var TPL_GEO = {
               var motivIdxQr = -1;
               if (p0 && p0.karticka && typeof p0.karticka.motivIdx === "number") {
                 motivIdxQr = p0.karticka.motivIdx;
+              } else if (body["fi-text-motividx"] !== undefined && body["fi-text-motividx"] !== "" && isFinite(parseInt(body["fi-text-motividx"], 10))) {
+                /* číselný index motivu orazítkovaný do payloadu při
+                   odeslání objednávky — spolehlivější než popisek,
+                   který po resetu formuláře ukazuje první šablonu */
+                motivIdxQr = parseInt(body["fi-text-motividx"], 10);
               } else {
                 var motivHodnota = body["fi-text-motiv"];
                 if (motivHodnota) {
@@ -7680,6 +7685,15 @@ var TPL_GEO = {
             });
             return {
               polozky: polozky,
+              /* osobní kód z prodejny uplatněný v košíku — worker si
+                 k němu z vlastní evidence dohledá prodejnu a cenu
+                 a přiřazení uloží do záznamu zakázky */
+              partnerKod: (function () {
+                try {
+                  var ps = (typeof window.mnokPartnerStav === "function") ? window.mnokPartnerStav() : null;
+                  return ps && ps.kod ? ps.kod : "";
+                } catch (e) { return ""; }
+              })(),
               fakturace: {
                 jmeno: body["fi-text-faktjmeno"] || "",
                 ulice: body["fi-text-faktulice"] || "",
@@ -8072,6 +8086,17 @@ var TPL_GEO = {
           payload["fi-text-cena"] = cartFmt(currentOrder.total, calcNow.eur);
           if (partnerMode) payload["fi-text-cena"] = "250 Kč (uhrazeno převodem, partnerský kód " + partnerKod + ")";
           payload["fi-text-mena"] = currentCur;
+          /* číselný index motivu první písničky v košíku — autoritativní
+             zdroj pro záznam u workeru i při opakovaném odeslání z fronty.
+             Textový popisek motivu (fi-text-motiv) po přidání do košíku
+             ukazuje resetovaný formulář (první šablonu), takže zpětné
+             odvození indexu z popisku zapsalo špatný motiv 0
+             (objednávka MNOK-2612309957). */
+          var prvniPisnicka = null;
+          for (var fsi = 0; fsi < cartItems.length; fsi++) { if (cartItems[fsi].type !== "voucher") { prvniPisnicka = cartItems[fsi]; break; } }
+          if (prvniPisnicka && typeof prvniPisnicka.motifIdx === "number" && isFinite(prvniPisnicka.motifIdx)) {
+            payload["fi-text-motividx"] = String(prvniPisnicka.motifIdx);
+          }
           var orderCode = currentOrder.code;
           /* fotky položek košíku: každá položka nese vlastní fotku
              vykreslenou z editoru v okamžiku přidání do košíku (data URL).
