@@ -2252,6 +2252,9 @@
                   <strong>Chybí vaše fotka.</strong> <span id="photo-error-text">Vybrali jste kartičku s fotkou, ale žádnou vlastní fotku jste zatím nenahráli — v náhledu je jen ukázková fotka motivu. Bez vaší fotky objednávku nelze odeslat, jinak by kartička dorazila bez ní.</span>
                   <div style="margin-top:10px"><button type="button" class="btn btn-accent btn-small" id="photo-error-btn">Doplnit fotku v editoru</button></div>
                 </div>
+                <div class="form-error" id="save-error" role="alert">
+                  <strong>Objednávku se nepodařilo uložit.</strong> <span id="save-error-text">Nic se neztratilo — objednávka je bezpečně uložená v tomto prohlížeči a odešle se sama. Zkuste prosím odeslání za chvíli ještě jednou.</span>
+                </div>
                 <div class="submit-row">
                   <button type="submit" class="btn btn-accent" id="submit-btn">Odeslat objednávku a přejít k platbě</button>
                 </div>
@@ -8527,6 +8530,43 @@ navSamples: "Ukážky",
           });
           chain.then(function () { flushingPotvrzeni = false; }, function () { flushingPotvrzeni = false; });
         }
+        /* Pojistka vrstva 2 (Milan, schváleno 30. 12. 2026): pokladna po
+           odeslání objednávky ČEKÁ na potvrzení uložení u workeru a na
+           platební/potvrzovací stránku zákazníka pustí, až když worker
+           odpoví 200. Dřív se přesměrovalo okamžitě a potvrzení dobíhalo
+           z fronty na pozadí — když se ztratilo, zákazník viděl hotovou
+           objednávku, která v systému vůbec nebyla. Při neúspěchu
+           objednávka zůstává ve frontách (Forminit i potvrzení) a odešle
+           se sama později; zákazník jen nedostane falešnou stránku
+           úspěchu, ale poctivou zprávu a možnost odeslat znovu. */
+        function ulozObjednavkuWorkeru(data) {
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+          return fetch(POTVRZENI_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+            signal: ctrl ? ctrl.signal : undefined
+          }).then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res.status === 200;
+          }).catch(function () { if (timer) clearTimeout(timer); return false; });
+        }
+        function pockejNaUlozeniWorkeru(data, kod) {
+          if (!data || !kod) return Promise.resolve(false);
+          var poUspesnem = function () {
+            /* potvrzeno — položku z fronty potvrzení vyndej, ať se neposílá znovu */
+            var cur = readPotvrzeniQueue();
+            writePotvrzeniQueue(cur.filter(function (x) { return x.kod !== kod; }));
+            return true;
+          };
+          return ulozObjednavkuWorkeru(data).then(function (ok) {
+            if (ok) return poUspesnem();
+            return new Promise(function (res) { setTimeout(res, 3000); }).then(function () {
+              return ulozObjednavkuWorkeru(data).then(function (ok2) { return ok2 ? poUspesnem() : false; });
+            });
+          });
+        }
         function queuePotvrzeni(data) {
           if (!data || !data.kod || !data.email) return;
           var q = readPotvrzeniQueue();
@@ -8600,7 +8640,7 @@ navSamples: "Ukážky",
                 keepalive: true
               }).catch(function () {});
             } catch (e) {}
-            queuePotvrzeni({
+            var dataPotvrzeni = {
               kod: kod,
               email: email,
               jmeno: body["fi-sender-fullName"] || "",
@@ -8615,8 +8655,14 @@ navSamples: "Ukážky",
                  z ní (pole kartičky před příběhem, příběh celý);
                  bez ní (starší volání) zůstává textové shrnuti */
               objednavka: extra || undefined
-            });
+            };
+            queuePotvrzeni(dataPotvrzeni);
+            /* data potvrzení vrací i volajícímu — pokladna si jimi ověří
+               uložení objednávky u workeru před přesměrováním (pojistka
+               vrstva 2, pockejNaUlozeniWorkeru) */
+            return dataPotvrzeni;
           } catch (e) {}
+          return null;
         }
         /* Potvrzovací stránky (zaplaceno / order-ok): hned po načtení
            zkusí potvrzení odeslat samy, nezávisle na frontě objednávek.
@@ -9170,11 +9216,42 @@ navSamples: "Ukážky",
              z potvrzovací stránky nebo při příští návštěvě webu */
           var fiBodyOdeslani = toFiBody(payload);
           var extraObjednavka = buildObjednavkaData(fiBodyOdeslani);
-          try { oznamPotvrzeni(fiBodyOdeslani, extraObjednavka); } catch (e) {}
+          var potvrzeniData = null;
+          try { potvrzeniData = oznamPotvrzeni(fiBodyOdeslani, extraObjednavka); } catch (e) {}
           if (partnerMode && typeof window.mnokPartnerRedeem === "function") window.mnokPartnerRedeem(partnerKod, orderCode);
-          /* objednávka je bezpečně ve frontě — košík se vyprázdní, aby se
-             stejné písničky neobjednaly dvakrát */
-          clearCartAfterOrder();
+          /* Pojistka vrstva 2: dál se jde AŽ po potvrzeném uložení
+             objednávky u workeru. Košík se proto vyprazdňuje až těsně
+             před přesměrováním — při neúspěchu uložení zůstane košík
+             i formulář beze změny a zákazník může odeslání zopakovat
+             (stejné číslo objednávky, worker i fronty duplicity hlídají). */
+          var saveErrShown = false;
+          function ukazChybuUlozeni() {
+            if (saveErrShown) return;
+            saveErrShown = true;
+            var el = document.getElementById("save-error");
+            var tx = document.getElementById("save-error-text");
+            if (tx) tx.textContent = en ? "Nothing is lost — your order is safely stored in this browser and will be sent automatically. Please try submitting once more in a moment." : SKT("Nic se neztratilo — objednávka je bezpečně uložená v tomto prohlížeči a odešle se sama. Zkuste prosím odeslání za chvíli ještě jednou.");
+            if (el) { el.classList.add("show"); try { el.scrollIntoView({ block: "center" }); } catch (e) {} }
+            submitBtn.disabled = false;
+            submitBtn.textContent = en ? "Try sending again" : SKT("Zkusit odeslat znovu");
+          }
+          var gateDone = false;
+          function prejdiDalPoUlozeni() {
+            if (gateDone) return;
+            gateDone = true;
+            submitBtn.textContent = en ? "Saving your order…" : SKT("Ukládám objednávku…");
+            pockejNaUlozeniWorkeru(potvrzeniData, orderCode).then(function (ok) {
+              if (ok) {
+                /* objednávka je potvrzeně uložená — košík se vyprázdní,
+                   aby se stejné písničky neobjednaly dvakrát */
+                clearCartAfterOrder();
+                window.location.assign(finalUrl);
+              } else {
+                gateDone = false;
+                ukazChybuUlozeni();
+              }
+            });
+          }
           if (payload._photo) {
             /* s fotkou se na odeslání počká (příloha je velká, keepalive by
                ji prohlížeč mohl zahodit) — teprve po potvrzení, nebo po
@@ -9185,7 +9262,9 @@ navSamples: "Ukážky",
             var goToPayment = function () {
               if (photoSent) return;
               photoSent = true;
-              window.location.assign(finalUrl);
+              /* místo přímého přesměrování nejdřív pojistka vrstva 2 —
+                 na platbu se jde až po potvrzeném uložení u workeru */
+              prejdiDalPoUlozeni();
             };
             /* fotka jde zároveň i přímo workeru (oprava toku 30. 12. 2026),
                který ji pošle jako přílohu e-mailu obchodu — přesměrování
@@ -9204,7 +9283,9 @@ navSamples: "Ukážky",
           postToForminit(payload).then(function () {
             removeFromQueue(orderCode);
           }).catch(function () { /* zůstává ve frontě — flushPendingOrders ji odešle znovu */ });
-          setTimeout(function () { window.location.assign(finalUrl); }, 50);
+          /* pojistka vrstva 2: na platbu/potvrzení se nejde hned, ale až
+             po potvrzeném uložení objednávky u workeru */
+          prejdiDalPoUlozeni();
         });
         /* ================================================================
            DÁRKOVÉ POUKAZY — nákup (platba přes Stripe) a uplatnění
@@ -10288,6 +10369,8 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             lyricsWaitBtn: "Zobrazit text písničky",
             prodH: "Výroba písničky",
             prodP: "Text máme schválený. Právě skládáme a nahráváme obě verze a každou osobně kontrolujeme — výslovnost, kvalitu i to, jestli sedí k vašemu příběhu. Jakmile bude hotovo, pošleme vám e-mail a tady si obě verze budete moct poslechnout.",
+            prodFotoH: "Chybí nám vaše fotka",
+            prodFotoP: "Vybrali jste si kartičku s fotkou, ale fotka k nám zatím nedorazila — bez ní kartičku nemůžeme vyrobit. Pošlete nám ji prosím e-mailem na mnokpisnicky@gmail.com a do předmětu napište číslo své objednávky. Písničku mezitím vyrábíme dál a hotovou vám ji dodáme jako vždy.",
             paidH: "Zaplaceno — děkujeme!",
             paidP: "Vaše písnička je teď vaše. Obě verze si můžete stáhnout tady na stránce:",
             paidCard: "Hrací kartičku s QR kódem a vaší fotkou vám posíláme i do e-mailu jako PDF — a stáhnout si ji můžete rovnou i tady:",
@@ -10448,6 +10531,8 @@ emailLabel: "Váš e-mail — sem vám ihneď po zaplatení pošleme kód poukaz
             lyricsWaitBtn: "Show the lyrics",
             prodH: "Making your song",
             prodP: "Your lyrics are approved. We are now composing and recording both versions and checking each one personally — pronunciation, quality and whether it fits your story. As soon as it is ready, we will e-mail you and you will be able to listen to both versions here.",
+            prodFotoH: "We are missing your photo",
+            prodFotoP: "You chose a card with a photo, but your photo has not reached us yet — without it we cannot make the card. Please e-mail it to us at mnokpisnicky@gmail.com and put your order number in the subject line. Your song is being made meanwhile and will be delivered as usual.",
             paidH: "Paid — thank you!",
             paidP: "Your song is yours now. You can download both versions right here:",
             paidCard: "We are also e-mailing you the playing card with the QR code and your photo as a PDF — and you can download it right here too:",
@@ -10634,6 +10719,8 @@ brandSub: "súkromná stránka vašej pesničky",
           lyricsWaitBtn: "Zobraziť text pesničky",
           prodH: "Výroba pesničky",
           prodP: "Text máme schválený. Práve skladáme a nahrávame obe verzie a každú osobne kontrolujeme — výslovnosť, kvalitu aj to, či sedí k vášmu príbehu. Hneď ako bude hotovo, pošleme vám e-mail a tu si obe verzie budete môcť vypočuť.",
+          prodFotoH: "Chýba nám vaša fotka",
+          prodFotoP: "Vybrali ste si kartičku s fotkou, ale fotka k nám zatiaľ nedorazila — bez nej kartičku nemôžeme vyrobiť. Pošlite nám ju prosím e-mailom na mnokpisnicky@gmail.com a do predmetu napíšte číslo svojej objednávky. Pesničku medzitým vyrábame ďalej a hotovú vám ju dodáme ako vždy.",
           paidH: "Zaplatené — ďakujeme!",
           paidP: "Vaša pesnička je teraz vaša. Obe verzie si môžete stiahnuť tu na stránke:",
           paidCard: "Hraciu kartičku s QR kódom a vašou fotkou vám posielame aj do e-mailu ako PDF — a stiahnuť si ju môžete rovno aj tu:",
@@ -11436,6 +11523,17 @@ brandSub: "súkromná stránka vašej pesničky",
         }
         function pvProdHtml(rec) {
           var t = pvT();
+          /* neúplná objednávka (pojistka vrstva 3): kartička s fotkou se
+             bez fotky vyrobit nedá — stránka to řekne poctivě a přesně,
+             písnička se mezitím vyrábí dál */
+          if (rec.fotoChybi && !rec.demo) {
+            return pvStepsHtml(t, 1) +
+              '<div class="pv-card" style="text-align:center">' +
+              '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
+              "<h3>" + t.prodFotoH + "</h3><p>" + t.prodFotoP + "</p></div>" +
+              pvCardQrHtml(rec, false) +
+              '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
+          }
           return pvStepsHtml(t, 1) +
             '<div class="pv-card" style="text-align:center">' +
             '<div class="pv-mascot-spot">' + pvMascotSvg("sway") + "</div>" +
@@ -12218,6 +12316,18 @@ brandSub: "súkromná stránka vašej pesničky",
                 var zvObj = data.objednavka.polozky[0].zverejneni === true;
                 if (!!r.stream !== zvObj) { r.stream = zvObj; zmena = true; }
               }
+              /* poctivý stav neúplné objednávky (pojistka vrstva 3, Milan
+                 30. 12. 2026): chce-li zakázka kartičku s fotkou a fotka
+                 u workeru pořád není, stránka výroby to zákazníkovi řekne
+                 narovinu místo obecného „připravujeme" — jinak čeká na
+                 kartičku, která bez fotky nikdy nevznikne. Druh kartičky
+                 se bere ze serverové objednávky (coVyrobit), přítomnost
+                 fotky ze serverového foto.ano; obojí je autorita serveru. */
+              var cvObj = String(data.objednavka.polozky[0].coVyrobit || "");
+              var chceFotku = cvObj.indexOf("s fotkou") >= 0;
+              var maFotku = !!(data.foto && data.foto.ano);
+              var chybi = chceFotku && !maFotku;
+              if (!!r.fotoChybi !== chybi) { r.fotoChybi = chybi; zmena = true; }
             }
             if (data.zverejneni && data.zverejneni.zvolenaVerze) {
               if (!r.stream) { r.stream = true; zmena = true; }
