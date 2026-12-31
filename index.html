@@ -12267,8 +12267,13 @@ brandSub: "súkromná stránka vašej pesničky",
              stažení ukázkových souborů PV_SONG — dokud výroba neskončí,
              místo tlačítek stažení stojí jen informace o přípravě.
              Ukázkový fallback patří jen demo náhledu. */
+          /* stažení přes zámek MP3 (31. 12. 2026): podepsané adresy workeru
+             /api/pisnicka/ jsou cizí doména, kde atribut download nefunguje —
+             worker proto na parametr dl=1 odpoví hlavičkou Content-Disposition
+             a soubor se stáhne místo přehrání v záložce */
+          var pvDl = function (u) { return u && u.indexOf("/api/pisnicka/") >= 0 ? u + "&dl=1" : u; };
           var dlRow = (rec.demo || (rec.songA && rec.songB))
-            ? '<div class="pv-dl-row"><a class="btn btn-accent" href="' + (rec.songA || PV_SONG.a) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + (rec.songB || PV_SONG.b) + '" download>' + t.paidDlB + "</a></div>"
+            ? '<div class="pv-dl-row"><a class="btn btn-accent" href="' + pvDl(rec.songA || PV_SONG.a) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + pvDl(rec.songB || PV_SONG.b) + '" download>' + t.paidDlB + "</a></div>"
             : '<p class="pv-note">' + (currentLang === "en" ? "We are preparing your song — as soon as it is ready, the download buttons will appear here." : SKT("Písničku pro vás připravujeme — jakmile bude hotová, objeví se tu tlačítka ke stažení.")) + "</p>";
           return pvStepsHtml(t, 3) +
             '<div class="pv-card" style="text-align:center"><div class="pv-mascot-spot">' + pvMascotSvg("kiss") + '</div><div class="pv-lock-ic">' + checkSvg + "</div>" +
@@ -13135,7 +13140,7 @@ brandSub: "súkromná stránka vašej pesničky",
           return '<div class="pv-head"><div class="pv-mascot-head">' + pvMascotSvg("celebrate") + "</div><h2>" + t.guestH + "</h2>" +
             "<p><strong>„" + pvEsc(title) + "“</strong> — " + t.guestP + "</p></div>" +
             '<div class="pv-card"><div class="pv-players" id="pv-players"></div>' +
-            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + rec.songA + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + rec.songB + '" download>' + t.paidDlB + "</a></div>" +
+            '<div class="pv-dl-row"><a class="btn btn-accent" href="' + (rec.songA && rec.songA.indexOf("/api/pisnicka/") >= 0 ? rec.songA + "&dl=1" : rec.songA) + '" download>' + t.paidDlA + '</a><a class="btn btn-ghost" href="' + (rec.songB && rec.songB.indexOf("/api/pisnicka/") >= 0 ? rec.songB + "&dl=1" : rec.songB) + '" download>' + t.paidDlB + "</a></div>" +
             pvGuestAddonsHtml(rec) +
             shop + "</div>" +
             pvCardQrHtml(rec, true) +
