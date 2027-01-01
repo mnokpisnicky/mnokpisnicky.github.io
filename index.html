@@ -2297,7 +2297,7 @@
               </div>
               <p class="sum-mode-note" id="sum-mode-note" hidden></p>
               <p class="fineprint">Bezpečná platba kartou přes Stripe — Visa, Mastercard, Apple Pay i Google Pay. Údaje vaší karty se k nám nikdy nedostanou. Z každého prodeje přispíváme přes Stripe Climate na odstraňování CO₂.</p>
-              <div class="sum-ref-info">
+              <div class="sum-ref-info" id="sum-ref-info">
                 <strong id="sum-ref-info-h">Doporučte nás kamarádovi a získejte odměnu</strong>
                 <p id="sum-ref-info-p">Kamarád nebo známý od nás dostane slevu <span data-p="100">100 Kč</span> na svou první objednávku. Když přes váš osobní odkaz nakoupí, získáte vy zdarma karaoke video (<span data-p="129">129 Kč</span>) a text v PDF (<span data-p="59">59 Kč</span>) — dohromady v hodnotě <span data-p="188">188 Kč</span> — a ještě <span data-p="100">100 Kč</span> na další písničku. Celkem tak získáte odměnu v hodnotě <span data-p="288">288 Kč</span>.</p>
               </div>
@@ -5184,12 +5184,18 @@ var TPL_GEO = {
         window.mnokPartnerApplySleva = function (info) {
           if (appliedVoucher) return false; /* s poukazem se nekombinuje */
           appliedPartner = info;
+          /* doporučovací nabídka jen pro přímé nákupy z webu (Milan,
+             1. 1. 2027): s kódem z prodejny se v souhrnu neukazuje */
+          var sriA = document.getElementById("sum-ref-info");
+          if (sriA) sriA.hidden = true;
           if (typeof updateSummary === "function") updateSummary();
           return true;
         };
         window.mnokPartnerZrusSlevu = function () {
           if (!appliedPartner) return;
           appliedPartner = null;
+          var sriZ = document.getElementById("sum-ref-info");
+          if (sriZ) sriZ.hidden = false;
           if (typeof updateSummary === "function") updateSummary();
         };
         /* stav uplatněného poukazu pro partnerský modul na konci stránky:
@@ -11442,7 +11448,7 @@ brandSub: "súkromná stránka vašej pesničky",
                30. 12. 2026 01:31). Naopak blok „Poslat písničku dál"
                (sdílení vlastní písničky) před zaplacením NENÍ —
                vykresluje ho jen pvPaidHtml. */
-            pvShareHtml(rec) +
+            (rec.doporuceni === false ? "" : pvShareHtml(rec)) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
         function pvStepsHtml(t, active) {
@@ -12340,6 +12346,12 @@ brandSub: "súkromná stránka vašej pesničky",
                za cenu přes prodejnu, ne na běžný odkaz za plnou cenu */
             var srvPartner = !!(data.partner && (data.partner.kod || data.partner.prodejnaId));
             if (!!r.partnerSrv !== srvPartner) { r.partnerSrv = srvPartner; zmena = true; }
+            /* doporučovací nabídka jen pro přímé nákupy z webu (Milan,
+               1. 1. 2027): worker vrací doporuceni=false pro objednávky
+               přes prodejnu a pro vzorky partnerů – blok doporučení se
+               pak na stránce zákazníka vůbec nevykreslí */
+            var srvDoporuceni = data.doporuceni !== false;
+            if (!!r.doporuceni !== srvDoporuceni) { r.doporuceni = srvDoporuceni; zmena = true; }
             /* fakturační údaje z objednávky: fakturační formulář
                platby se z nich předvyplní, aby zákazník údaje nepsal
                znovu (Milanovo pravidlo 30. 12. 2026). Doplňují se
@@ -12399,7 +12411,7 @@ brandSub: "súkromná stránka vašej pesničky",
             pvLvHtml(rec) +
             pvReviewHtml(rec) +
             pvSongShareHtml(rec) +
-            pvShareHtml(rec) +
+            (rec.doporuceni === false ? "" : pvShareHtml(rec)) +
             pvVoucherHtml(rec) +
             '<p class="pv-demo-link"><button type="button" id="pv-switch">' + t.switchEmail + "</button></p>";
         }
